@@ -76,10 +76,11 @@ test("a minhoca engole bombas e libera imediatamente o espaço de bomba sem expl
   assert.doesNotMatch(fn, /explode\(/);
 });
 
-test("furacão suga bombas em qualquer direção até dois quadrados e se recupera se uma bomba explodir", () => {
+test("furacão suga bombas somente na horizontal ou vertical até dois blocos e se recupera se uma bomba explodir", () => {
   assert.match(game, /let target=null,best=2\.01/);
-  assert.match(game, /const range=Math\.hypot\(dx,dy\)/);
-  assert.match(game, /if\(range<=2&&range<best/);
+  assert.match(game, /const axisDistance=dx<\.25\?dy:\(dy<\.25\?dx:Infinity\)/);
+  assert.match(game, /if\(axisDistance<=2&&axisDistance<best/);
+  assert.doesNotMatch(game, /const range=Math\.hypot\(dx,dy\)/);
   assert.match(game, /!bombs\.includes\(enemy\.suctionBomb\)/);
   assert.match(game, /enemy\.suctionBomb=null;enemy\.suctionTimer=0/);
   assert.match(game, /b\.chainTriggered\)continue/);
