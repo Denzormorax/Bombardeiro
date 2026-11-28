@@ -25,11 +25,12 @@ test("furacões dourados aparecem no deserto entre as fases 4 e 9, em grupos ale
   assert.match(game, /drawDesertWhirlwind\(e\)/);
 });
 
-test("a minhoca alterna preferência horizontal e vertical sem alterar a velocidade configurada", () => {
+test("a minhoca alterna preferência de rota e acelera moderadamente ao perseguir bomba à frente", () => {
   assert.match(game, /const horizontalFirst=enemy\.preferHorizontal!==false/);
   assert.match(game, /enemy\.preferHorizontal=!horizontalFirst/);
-  assert.match(game, /wormSpeed:1\.02/);
-  assert.doesNotMatch(game, /wormSpeed\*1\.65/);
+  assert.match(game, /wormSpeed:1\.02,wormChaseMultiplier:1\.3/);
+  assert.match(game, /forward>0&&forward<=6&&lateral<=2/);
+  assert.match(game, /chasingBombInFront\?specialEnemyTuning\.wormChaseMultiplier:1/);
   assert.match(game, /function specialEnemyMove\(enemy,dt,speed\)/);
 });
 
@@ -43,7 +44,7 @@ test("a rota da minhoca recalcula caminhos diante de blocos, bombas e qualquer i
 
 test("a minhoca encontra uma rota até a bomba e a engole sem atravessar blocos nem acelerar", () => {
   assert.match(game, /specialEnemyRoute\(enemy,b\.x,b\.y,b\)/);
-  assert.match(game, /specialEnemyMove\(enemy,dt,specialEnemyTuning\.wormSpeed\)/);
+  assert.match(game, /specialEnemyMove\(enemy,dt,specialEnemyTuning\.wormSpeed\*\(enemy\.chasingBombInFront\?specialEnemyTuning\.wormChaseMultiplier:1\)\)/);
   assert.match(game, /specialEnemyEatBomb\(enemy,target\)/);
 });
 
