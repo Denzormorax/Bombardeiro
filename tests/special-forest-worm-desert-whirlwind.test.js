@@ -25,10 +25,26 @@ test("furacões dourados aparecem no deserto entre as fases 4 e 9, em grupos ale
   assert.match(game, /drawDesertWhirlwind\(e\)/);
 });
 
-test("os dois inimigos especiais usam rotas ortogonais entre centros de células", () => {
-  assert.match(game, /const dirs|for\(const \[dx,dy\] of \[\[0,-1\],\[1,0\],\[0,1\],\[-1,0\]\]\)/);
-  assert.match(game, /Um único eixo por vez: o centro do corredor nunca deriva para os lados/);
+test("a minhoca alterna preferência horizontal e vertical sem alterar a velocidade configurada", () => {
+  assert.match(game, /const horizontalFirst=enemy\.preferHorizontal!==false/);
+  assert.match(game, /enemy\.preferHorizontal=!horizontalFirst/);
+  assert.match(game, /wormSpeed:1\.02/);
+  assert.doesNotMatch(game, /wormSpeed\*1\.65/);
   assert.match(game, /function specialEnemyMove\(enemy,dt,speed\)/);
+});
+
+test("a rota da minhoca recalcula caminhos diante de blocos, bombas e qualquer inimigo", () => {
+  assert.match(game, /function specialEnemyCellOpen\(x,y,ignoreBomb=null\)/);
+  assert.match(game, /tileAt\(x,y\)!==0/);
+  assert.match(game, /other!==enemy&&other\.alive&&distance\(x\+\.5,y\+\.5,other\.x,other\.y\)<\.72/);
+  assert.match(game, /enemy\.path=\[\];enemy\.repath=0;specialEnemyChooseRoute\(enemy\)/);
+  assert.match(game, /specialEnemyCellOpen\(tx,ty,enemy\.pathBombTarget\)/);
+});
+
+test("a minhoca encontra uma rota até a bomba e a engole sem atravessar blocos nem acelerar", () => {
+  assert.match(game, /specialEnemyRoute\(enemy,b\.x,b\.y,b\)/);
+  assert.match(game, /specialEnemyMove\(enemy,dt,specialEnemyTuning\.wormSpeed\)/);
+  assert.match(game, /specialEnemyEatBomb\(enemy,target\)/);
 });
 
 test("a minhoca engole bombas e libera imediatamente o espaço de bomba sem explodir", () => {
