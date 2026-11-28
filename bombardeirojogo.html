@@ -22688,7 +22688,7 @@ newLevel=function(preservePowerUps=false){
 
 /* INIMIGOS ESPECIAIS — MINHOCA DA FLORESTA E FURACÃO DO DESERTO.
    Controladores isolados: patrulha ortogonal centralizada, sem alterar a IA dos demais inimigos. */
-const specialEnemyTuning={wormSpeed:1.02,whirlwindSpeed:.86,turnPause:.12};
+const specialEnemyTuning={wormSpeed:1.02,wormChaseMultiplier:1.3,whirlwindSpeed:.86,turnPause:.12};
 function specialEnemyCellOpen(x,y,ignoreBomb=null){
  if(x<1||y<1||x>=COLS-1||y>=ROWS-1||tileAt(x,y)!==0)return false;
  const occupiedBomb=bombAt(x,y);
@@ -22797,7 +22797,7 @@ function specialEnemyEatBomb(enemy,bomb){
  bomb.activeSlotReleased=true;
  if(player.passBomb===bomb)player.passBomb=null;
  bombs=bombs.filter(b=>b!==bomb);
- enemy.suctionBomb=null;enemy.path=[];enemy.repath=.12;
+ enemy.suctionBomb=null;enemy.path=[];enemy.chasingBombInFront=false;enemy.repath=.12;
  playSfx("enemyHit");
 }
 function updateSpecialEnemy(enemy,dt){
@@ -22807,7 +22807,7 @@ function updateSpecialEnemy(enemy,dt){
  enemy.repath=(enemy.repath||0)-dt;enemy.turnTimer=Math.max(0,(enemy.turnTimer||0)-dt);
  if(enemy.isForestWorm){
   // A minhoca calcula uma rota livre até a bomba e a engole ao alcançar a célula.
-  let target=null,targetPath=null,best=Infinity;
+  let target=null,targetPath=null,targetIsFront=false,best=Infinity;
   for(const b of bombs){
    if(b.tornadoSucked||b.tornadoTravel||b.freezing||b.frozen||b.extinguished)continue;
    const route=specialEnemyRoute(enemy,b.x,b.y,b);
@@ -22815,6 +22815,10 @@ function updateSpecialEnemy(enemy,dt){
    if(!alreadyThere&&!route.length)continue;
    const cost=route.length+(alreadyThere?0:0.01);
    if(cost<best){
+    const dx=b.x+.5-enemy.x,dy=b.y+.5-enemy.y;
+    const forward=dx*(enemy.facingX||0)+dy*(enemy.facingY||0);
+    const lateral=Math.abs(dx*(enemy.facingY||0)-dy*(enemy.facingX||0));
+    targetIsFront=forward>0&&forward<=6&&lateral<=2;
     best=cost;target=b;
     const bx=b.x+.5,by=b.y+.5;
     // Se a cabeça já entrou na célula da bomba, termina o alinhamento até o centro.
@@ -22822,6 +22826,7 @@ function updateSpecialEnemy(enemy,dt){
    }
   }
   if(target){
+   enemy.chasingBombInFront=targetIsFront;
    enemy.path=targetPath||[];enemy.pathBombTarget=target;
    const bx=target.x+.5,by=target.y+.5,dx=bx-enemy.x,dy=by-enemy.y;
    if(Math.abs(dx)>.02||Math.abs(dy)>.02){
@@ -22829,10 +22834,10 @@ function updateSpecialEnemy(enemy,dt){
     else{enemy.facingX=0;enemy.facingY=Math.sign(dy)}
    }
    if(distance(enemy.x,enemy.y,bx,by)<=.2){specialEnemyEatBomb(enemy,target);return}
-   if(enemy.path.length)specialEnemyMove(enemy,dt,specialEnemyTuning.wormSpeed);
+   if(enemy.path.length)specialEnemyMove(enemy,dt,specialEnemyTuning.wormSpeed*(enemy.chasingBombInFront?specialEnemyTuning.wormChaseMultiplier:1));
    return;
   }
-  enemy.pathBombTarget=null;
+  enemy.pathBombTarget=null;enemy.chasingBombInFront=false;
  }
  if(enemy.isDesertWhirlwind){
   if(!enemy.suctionBomb){
