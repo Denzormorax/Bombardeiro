@@ -5,14 +5,14 @@ const path = require("node:path");
 
 const game = fs.readFileSync(path.join(__dirname, "..", "bombardeirojogo.html"), "utf8");
 
-test("minhoca verde aparece somente na floresta entre as fases 3 e 9, com dois pontos de vida", () => {
-  assert.match(game, /currentWorld==="forest"&&level>=3&&level<=9/);
-  assert.match(game, /specialEnemySpawnOne\("worm"\)/);
+test("minhocas temáticas aparecem na floresta entre as fases 4 e 9, em grupos de duas ou três", () => {
+  assert.match(game, /currentWorld==="forest"&&level>=4&&level<=9/);
+  assert.match(game, /const count=2\+Math\.floor\(Math\.random\(\)\*2\)/);
   assert.match(game, /isForestWorm:worm/);
   assert.match(game, /hp:worm\?2:3,maxHp:worm\?2:3/);
   assert.match(game, /drawForestWorm\(e,color,helmetColor,deathProgress\)/);
   assert.match(game, /trail:Array\.from\(\{length:22\},\(\)=>\(\{x:p\.x\+\.5,y:p\.y\+\.5\}\)\)/);
-  assert.match(game, /specialEnemyDrawBase\(head,"#2f8f4e","#b5df79",deathProgress\)/);
+  assert.match(game, /specialEnemyDrawBase\(head,wormBase,wormLight,deathProgress\)/);
   assert.match(game, /const radii=\[9\.6,8\.7,7\.8,6\.9,6\.0,5\.1,4\.2\]/);
 });
 
@@ -25,10 +25,10 @@ test("furacões dourados aparecem no deserto entre as fases 4 e 9, em grupos ale
   assert.match(game, /drawDesertWhirlwind\(e\)/);
 });
 
-test("a minhoca alterna preferência de rota e acelera moderadamente ao perseguir bomba à frente", () => {
+test("a minhoca mantém patrulha e acelera mais somente ao perseguir bomba à frente", () => {
   assert.match(game, /enemy\.preferHorizontal!==false/);
   assert.match(game, /enemy\.preferHorizontal=enemy\.preferHorizontal===false/);
-  assert.match(game, /wormSpeed:1\.02,wormChaseMultiplier:1\.3/);
+  assert.match(game, /wormSpeed:1\.02,wormChaseMultiplier:1\.6/);
   assert.match(game, /forward>0&&forward<=6&&lateral<=2/);
   assert.match(game, /chasingBombInFront\?specialEnemyTuning\.wormChaseMultiplier:1/);
   assert.match(game, /function specialEnemyMove\(enemy,dt,speed\)/);
@@ -90,4 +90,14 @@ test("inimigos especiais recebem dano individual e permanecem na contagem de ini
   assert.match(game, /enemy\.hp=Math\.max\(0,\(enemy\.hp\|\|1\)-1\)/);
   assert.match(game, /if\(enemy\.hp<=0\)killEnemy\(enemy\)/);
   assert.match(game, /function allEnemiesDefeated\(\)\{return enemies\.length>0&&enemies\.every\(e=>!e\.alive\)\}/);
+});
+
+test("a floresta reserva espaço para o grupo de minhocas sem aumentar o total de inimigos", () => {
+  assert.match(game, /const baseEnemyCount=4\+Math\.floor\(Math\.random\(\)\*3\)/);
+  assert.match(game, /currentWorld==="forest"&&level>=4&&level<=9\?Math\.max\(2,baseEnemyCount-2\):baseEnemyCount/);
+});
+
+test("as cores da minhoca acompanham a paleta temática da fase atual", () => {
+  assert.match(game, /const theme=currentForestTheme\(\),wormBase=theme\.accent,wormLight=theme\.glow,wormFar=theme\.far,wormNear=theme\.near/);
+  assert.match(game, /specialEnemyDrawBase\(head,wormBase,wormLight,deathProgress\)/);
 });
