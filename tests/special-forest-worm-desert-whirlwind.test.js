@@ -42,6 +42,20 @@ test("a rota da minhoca recalcula caminhos diante de blocos, bombas e qualquer i
   assert.match(game, /specialEnemyCellOpen\(tx,ty,enemy\.pathBombTarget\)/);
 });
 
+test("a minhoca inicia patrulha ao nascer e procura qualquer corredor alcançável", () => {
+  assert.match(game, /enemies\.push\(enemy\);\s*if\(worm\)specialEnemyChooseRoute\(enemy\)/);
+  assert.match(game, /while\(head<queue\.length&&head<COLS\*ROWS\)/);
+  assert.match(game, /enemy\.path=pool\[Math\.floor\(Math\.random\(\)\*pool\.length\)\]\.path\.reverse\(\)/);
+  assert.match(game, /enemy\.repath=enemy\.isForestWorm \? \.28/);
+});
+
+test("a cauda nasce agrupada e cada esfera respeita colisão proporcional sem cobrir obstáculos", () => {
+  assert.match(game, /trail:Array\.from\(\{length:22\},\(\)=>\(\{x:p\.x\+\.5,y:p\.y\+\.5\}\)\)/);
+  assert.match(game, /const radiusInTiles=r\/TILE/);
+  assert.match(game, /if\(!specialEnemyCellOpen\(cx,cy\)\)\{clear=false;break\}/);
+  assert.match(game, /ctx\.rect\(ox\+Math\.floor\(p\.x\)\*TILE,oy\+Math\.floor\(p\.y\)\*TILE,TILE,TILE\);ctx\.clip\(\)/);
+});
+
 test("a minhoca encontra uma rota até a bomba e a engole sem atravessar blocos nem acelerar", () => {
   assert.match(game, /specialEnemyRoute\(enemy,b\.x,b\.y,b\)/);
   assert.match(game, /specialEnemyMove\(enemy,dt,specialEnemyTuning\.wormSpeed\*\(enemy\.chasingBombInFront\?specialEnemyTuning\.wormChaseMultiplier:1\)\)/);
