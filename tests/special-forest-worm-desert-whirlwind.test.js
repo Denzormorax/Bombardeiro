@@ -79,7 +79,7 @@ test("furacão suga bombas a até cerca de dois blocos e as lança na direção 
   assert.match(game, /if\(enemy\.isForestWorm\)\{/);
   assert.match(game, /distance\(head\.x,head\.y,trail\[0\]\.x,trail\[0\]\.y\)>=\.075/);
   assert.match(game, /const enemyCollision=enemies\.some\(other=>other!==enemy&&other\.alive&&distance\(nx,ny,other\.x,other\.y\)<\.72\)/);
-  assert.match(game, /distance\(x\+\.5,y\+\.5,other\.x,other\.y\)<1\.05/);
+  assert.match(game, /distance\(x\+\.5,y\+\.5,player\.x,player\.y\)>=1\.7/);
   assert.match(game, /tornadoSucked=\{enemy,t:0,duration:\.24/);
   assert.match(game, /tornadoTravel=\{dx:dx\/len,dy:dy\/len,speed:8\.6,source:enemy\}/);
   assert.match(game, /if\(hitPlayer\|\|hitEnemy\|\|otherBomb\)\{delete b\.tornadoTravel;b\.t=\.01\}/);
