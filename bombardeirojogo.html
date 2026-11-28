@@ -22875,14 +22875,19 @@ function updateSpecialEnemy(enemy,dt){
   enemy.pathBombTarget=null;enemy.chasingBombInFront=false;
  }
  if(enemy.isDesertWhirlwind){
+  // Se a bomba explodiu, foi removida ou deixou de pertencer a esta sucção,
+  // libera imediatamente o estado para procurar outra bomba no próximo quadro.
+  if(enemy.suctionBomb&&(!bombs.includes(enemy.suctionBomb)||!enemy.suctionBomb.tornadoSucked||enemy.suctionBomb.tornadoSucked.enemy!==enemy)){
+   enemy.suctionBomb=null;enemy.suctionTimer=0;
+  }
   if(!enemy.suctionBomb){
    let target=null,best=2.01;
    for(const b of bombs){
-    if(b.tornadoSucked||b.tornadoTravel||b.freezing||b.frozen||b.extinguished)continue;
-    const bx=b.x+.5,by=b.y+.5,dx=Math.abs(bx-enemy.x),dy=Math.abs(by-enemy.y);
-    // Sucção em cruz: somente na mesma coluna ou linha, nunca na diagonal.
-    const axisDistance=dx<.25?dy:(dy<.25?dx:Infinity);
-    if(axisDistance<=2&&axisDistance<best&&specialEnemyHasClearLine(enemy.x,enemy.y,bx,by)){best=axisDistance;target=b}
+    if(b.tornadoSucked||b.tornadoTravel||b.freezing||b.frozen||b.extinguished||b.chainTriggered)continue;
+    const bx=b.x+.5,by=b.y+.5,dx=bx-enemy.x,dy=by-enemy.y;
+    const range=Math.hypot(dx,dy);
+    // Sucção em qualquer direção, inclusive diagonal, até dois quadrados de distância.
+    if(range<=2&&range<best&&specialEnemyHasClearLine(enemy.x,enemy.y,bx,by)){best=range;target=b}
    }
    if(target){
     enemy.suctionBomb=target;enemy.suctionTimer=.24;target.tornadoSucked={enemy,t:0,duration:.24,startX:target.x,startY:target.y};
@@ -22996,7 +23001,7 @@ function drawDesertWhirlwind(enemy){
  }
  ctx.save();ctx.translate(0,-TILE*.69);ctx.scale(.78,.78);drawSpecialEnemyEyesAndMouth("whirlwind");ctx.restore();
  ctx.restore();
- if(enemy.alive){ctx.fillStyle="rgba(58,34,12,.8)";ctx.fillRect(px-13,py-TILE*1.14,26,4);ctx.fillStyle="#e6ad3e";ctx.fillRect(px-12,py-TILE*1.14+1,24*(enemy.hp/3),2)}
+ if(enemy.alive){const barY=py-TILE*1.14,ratio=Math.max(0,Math.min(1,enemy.hp/3));ctx.fillStyle="rgba(58,34,12,.88)";ctx.fillRect(px-17,barY,34,6);ctx.fillStyle="#e6ad3e";ctx.fillRect(px-16,barY+1,32*ratio,4);ctx.strokeStyle="#ffe6a0";ctx.lineWidth=.8;ctx.strokeRect(px-17,barY,34,6)}
 }
 function updateDesertWhirlwindBombs(dt){
  for(const b of bombs){
@@ -23040,6 +23045,16 @@ drawEnemyFace=function(e,color,helmetColor,deathProgress=0){
  if(e&&e.isForestWorm){drawForestWorm(e,color,helmetColor,deathProgress);return}
  if(e&&e.isDesertWhirlwind){drawDesertWhirlwind(e);return}
  specialEnemyDrawBase(e,color,helmetColor,deathProgress);
+};
+const desertWhirlwindDrawBase=drawEnemy;
+drawEnemy=function(e){
+ if(e&&e.isDesertWhirlwind){
+  // O furacão usa somente a barra dourada própria, acima da cabeça.
+  const wasHunter=e.isHunter;e.isHunter=false;
+  try{desertWhirlwindDrawBase(e)}finally{e.isHunter=wasHunter}
+  return;
+ }
+ desertWhirlwindDrawBase(e);
 };
 const specialEnemyDamageBase=damageEnemy;
 damageEnemy=function(enemy){

@@ -76,10 +76,13 @@ test("a minhoca engole bombas e libera imediatamente o espaço de bomba sem expl
   assert.doesNotMatch(fn, /explode\(/);
 });
 
-test("furacão suga bombas a até cerca de dois blocos e as lança na direção do jogador", () => {
+test("furacão suga bombas em qualquer direção até dois quadrados e se recupera se uma bomba explodir", () => {
   assert.match(game, /let target=null,best=2\.01/);
-  assert.match(game, /const axisDistance=dx<\.25\?dy:\(dy<\.25\?dx:Infinity\)/);
-  assert.match(game, /if\(axisDistance<=2&&axisDistance<best/);
+  assert.match(game, /const range=Math\.hypot\(dx,dy\)/);
+  assert.match(game, /if\(range<=2&&range<best/);
+  assert.match(game, /!bombs\.includes\(enemy\.suctionBomb\)/);
+  assert.match(game, /enemy\.suctionBomb=null;enemy\.suctionTimer=0/);
+  assert.match(game, /b\.chainTriggered\)continue/);
   assert.match(game, /if\(enemy\.isForestWorm\)\{/);
   assert.match(game, /distance\(head\.x,head\.y,trail\[0\]\.x,trail\[0\]\.y\)>=\.075/);
   assert.match(game, /const enemyCollision=enemies\.some\(other=>other!==enemy&&other\.alive&&distance\(nx,ny,other\.x,other\.y\)<\.68\)/);
@@ -123,4 +126,11 @@ test("a minhoca destrava a rota quando fica bloqueada e não colide a cabeça co
   const end = game.indexOf("\nfunction specialEnemySpawnOne", start);
   const move = game.slice(start, end);
   assert.doesNotMatch(move, /enemy\.trail/);
+});
+
+test("furacão mostra somente a barra dourada superior, um pouco maior", () => {
+  assert.match(game, /ctx\.fillRect\(px-17,barY,34,6\)/);
+  assert.match(game, /ctx\.fillRect\(px-16,barY\+1,32\*ratio,4\)/);
+  assert.match(game, /const desertWhirlwindDrawBase=drawEnemy/);
+  assert.match(game, /const wasHunter=e\.isHunter;e\.isHunter=false/);
 });
