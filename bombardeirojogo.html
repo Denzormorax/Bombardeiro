@@ -22884,10 +22884,10 @@ function updateSpecialEnemy(enemy,dt){
    let target=null,best=2.01;
    for(const b of bombs){
     if(b.tornadoSucked||b.tornadoTravel||b.freezing||b.frozen||b.extinguished||b.chainTriggered)continue;
-    const bx=b.x+.5,by=b.y+.5,dx=bx-enemy.x,dy=by-enemy.y;
-    const range=Math.hypot(dx,dy);
-    // Sucção em qualquer direção, inclusive diagonal, até dois quadrados de distância.
-    if(range<=2&&range<best&&specialEnemyHasClearLine(enemy.x,enemy.y,bx,by)){best=range;target=b}
+    const bx=b.x+.5,by=b.y+.5,dx=Math.abs(bx-enemy.x),dy=Math.abs(by-enemy.y);
+    // Sucção em cruz: aceita somente a mesma linha ou coluna, nunca a diagonal.
+    const axisDistance=dx<.25?dy:(dy<.25?dx:Infinity);
+    if(axisDistance<=2&&axisDistance<best&&specialEnemyHasClearLine(enemy.x,enemy.y,bx,by)){best=axisDistance;target=b}
    }
    if(target){
     enemy.suctionBomb=target;enemy.suctionTimer=.24;target.tornadoSucked={enemy,t:0,duration:.24,startX:target.x,startY:target.y};
