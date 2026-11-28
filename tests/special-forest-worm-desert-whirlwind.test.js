@@ -37,16 +37,16 @@ test("a minhoca mantém patrulha e acelera mais somente ao perseguir bomba à fr
 test("a rota da minhoca recalcula caminhos diante de blocos, bombas e qualquer inimigo", () => {
   assert.match(game, /function specialEnemyCellOpen\(x,y,ignoreBomb=null\)/);
   assert.match(game, /tileAt\(x,y\)!==0/);
-  assert.match(game, /other!==enemy&&other\.alive&&distance\(x\+\.5,y\+\.5,other\.x,other\.y\)<\.72/);
-  assert.match(game, /enemy\.path=\[\];enemy\.repath=0;specialEnemyChooseRoute\(enemy\)/);
+  assert.match(game, /other!==enemy&&other\.alive&&distance\(x\+\.5,y\+\.5,other\.x,other\.y\)<\.76/);
+  assert.match(game, /enemy\.path=\[\];enemy\.repath=0;enemy\._patrolBlocked=0/);
   assert.match(game, /specialEnemyCellOpen\(tx,ty,enemy\.pathBombTarget\)/);
 });
 
 test("a minhoca inicia patrulha ao nascer e procura qualquer corredor alcançável", () => {
   assert.match(game, /enemies\.push\(enemy\);\s*if\(worm\)specialEnemyChooseRoute\(enemy\)/);
   assert.match(game, /while\(head<queue\.length&&head<COLS\*ROWS\)/);
-  assert.match(game, /enemy\.path=pool\[Math\.floor\(Math\.random\(\)\*pool\.length\)\]\.path\.reverse\(\)/);
-  assert.match(game, /enemy\.repath=enemy\.isForestWorm \? \.28/);
+  assert.match(game, /enemy\.path=choice\.path;enemy\.patrolTargetKey=choice\.key/);
+  assert.match(game, /enemy\.repath=\.18;specialEnemyChooseRoute\(enemy,enemy\.patrolTargetKey\?\?null\)/);
 });
 
 test("a cauda nasce agrupada e cada esfera respeita colisão proporcional sem cobrir obstáculos", () => {
@@ -78,8 +78,8 @@ test("furacão suga bombas a até cerca de dois blocos e as lança na direção 
   assert.match(game, /if\(axisDistance<=2&&axisDistance<best/);
   assert.match(game, /if\(enemy\.isForestWorm\)\{/);
   assert.match(game, /distance\(head\.x,head\.y,trail\[0\]\.x,trail\[0\]\.y\)>=\.075/);
-  assert.match(game, /const enemyCollision=enemies\.some\(other=>other!==enemy&&other\.alive&&distance\(nx,ny,other\.x,other\.y\)<\.72\)/);
-  assert.match(game, /distance\(p\.x\+\.5,p\.y\+\.5,player\.x,player\.y\)>=1\.7/);
+  assert.match(game, /const enemyCollision=enemies\.some\(other=>other!==enemy&&other\.alive&&distance\(nx,ny,other\.x,other\.y\)<\.68\)/);
+  assert.match(game, /separation>=2\.2/);
   assert.match(game, /tornadoSucked=\{enemy,t:0,duration:\.24/);
   assert.match(game, /tornadoTravel=\{dx:dx\/len,dy:dy\/len,speed:8\.6,source:enemy\}/);
   assert.match(game, /if\(hitPlayer\|\|hitEnemy\|\|otherBomb\)\{delete b\.tornadoTravel;b\.t=\.01\}/);
@@ -100,4 +100,21 @@ test("a floresta reserva espaço para o grupo de minhocas sem aumentar o total d
 test("as cores da minhoca acompanham a paleta temática da fase atual", () => {
   assert.match(game, /const theme=currentForestTheme\(\),wormBase=theme\.accent,wormLight=theme\.glow,wormFar=theme\.far,wormNear=theme\.near/);
   assert.match(game, /specialEnemyDrawBase\(head,wormBase,wormLight,deathProgress\)/);
+});
+
+test("a patrulha escolhe destinos longos e evita repetir o destino anterior", () => {
+  assert.match(game, /function specialEnemyChooseRoute\(enemy,avoidTargetKey=null\)/);
+  assert.match(game, /manhattan>=3&&separation>=2\.2&&key!==avoidTargetKey/);
+  assert.match(game, /enemy\.patrolTargetKey=choice\.key/);
+  assert.match(game, /specialEnemyChooseRoute\(enemy,enemy\.patrolTargetKey\?\?null\)/);
+});
+
+test("a minhoca destrava a rota quando fica bloqueada e não colide a cabeça com o próprio rastro", () => {
+  assert.match(game, /\(enemy\._patrolBlocked\|\|0\)>\.28/);
+  assert.match(game, /\(enemy\._patrolStuck\|\|0\)>\.65/);
+  assert.match(game, /Os segmentos da própria minhoca/);
+  const start = game.indexOf("function specialEnemyMove(enemy,dt,speed)");
+  const end = game.indexOf("\nfunction specialEnemySpawnOne", start);
+  const move = game.slice(start, end);
+  assert.doesNotMatch(move, /enemy\.trail/);
 });
