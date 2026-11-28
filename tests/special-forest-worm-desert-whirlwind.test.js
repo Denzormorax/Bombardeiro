@@ -23,6 +23,10 @@ test("furacões dourados aparecem no deserto entre as fases 4 e 9, em grupos ale
   assert.match(game, /isDesertWhirlwind:!worm/);
   assert.match(game, /hp:worm\?2:3,maxHp:worm\?2:3/);
   assert.match(game, /drawDesertWhirlwind\(e\)/);
+  assert.match(game, /spin=enemy\.anim\*4\.4/);
+  assert.match(game, /for\(let i=0;i<38;i\+\+\)/);
+  assert.match(game, /const fade=Math\.sin\(phase\*Math\.PI\)/);
+  assert.match(game, /for\(let ring=0;ring<6;ring\+\+\)/);
 });
 
 test("a minhoca mantém patrulha e acelera mais somente ao perseguir bomba à frente", () => {
@@ -81,7 +85,9 @@ test("furacão suga bombas a até cerca de dois blocos e as lança na direção 
   assert.match(game, /const enemyCollision=enemies\.some\(other=>other!==enemy&&other\.alive&&distance\(nx,ny,other\.x,other\.y\)<\.68\)/);
   assert.match(game, /separation>=2\.2/);
   assert.match(game, /tornadoSucked=\{enemy,t:0,duration:\.24/);
-  assert.match(game, /tornadoTravel=\{dx:dx\/len,dy:dy\/len,speed:8\.6,source:enemy\}/);
+  assert.match(game, /if\(Math\.abs\(dx\)>=Math\.abs\(dy\)\)vx=Math\.sign\(dx\)\|\|1;else vy=Math\.sign\(dy\)\|\|1/);
+  assert.match(game, /tornadoTravel=\{dx:vx,dy:vy,speed:8\.6,source:enemy\}/);
+  assert.doesNotMatch(game, /tornadoTravel=\{dx:dx\/len,dy:dy\/len/);
   assert.match(game, /if\(hitPlayer\|\|hitEnemy\|\|otherBomb\)\{delete b\.tornadoTravel;b\.t=\.01\}/);
   assert.match(game, /tileAt\(Math\.floor\(ax\+dx\*t\),Math\.floor\(ay\+dy\*t\)\)!==0/);
 });

@@ -22958,9 +22958,24 @@ function drawForestWorm(enemy,color,helmetColor,deathProgress=0){
 const desertWhirlwindSprite=new Image();
 desertWhirlwindSprite.src="game-assets/sprites/tornado_dourado.png";
 function drawDesertWhirlwind(enemy){
- const px=ox+enemy.x*TILE,py=oy+enemy.y*TILE,alpha=enemy.alive?1:Math.max(0,(enemy.deathTimer||0)/ENEMY_DEATH_TIME),spin=enemy.anim*2.7;
+ const px=ox+enemy.x*TILE,py=oy+enemy.y*TILE,alpha=enemy.alive?1:Math.max(0,(enemy.deathTimer||0)/ENEMY_DEATH_TIME),spin=enemy.anim*4.4;
  ctx.save();ctx.globalAlpha=alpha;ctx.translate(px,py);
  ctx.fillStyle="rgba(76,43,12,.3)";ctx.beginPath();ctx.ellipse(0,14,22,7,0,0,Math.PI*2);ctx.fill();
+ // Areia dourada translúcida atravessa o tornado da esquerda para a direita.
+ // As fases são calculadas a partir da animação: nenhum objeto/partícula é criado por quadro.
+ for(let i=0;i<38;i++){
+  const phase=(enemy.anim*(.46+(i%5)*.035)+i*.61803398875)%1;
+  const x=-TILE*.82+phase*TILE*1.64;
+  const lane=((i*7)%23)/22;
+  const y=-TILE*1.02+lane*TILE*1.28+Math.sin(spin*.72+i*1.71)*(2.1+(i%4)*.75);
+  const fade=Math.sin(phase*Math.PI),size=.65+(i%4)*.34;
+  ctx.globalAlpha=alpha*fade*(.22+(i%3)*.075);
+  ctx.strokeStyle=i%2?"#ffe39a":"#d99a2e";ctx.lineWidth=.65+(i%3)*.22;
+  ctx.beginPath();ctx.moveTo(x-size*3.2,y+size*.25);ctx.lineTo(x+size*1.1,y);ctx.stroke();
+  ctx.fillStyle=i%2?"#fff0bd":"#e9b34b";
+  ctx.beginPath();ctx.arc(x,y,size*.72,0,Math.PI*2);ctx.fill();
+ }
+ ctx.globalAlpha=alpha;
  if(desertWhirlwindSprite.complete&&desertWhirlwindSprite.naturalWidth){
   ctx.save();ctx.rotate(Math.sin(spin*.42)*.025);
   ctx.drawImage(desertWhirlwindSprite,-TILE*.58,-TILE*.98,TILE*1.16,TILE*1.28);
@@ -22969,13 +22984,13 @@ function drawDesertWhirlwind(enemy){
   const funnel=ctx.createLinearGradient(0,-23,0,15);funnel.addColorStop(0,"rgba(255,238,154,.96)");funnel.addColorStop(.28,"rgba(239,180,67,.95)");funnel.addColorStop(.7,"rgba(194,125,35,.94)");funnel.addColorStop(1,"rgba(128,78,25,.9)");
   ctx.fillStyle=funnel;ctx.beginPath();ctx.moveTo(-3,-23);ctx.quadraticCurveTo(-12,-11,-13,0);ctx.quadraticCurveTo(-14,10,-22,14);ctx.quadraticCurveTo(-7,20,0,13);ctx.quadraticCurveTo(7,20,22,14);ctx.quadraticCurveTo(14,9,13,0);ctx.quadraticCurveTo(12,-12,3,-23);ctx.quadraticCurveTo(0,-27,-3,-23);ctx.closePath();ctx.fill();
  }
- for(let ring=0;ring<3;ring++){
-  const y=-TILE*.18+ring*TILE*.19,r=8+ring*4.2,angle=spin*(ring%2?-.9:1)+ring*1.7;
+ for(let ring=0;ring<6;ring++){
+  const y=-TILE*.82+ring*TILE*.22,r=8+ring*2.7,angle=spin*(ring%2?-.96:1.08)+ring*1.7;
   ctx.strokeStyle=ring===0?"rgba(255,246,190,.9)":ring===1?"rgba(239,177,57,.88)":"rgba(160,94,22,.72)";
   ctx.lineWidth=2.5-ring*.42;ctx.beginPath();ctx.ellipse(Math.cos(angle)*2,y,r,r*.42,angle,Math.PI*.12,Math.PI*1.82);ctx.stroke();
  }
- for(let i=0;i<7;i++){
-  const a=spin*(i%2?-.72:1)+i*.897,r=8+(i%4)*4,y=-TILE*.08+(i%3)*TILE*.16;
+ for(let i=0;i<12;i++){
+  const a=spin*(i%2?-.92:1.12)+i*.897,r=7+(i%5)*3.4,y=-TILE*.76+(i%6)*TILE*.19;
   ctx.fillStyle=i%2?"rgba(255,231,139,.92)":"rgba(177,111,29,.82)";
   ctx.beginPath();ctx.arc(Math.cos(a)*r,y+Math.sin(a)*3,1.15+(i%3)*.45,0,Math.PI*2);ctx.fill();
  }
@@ -22991,8 +23006,10 @@ function updateDesertWhirlwindBombs(dt){
    b.x=s.startX+(tx-s.startX)*p;b.y=s.startY+(ty-s.startY)*p;b.t=9999;
    if(p>=1){
     delete b.tornadoSucked;
-    const dx=player.x-(b.x+.5),dy=player.y-(b.y+.5),len=Math.hypot(dx,dy)||1;
-    b.tornadoTravel={dx:dx/len,dy:dy/len,speed:8.6,source:enemy};b.t=9999;
+    const dx=player.x-(b.x+.5),dy=player.y-(b.y+.5);let vx=0,vy=0;
+    // O furacão sempre lança em um dos quatro eixos, escolhendo o alinhamento dominante com o jogador.
+    if(Math.abs(dx)>=Math.abs(dy))vx=Math.sign(dx)||1;else vy=Math.sign(dy)||1;
+    b.tornadoTravel={dx:vx,dy:vy,speed:8.6,source:enemy};b.t=9999;
     if(enemy){enemy.suctionBomb=null;enemy.suctionTimer=0}
    }
    continue;
