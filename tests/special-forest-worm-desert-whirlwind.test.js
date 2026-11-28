@@ -10,7 +10,7 @@ test("minhoca verde aparece somente na floresta entre as fases 3 e 9, com dois p
   assert.match(game, /specialEnemySpawnOne\("worm"\)/);
   assert.match(game, /isForestWorm:worm/);
   assert.match(game, /hp:worm\?2:3,maxHp:worm\?2:3/);
-  assert.match(game, /drawForestWorm\(e\)/);
+  assert.match(game, /drawForestWorm\(e,color,helmetColor,deathProgress\)/);\n  assert.match(game, /trail:Array\.from\(\{length:22\},\(_,i\)=>\(\{x:p\.x\+\.5-initialFacing\*i\*\.075,y:p\.y\+\.5\}\)\)/);\n  assert.match(game, /specialEnemyDrawBase\(head,color,helmetColor,deathProgress\)/);\n  assert.match(game, /const radii=\[9\.6,8\.7,7\.8,6\.9,6\.0,5\.1,4\.2\]/);
 });
 
 test("furacões dourados aparecem no deserto entre as fases 4 e 9, em grupos aleatórios de dois ou três", () => {
@@ -42,7 +42,7 @@ test("furacão suga bombas a até cerca de dois blocos e as lança na direção 
   assert.match(game, /let target=null,best=2\.01/);
   assert.match(game, /const axisDistance=dx<\.25\?dy:\(dy<\.25\?dx:Infinity\)/);
   assert.match(game, /if\(axisDistance<=2&&axisDistance<best/);
-  assert.match(game, /ctx\.scale\(1\.18,1\.18\)/);
+  assert.match(game, /if\(enemy\.isForestWorm\)\{\\n   if\(!enemy\.trail\)enemy\.trail=\[\]/);\n  assert.match(game, /distance\(head\.x,head\.y,trail\[0\]\.x,trail\[0\]\.y\)>=\.075/);
   assert.match(game, /const enemyCollision=enemies\.some\(other=>other!==enemy&&other\.alive&&distance\(nx,ny,other\.x,other\.y\)<\.72\)/);
   assert.match(game, /distance\(x\+\.5,y\+\.5,other\.x,other\.y\)<\.72/);
   assert.match(game, /tornadoSucked=\{enemy,t:0,duration:\.24/);
