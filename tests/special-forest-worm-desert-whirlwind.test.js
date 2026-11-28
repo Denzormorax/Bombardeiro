@@ -11,7 +11,7 @@ test("minhoca verde aparece somente na floresta entre as fases 3 e 9, com dois p
   assert.match(game, /isForestWorm:worm/);
   assert.match(game, /hp:worm\?2:3,maxHp:worm\?2:3/);
   assert.match(game, /drawForestWorm\(e,color,helmetColor,deathProgress\)/);
-  assert.match(game, /trail:Array\.from\(\{length:22\},\(_,i\)=>\(\{x:p\.x\+\.5-initialFacing\*i\*\.075,y:p\.y\+\.5\}\)\)/);
+  assert.match(game, /trail:Array\.from\(\{length:22\},\(\)=>\(\{x:p\.x\+\.5,y:p\.y\+\.5\}\)\)/);
   assert.match(game, /specialEnemyDrawBase\(head,"#2f8f4e","#b5df79",deathProgress\)/);
   assert.match(game, /const radii=\[9\.6,8\.7,7\.8,6\.9,6\.0,5\.1,4\.2\]/);
 });
@@ -26,8 +26,8 @@ test("furacões dourados aparecem no deserto entre as fases 4 e 9, em grupos ale
 });
 
 test("a minhoca alterna preferência de rota e acelera moderadamente ao perseguir bomba à frente", () => {
-  assert.match(game, /const horizontalFirst=enemy\.preferHorizontal!==false/);
-  assert.match(game, /enemy\.preferHorizontal=!horizontalFirst/);
+  assert.match(game, /enemy\.preferHorizontal!==false/);
+  assert.match(game, /enemy\.preferHorizontal=enemy\.preferHorizontal===false/);
   assert.match(game, /wormSpeed:1\.02,wormChaseMultiplier:1\.3/);
   assert.match(game, /forward>0&&forward<=6&&lateral<=2/);
   assert.match(game, /chasingBombInFront\?specialEnemyTuning\.wormChaseMultiplier:1/);
