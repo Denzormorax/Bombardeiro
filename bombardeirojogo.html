@@ -22814,7 +22814,12 @@ function updateSpecialEnemy(enemy,dt){
    const alreadyThere=Math.floor(enemy.x)===b.x&&Math.floor(enemy.y)===b.y;
    if(!alreadyThere&&!route.length)continue;
    const cost=route.length+(alreadyThere?0:0.01);
-   if(cost<best){best=cost;target=b;targetPath=route}
+   if(cost<best){
+    best=cost;target=b;
+    const bx=b.x+.5,by=b.y+.5;
+    // Se a cabeça já entrou na célula da bomba, termina o alinhamento até o centro.
+    targetPath=alreadyThere&&distance(enemy.x,enemy.y,bx,by)>.2?[{x:bx,y:by}]:route;
+   }
   }
   if(target){
    enemy.path=targetPath||[];enemy.pathBombTarget=target;
@@ -22884,16 +22889,16 @@ function drawForestWorm(enemy,color,helmetColor,deathProgress=0){
   const p=trail[Math.min(indices[i],trail.length-1)]||trail[trail.length-1];
   const x=ox+p.x*TILE,y=oy+p.y*TILE,r=radii[i]*1.18;
   ctx.fillStyle="rgba(0,0,0,.22)";ctx.beginPath();ctx.ellipse(x,y+12,r*.95,r*.42,0,0,Math.PI*2);ctx.fill();
-  const base="#4f9d43";
+  const base="#2f8f4e";
   const g=ctx.createRadialGradient(x-r*.34,y-r*.42,1,x,y,r);
-  g.addColorStop(0,"#f0ffcf");g.addColorStop(.22,base);g.addColorStop(.76,base);g.addColorStop(1,"#174b2b");
+  g.addColorStop(0,"#d9ffad");g.addColorStop(.18,"#78c95b");g.addColorStop(.48,base);g.addColorStop(.82,"#17613d");g.addColorStop(1,"#0b3527");
   ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
-  ctx.strokeStyle="rgba(15,57,31,.9)";ctx.lineWidth=1.35;ctx.stroke();
+  ctx.strokeStyle="rgba(8,48,34,.96)";ctx.lineWidth=1.5;ctx.stroke();
   ctx.fillStyle="rgba(255,255,220,.42)";ctx.beginPath();ctx.ellipse(x-r*.28,y-r*.38,r*.22,r*.12,-.5,0,Math.PI*2);ctx.fill();
  }
  // A cabeça usa exatamente o desenho do primeiro inimigo comum; toda a IA da minhoca permanece igual.
  const head={...enemy,isForestWorm:false,isDesertWhirlwind:false,isHunter:false,isBrute:false,isHorned:false,isBuilder:false};
- specialEnemyDrawBase(head,"#4f9d43",helmetColor,deathProgress);
+ specialEnemyDrawBase(head,"#2f8f4e","#b5df79",deathProgress);
  ctx.restore();
 }
 function drawDesertWhirlwind(enemy){
