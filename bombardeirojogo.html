@@ -22867,7 +22867,7 @@ function updateSpecialEnemy(enemy,dt){
   }
  }
  if(enemy.repath<=0||!enemy.path.length){
-  enemy.repath=enemy.isForestWorm?.28:.65+Math.random()*.65;
+  enemy.repath=enemy.isForestWorm ? .28 : .65+Math.random()*.65;
   specialEnemyChooseRoute(enemy);
  }
  if(enemy.path.length)specialEnemyMove(enemy,dt,enemy.isForestWorm?specialEnemyTuning.wormSpeed:specialEnemyTuning.whirlwindSpeed);
