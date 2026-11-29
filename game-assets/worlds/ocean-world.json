@@ -32,7 +32,8 @@
         "left",
         "right",
         "top"
-      ]
+      ],
+      "bleedMode": "transparent_foliage_two_pass_composition"
     },
     "animation": {
       "axis": "horizontal",
@@ -40,7 +41,7 @@
       "amplitudeTiles": 0.075,
       "rotation": false
     },
-    "description": "Textura quadrada totalmente preenchida por fitas grossas de algas marinhas em pixel art 3D volumétrico. As pontas ultrapassam discretamente o topo e as laterais do bloco. Quatro variantes animadas por doze quadros, com paleta própria para cada uma das dez fases. Substitui apenas a aparência dos blocos indestrutíveis, preservando colisão e comportamento."
+    "description": "Textura quadrada totalmente preenchida por fitas grossas de algas marinhas em pixel art 3D volumétrico. O fundo original e a paleta são preservados; somente as folhas ficam transparentes na sangria e ultrapassam discretamente esquerda, direita e topo. O fundo de todos os blocos é desenhado primeiro e as folhas são sobrepostas em seguida para não serem encobertas pelos blocos vizinhos. Quatro variantes animadas por doze quadros, com paleta própria para cada uma das dez fases. Substitui apenas a aparência dos blocos indestrutíveis, preservando colisão e comportamento."
   },
   "destructibleBlock": {
     "type": "animated_phase_soap_bubble_pixel_art",

@@ -23094,6 +23094,7 @@ const oceanThemes=[
 ];
 const oceanSpriteImage=new Image(),oceanThemedSpriteSheets=Array(10).fill(null);
 const oceanSeaweedTileCache=Array(10).fill(null);
+const oceanSeaweedBackgroundCache=Array(10).fill(null);
 const oceanFloorImages=Array(10).fill(null),oceanFloorTileCache=Array(10).fill(null);
 function loadOceanFloorImage(stage){
  let image=oceanFloorImages[stage];if(image)return image;
@@ -23215,6 +23216,11 @@ function buildOceanSeaweedTileCache(stage=oceanThemeIndex()){
  if(oceanSeaweedTileCache[stage])return;
  const mix=(a,b,k)=>{const n=v=>parseInt(v.slice(1),16),x=n(a),y=n(b),c=[16,8,0].map(s=>Math.round(((x>>s)&255)*(1-k)+((y>>s)&255)*k));return "#"+c.map(v=>v.toString(16).padStart(2,"0")).join("")};
  const theme=oceanThemes[stage],palette=[mix(theme.near,theme.far,.32),theme.far,theme.wall[0],mix(theme.far,theme.glow,.32),theme.glow,theme.accent,theme.wall[1],theme.sky[1]],variants=[];
+ const background=document.createElement("canvas");background.width=TILE;background.height=TILE;
+ const bctx=background.getContext("2d");bctx.fillStyle=theme.near;bctx.fillRect(0,0,TILE,TILE);
+ const bg=bctx.createLinearGradient(-OCEAN_SEAWEED_BLEED,-OCEAN_SEAWEED_BLEED,TILE+OCEAN_SEAWEED_BLEED,TILE+OCEAN_SEAWEED_BLEED);
+ bg.addColorStop(0,"rgba(255,255,255,.08)");bg.addColorStop(.5,"rgba(0,0,0,.04)");bg.addColorStop(1,"rgba(0,0,0,.34)");
+ bctx.fillStyle=bg;bctx.fillRect(0,0,TILE,TILE);oceanSeaweedBackgroundCache[stage]=background;
  for(let variant=0;variant<OCEAN_SEAWEED_VARIANTS;variant++){
   const frames=[],seedBase=0x6a91d3+stage*104729+variant*7919;
   for(let frame=0;frame<OCEAN_SEAWEED_FRAMES;frame++){
@@ -23222,13 +23228,13 @@ function buildOceanSeaweedTileCache(stage=oceanThemeIndex()){
    const q=canvas.getContext("2d");q.imageSmoothingEnabled=false;
    let seed=seedBase;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
    const wind=Math.sin(frame/OCEAN_SEAWEED_FRAMES*Math.PI*2);
-   q.fillStyle=theme.near;q.fillRect(0,0,W,H);
-   const bg=q.createLinearGradient(0,0,W,H);bg.addColorStop(0,"rgba(255,255,255,.08)");bg.addColorStop(.5,"rgba(0,0,0,.04)");bg.addColorStop(1,"rgba(0,0,0,.34)");q.fillStyle=bg;q.fillRect(0,0,W,H);
+   q.clearRect(0,0,W,H);
    q.lineJoin="round";q.lineCap="round";
    for(let blade=0;blade<92;blade++){
-    const rootX=B+rand()*TILE,rootY=B+TILE*(.38+rand()*.72),height=TILE*(.42+rand()*.78),width=Math.max(2,Math.round(TILE*(.035+rand()*.065)));
-    const direction=rand()>.5?1:-1,lean=direction*TILE*(.08+rand()*.25),sway=wind*TILE*(.055+rand()*.075)*(variant%2===0?1:-1);
-    const tipX=rootX+lean+sway,tipY=Math.max(0,rootY-height),bendX=rootX+lean*.42+sway*.38;
+    const edge=blade%4,rootX=edge===0?B+rand()*10:edge===1?B+TILE-rand()*10:B+rand()*TILE;
+    const rootY=blade%5===0?B+rand()*12:B+TILE*(.38+rand()*.72),height=TILE*(.42+rand()*.78),width=Math.max(2,Math.round(TILE*(.035+rand()*.065)));
+    const direction=edge===0?-1:edge===1?1:(rand()>.5?1:-1),lean=direction*TILE*(.08+rand()*.25),sway=wind*TILE*(.055+rand()*.075)*(variant%2===0?1:-1);
+    const tipX=Math.max(0,Math.min(W,rootX+lean+sway)),tipY=Math.max(1,rootY-height),bendX=rootX+lean*.42+sway*.38;
     const color=palette[Math.floor(rand()*palette.length)],dark=mix(color,theme.near,.62),light=mix(color,theme.glow,.58);
     q.fillStyle=dark;q.strokeStyle=mix(dark,"#031522",.35);q.lineWidth=1;
     q.beginPath();q.moveTo(rootX-width*.5,rootY);q.quadraticCurveTo(rootX+lean*.08-width*.48,rootY-height*.42,bendX-width*.28,rootY-height*.72);
@@ -23251,7 +23257,10 @@ function drawOceanSeaweedBlocks(){
  if(currentWorld!=="ocean"||!indestructibleTilePositions.length)return;
  const stage=oceanThemeIndex();buildOceanSeaweedTileCache(stage);
  const variants=oceanSeaweedTileCache[stage];if(!variants)return;
- const frameBase=Math.floor(gameClock*9)%OCEAN_SEAWEED_FRAMES,B=OCEAN_SEAWEED_BLEED;ctx.save();
+ const frameBase=Math.floor(gameClock*9)%OCEAN_SEAWEED_FRAMES,B=OCEAN_SEAWEED_BLEED,background=oceanSeaweedBackgroundCache[stage];ctx.save();
+ // Primeiro recompõe o fundo de todos os blocos; depois sobrepõe as algas transparentes.
+ // Assim, as pontas que sangram pelas bordas não são cobertas pelo bloco vizinho.
+ if(background)for(const tile of indestructibleTilePositions)ctx.drawImage(background,ox+tile.x*TILE,oy+tile.y*TILE,TILE,TILE);
  for(const tile of indestructibleTilePositions){
   const variant=Math.abs((tile.x*7+tile.y*11+stage*3)%OCEAN_SEAWEED_VARIANTS),frames=variants[variant];if(!frames)continue;
   const phase=(tile.x*3+tile.y*5)%OCEAN_SEAWEED_FRAMES,frame=frames[(frameBase+phase)%OCEAN_SEAWEED_FRAMES];
