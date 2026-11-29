@@ -68,7 +68,8 @@ test("as dez texturas solares são aplicadas como piso contínuo por fase",()=>{
  assert.equal(world.floorAssets.length,10);
  for(const asset of world.floorAssets)assert.equal(fs.existsSync(path.join(root,asset)),true);
  assert.equal(world.groundTexture.type,"phase_specific_solar_caustics");
- assert.match(html,/oceanFloorImages=Array\.from\(\{length:10\}/);
+ assert.match(html,/oceanFloorImages=Array\(10\)\.fill\(null\)/);
+ assert.match(html,/function loadOceanFloorImage\(stage\)/);
  assert.match(html,/function buildOceanFloorMapCache\(stage\)/);
  assert.match(html,/target\.drawImage\(floor,x\*TILE,y\*TILE,TILE,TILE,px,py,TILE,TILE\)/);
 });
