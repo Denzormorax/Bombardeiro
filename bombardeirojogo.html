@@ -18342,7 +18342,6 @@ function draw(){
  // As poças ficam inteiramente atrás de todos os elementos móveis, sem cortes por ordenação de linhas.
  for(let y=0;y<ROWS;y++)ctx.drawImage(staticRowCanvases[y],0,oy+y*TILE);
  if(currentWorld==="ocean")drawOceanFloorBubbles();
- if(currentWorld==="ocean")drawOceanAlgaeRibbons();
  if(currentWorld==="ocean")drawOceanSeaweedBlocks();
  if(currentWorld==="ocean")drawOceanDestructibleBlocks();
  if(currentWorld==="temples")drawTempleIndestructibleShadows();
@@ -23094,9 +23093,8 @@ const oceanThemes=[
  {name:"Trono do Oceano",sky:["#041c55","#075c87","#020e2d"],floor:"rgba(12,69,108,.97)",floor2:"rgba(255,220,115,.2)",wall:["#1d5e98","#58b7c2","#082c59"],far:"#24749b",near:"#031b3b",glow:"#c7fff5",accent:"#ffd15b",style:"throne"}
 ];
 const oceanSpriteImage=new Image(),oceanThemedSpriteSheets=Array(10).fill(null);
-const oceanAlgaeSpriteSheets=Array.from({length:10},(_,i)=>{const image=new Image();image.src="game-assets/sprites/ocean_algae_phase_"+String(i+1).padStart(2,"0")+".png";return image});
-const oceanAlgaeTufts=[];
-const oceanSeaweedImage=new Image(),oceanBubbleImage=new Image(),oceanSoapBubbleImages=Array.from({length:10},(_,i)=>{const image=new Image();image.src="game-assets/sprites/ocean_soap_bubble_phase_"+String(i+1).padStart(2,"0")+".svg";return image}),oceanBubbleShadowImage=new Image(),oceanFloorBubbles=[];
+const oceanSeaweedTileCache=Array(10).fill(null);
+const oceanBubbleImage=new Image(),oceanSoapBubbleImages=Array.from({length:10},(_,i)=>{const image=new Image();image.src="game-assets/sprites/ocean_soap_bubble_phase_"+String(i+1).padStart(2,"0")+".svg";return image}),oceanBubbleShadowImage=new Image(),oceanFloorBubbles=[];
 oceanBubbleShadowImage.src="game-assets/sprites/ocean_bubble_pixel_ground_shadow.svg";
 function oceanThemeIndex(){return Math.max(0,Math.min(9,(Number(level)||1)-1))}
 function buildOceanSpriteSheets(){
@@ -23111,8 +23109,6 @@ function buildOceanSpriteSheets(){
 }
 oceanSpriteImage.onload=buildOceanSpriteSheets;
 oceanSpriteImage.src="game-assets/sprites/ocean_reef_themes.svg";
-oceanSeaweedImage.onload=()=>{if(currentWorld==="ocean")rebuildStaticMapCache()};
-oceanSeaweedImage.src="game-assets/sprites/ocean_seaweed_indestructible_animated.png";
 oceanBubbleImage.src="game-assets/sprites/ocean_bubbles_animated.png";
 const themeBeforeOcean=currentForestTheme,loadBeforeOcean=loadProgress,saveBeforeOcean=saveProgress;
 const numberBeforeOcean=worldLevelNumber,backgroundBeforeOcean=drawForestBackground;
@@ -23176,7 +23172,6 @@ function createOceanFloorBubbles(){
   const p=cells[i%cells.length];
   oceanFloorBubbles.push({x:p.x+Math.random()*.94+.03,y:p.y+Math.random()*.94+.03,phase:Math.random()*ROWS,speed:.18+Math.random()*.38,size:.045+Math.random()*.065,drift:.008+Math.random()*.018});
  }
- createOceanAlgaeTufts();
 }
 function drawOceanFloorBubbles(){
  if(currentWorld!=="ocean"||!oceanFloorBubbles.length)return;
@@ -23192,30 +23187,15 @@ function drawOceanFloorBubbles(){
  }
  ctx.restore();
 }
-function createOceanAlgaeTufts(){
- oceanAlgaeTufts.length=0;if(currentWorld!=="ocean"||!map||!map.length)return;
- const candidates=[];
- for(let y=1;y<ROWS-1;y++)for(let x=1;x<COLS-1;x++)if(map[y][x]===0&&!isStartSafeCell(x,y)&&!(x<=3&&y<=3))candidates.push({x,y});
- shuffleArray(candidates);
- for(const p of candidates.slice(0,24))oceanAlgaeTufts.push({x:p.x,y:p.y,variant:Math.floor(Math.random()*4),phase:Math.floor(Math.random()*12),scale:.88+Math.random()*.3,alpha:.82+Math.random()*.18});
-}
-function drawOceanAlgaeRibbons(){
- if(currentWorld!=="ocean"||!oceanAlgaeTufts.length)return;
- const image=oceanAlgaeSpriteSheets[oceanThemeIndex()];if(!image||!image.complete||!image.naturalWidth)return;
- const frameBase=Math.floor(gameClock*9)%12,stage=oceanThemeIndex();ctx.save();
- for(const tuft of oceanAlgaeTufts){
-  const frame=(frameBase+tuft.phase)%12,px=ox+(tuft.x+.5)*TILE,baseY=oy+(tuft.y+.98)*TILE;
-  const width=TILE*1.32*tuft.scale,height=TILE*1.92*tuft.scale;ctx.globalAlpha=tuft.alpha;
-  ctx.drawImage(image,tuft.variant*128,(stage*12+frame)*192,128,192,px-width*.5,baseY-height,width,height);
- }
- ctx.restore();
-}
 function drawOceanSeaweedBlocks(){
- if(currentWorld!=="ocean"||!indestructibleTilePositions.length||!oceanSeaweedImage.complete||!oceanSeaweedImage.naturalWidth)return;
- ctx.save();
+ if(currentWorld!=="ocean"||!indestructibleTilePositions.length)return;
+ buildOceanSeaweedTileCache();
+ const stage=oceanThemeIndex(),variants=oceanSeaweedTileCache[stage];if(!variants)return;
+ const frameBase=Math.floor(gameClock*9)%OCEAN_SEAWEED_FRAMES,B=OCEAN_SEAWEED_BLEED;ctx.save();
  for(const tile of indestructibleTilePositions){
-  const px=ox+tile.x*TILE,py=oy+tile.y*TILE;
-  ctx.drawImage(oceanSeaweedImage,px-1,py-1,TILE+2,TILE+2);
+  const variant=Math.abs((tile.x*7+tile.y*11+stage*3)%OCEAN_SEAWEED_VARIANTS),frames=variants[variant];if(!frames)continue;
+  const phase=(tile.x*3+tile.y*5)%OCEAN_SEAWEED_FRAMES,frame=frames[(frameBase+phase)%OCEAN_SEAWEED_FRAMES];
+  ctx.drawImage(frame,ox+tile.x*TILE-B,oy+tile.y*TILE-B);
  }
  ctx.restore();
 }

@@ -17,16 +17,17 @@ test("o atlas submarino contém dez linhas de quatro peças",()=>{
  assert.equal((atlas.match(/<g transform="translate\(0 /g)||[]).length,10);
 });
 test("algas e bolhas são PNGs APNG separados e ligados ao mundo",()=>{
- assert.equal(world.indestructibleBlock.asset,"game-assets/sprites/ocean_seaweed_indestructible_animated.png");
+ assert.equal(world.indestructibleBlock.type,"animated_phase_seaweed_filled_tile");
+ assert.equal(world.indestructibleBlock.variants,4);assert.equal(world.indestructibleBlock.frames,12);
+ assert.equal(world.indestructibleBlock.texture.fillsTile,true);assert.equal(world.indestructibleBlock.texture.bleedPixels,5);
+ assert.deepEqual(world.indestructibleBlock.texture.bleedEdges,["left","right","top"]);
+ assert.equal(world.indestructibleBlock.animation.axis,"horizontal");
  assert.equal(world.destructibleBlock.type,"animated_phase_soap_bubble_pixel_art");
  assert.equal(world.destructibleBlock.phaseAssets.length,10);
  assert.equal(world.destructibleBlock.shadowAsset,"game-assets/sprites/ocean_bubble_pixel_ground_shadow.svg");
  assert.equal(world.destructibleBlock.animation.axis,"y");
  assert.equal(world.destructibleBlock.animation.shadowFollows,false);
  assert.equal(world.ambientEffects.floorBubbles.asset,"game-assets/sprites/ocean_bubbles_animated.png");
- assert.equal(world.ambientEffects.algaeRibbons.variants,4);assert.equal(world.ambientEffects.algaeRibbons.frames,12);assert.equal(world.ambientEffects.algaeRibbons.phaseAssets.length,10);
- for(const asset of world.ambientEffects.algaeRibbons.phaseAssets)assert.equal(fs.existsSync(path.join(root,asset)),true);
- assert.equal(fs.existsSync(path.join(root,world.indestructibleBlock.asset)),true);
  for(const asset of world.destructibleBlock.phaseAssets)assert.equal(fs.existsSync(path.join(root,asset)),true);
 });
 test("o Mundo 8 possui cartão, painel de dez fases e progresso independente",()=>{
@@ -44,10 +45,10 @@ test("o visual do Mundo 7 é reutilizado como referência sem alterar o painel o
 test("algas animadas e bolhas ascendentes são desenhadas atrás das entidades",()=>{
  assert.match(html,/function drawOceanSeaweedBlocks\(\)/);
  assert.match(html,/function drawOceanDestructibleBlocks\(\)/);
- assert.match(html,/function drawOceanFloorBubbles\(\)/);assert.match(html,/function createOceanAlgaeTufts\(\)/);assert.match(html,/function drawOceanAlgaeRibbons\(\)/);assert.match(html,/oceanAlgaeSpriteSheets=Array\.from\(\{length:10\}/);assert.match(html,/if\(currentWorld==="ocean"\)drawOceanAlgaeRibbons\(\)/);
+ assert.match(html,/function drawOceanFloorBubbles\(\)/);assert.match(html,/function buildOceanSeaweedTileCache\(\)/);assert.match(html,/OCEAN_SEAWEED_VARIANTS=4,OCEAN_SEAWEED_FRAMES=12,OCEAN_SEAWEED_BLEED=5/);assert.match(html,/oceanSeaweedTileCache\[stage\]=variants/);assert.match(html,/ctx\.drawImage\(frame,ox\+tile\.x\*TILE-B,oy\+tile\.y\*TILE-B\)/);
  assert.match(html,/const rise=\(gameClock\*p\.speed\+p\.phase\)%\(ROWS\+1\)/);
  assert.match(html,/if\(currentWorld==="ocean"\)drawOceanDestructibleBlocks\(\)/);
- assert.match(html,/oceanSeaweedImage\.src="game-assets\/sprites\/ocean_seaweed_indestructible_animated\.png"/);
+ assert.match(html,/function drawOceanSeaweedBlocks\(\)/);
  assert.match(html,/oceanBubbleImage\.src="game-assets\/sprites\/ocean_bubbles_animated\.png"/);
  const bubbles=html.indexOf('if(currentWorld==="ocean")drawOceanFloorBubbles();');
  const actors=html.indexOf("for(let y=0;y<ROWS;y++){",html.indexOf("function draw(){"));

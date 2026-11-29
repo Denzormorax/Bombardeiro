@@ -10,41 +10,37 @@
     "indestructibleBlock",
     "destructibleBlock"
   ],
-  "rendering": "Desenhar o piso e os efeitos de bolhas ascendentes primeiro; algas e blocos de cenário em seguida; personagens, inimigos, bombas e demais entidades sempre em primeiro plano.",
-  "performance": "Carregar o atlas SVG e os PNGs APNG uma única vez; preparar os dez sprites de bolha em cache; criar posições de bolhas somente ao montar o mapa; atualizar apenas o deslocamento vertical da bolha, sem animar a sombra; não gerar partículas ou gradientes pesados por quadro. As spritesheets PNG das algas são carregadas uma única vez e reutilizadas em cache; posições decorativas são criadas somente ao montar o mapa.",
+  "rendering": "Desenhar o piso e os efeitos de bolhas ascendentes primeiro; os blocos indestrutíveis são preenchidos por texturas quadradas de algas animadas com sangria de 5 px no topo e nas laterais; bolhas destrutíveis e demais elementos de cenário em seguida; personagens, inimigos, bombas e entidades sempre em primeiro plano.",
+  "performance": "Carregar o atlas SVG e os PNGs APNG uma única vez; preparar os dez sprites de bolha em cache; criar posições de bolhas somente ao montar o mapa; atualizar apenas o deslocamento vertical da bolha, sem animar a sombra; não gerar partículas ou gradientes pesados por quadro. As spritesheets PNG das algas são carregadas uma única vez e reutilizadas em cache; posições decorativas são criadas somente ao montar o mapa. As texturas de algas são pré-renderizadas em cache uma única vez: dez paletas, quatro variantes e doze quadros por variante. Cada bloco seleciona um quadro já pronto, sem gerar gradientes ou partículas durante a animação.",
   "ambientEffects": {
     "floorBubbles": {
       "asset": "game-assets/sprites/ocean_bubbles_animated.png",
       "description": "Pequenas bolhas brancas translúcidas sobem continuamente por todo o piso, com posições e velocidades distribuídas pelo mapa."
-    },
-    "algaeRibbons": {
-      "asset": "game-assets/sprites/ocean_algae_phase_{phase}.png",
-      "phaseAssets": [
-        "game-assets/sprites/ocean_algae_phase_01.png",
-        "game-assets/sprites/ocean_algae_phase_02.png",
-        "game-assets/sprites/ocean_algae_phase_03.png",
-        "game-assets/sprites/ocean_algae_phase_04.png",
-        "game-assets/sprites/ocean_algae_phase_05.png",
-        "game-assets/sprites/ocean_algae_phase_06.png",
-        "game-assets/sprites/ocean_algae_phase_07.png",
-        "game-assets/sprites/ocean_algae_phase_08.png",
-        "game-assets/sprites/ocean_algae_phase_09.png",
-        "game-assets/sprites/ocean_algae_phase_10.png"
-      ],
-      "variants": 4,
-      "frames": 12,
-      "frameRate": 9,
-      "cellSize": {
-        "width": 128,
-        "height": 192
-      },
-      "description": "Tiras longas de algas marinhas em pixel art 3D volumétrico; quatro variantes e paleta exclusiva por fase, animadas por 12 quadros ondulantes. PNGs transparentes, maiores que a grama, decorando o piso atrás das entidades."
     }
   },
   "indestructibleBlock": {
-    "type": "animated_seaweed_reef",
-    "asset": "game-assets/sprites/ocean_seaweed_indestructible_animated.png",
-    "description": "Bloco de recife coberto por algas marinhas volumosas e bioluminescentes que balançam suavemente com a correnteza."
+    "type": "animated_phase_seaweed_filled_tile",
+    "asset": "runtime:generated_ocean_seaweed_tile_cache",
+    "variants": 4,
+    "frames": 12,
+    "frameRate": 9,
+    "texture": {
+      "fillsTile": true,
+      "transparentBackground": false,
+      "bleedPixels": 5,
+      "bleedEdges": [
+        "left",
+        "right",
+        "top"
+      ]
+    },
+    "animation": {
+      "axis": "horizontal",
+      "mode": "sine",
+      "amplitudeTiles": 0.075,
+      "rotation": false
+    },
+    "description": "Textura quadrada totalmente preenchida por fitas grossas de algas marinhas em pixel art 3D volumétrico. As pontas ultrapassam discretamente o topo e as laterais do bloco. Quatro variantes animadas por doze quadros, com paleta própria para cada uma das dez fases. Substitui apenas a aparência dos blocos indestrutíveis, preservando colisão e comportamento."
   },
   "destructibleBlock": {
     "type": "animated_phase_soap_bubble_pixel_art",
