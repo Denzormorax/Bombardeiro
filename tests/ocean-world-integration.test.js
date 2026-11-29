@@ -60,7 +60,7 @@ test("o atlas mantém os blocos indestrutíveis e os destrutíveis separados no 
  assert.match(html,/function drawBurningCrate\(crate\)[\s\S]*?if\(currentWorld!=="ocean"\)return drawCrateBeforeOcean\(crate\)/);
  assert.match(html,/oceanSoapBubbleImages=Array\(10\)\.fill\(null\)/);
  assert.match(html,/oceanBubbleShadowImage\.src="game-assets\/sprites\/ocean_bubble_pixel_ground_shadow\.svg"/);
- assert.match(html,/function drawOceanDestructibleBlocks\(\)[\s\S]*?loadOceanSoapBubbleImage\(oceanThemeIndex\(\)\)/);
+ assert.match(html,/function drawOceanDestructibleBlocks\(\)[\s\S]*?loadOceanSoapBubbleImage\(stage\)/);
  assert.match(html,/phase=tile\.x\*1\.7\+tile\.y\*2\.3,bob=Math\.sin\(gameClock\*2\.15\+phase\)\*TILE\*\.055/);
 });
 
