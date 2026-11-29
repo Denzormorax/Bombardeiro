@@ -11,7 +11,7 @@
     "destructibleBlock"
   ],
   "rendering": "Desenhar primeiro o piso com a textura exclusiva da fase e os reflexos solares subaquáticos; depois os efeitos de bolhas ascendentes, blocos indestrutíveis e bolhas destrutíveis; personagens, inimigos, bombas e entidades sempre em primeiro plano.",
-  "performance": "Carregar sob demanda somente os sprites da fase atual. Gerar o cache de algas da fase atual em 48 quadros curtos de requestAnimationFrame (4 variantes x 12 quadros), antecipando a fase selecionada no mapa e aguardando o cache antes de iniciar a partida; assim a geração pesada não bloqueia a tela de seleção nem a primeira entrada na fase. Reutilizar os quadros e a camada estática de fundo por mapa, sem recalcular a assinatura dos blocos a cada quadro. Suspender o desenho do jogo oculto durante a seleção de fases. Carregar SVGs das bolhas e sombras sob demanda; manter partículas pré-renderizadas e reaproveitar a camada das bolhas do piso. Preservar paleta, qualidade, animações e movimentação.",
+  "performance": "Carregar sob demanda somente os sprites da fase atual. Gerar o cache de algas da fase atual em 48 quadros curtos de requestAnimationFrame (4 variantes x 12 quadros), antecipando a fase selecionada no mapa e aguardando o cache antes de iniciar a partida. Compor sombra, bolha perolada, filete branco animado e três partículas em um atlas de 48 quadros por fase; cada bloco usa uma única chamada drawImage por atualização da camada, que é recomposta a 18 Hz. Manter em memória apenas o atlas da fase atual e o da fase anterior durante a transição. Reutilizar as camadas e sprites, sem recalcular gradientes, sombras ou partículas por bloco em cada quadro. Preservar paleta, qualidade, tamanho, animações e movimentação.",
   "ambientEffects": {
     "floorBubbles": {
       "asset": "game-assets/sprites/ocean_bubbles_animated.png",
@@ -68,7 +68,21 @@
       "shadowFollows": false
     },
     "sameGameplayAsExistingDestructibleBlocks": true,
-    "description": "Bolha de sabão pixel art 3D, com variante exclusiva para cada fase. A bolha flutua suavemente apenas no eixo vertical; a sombra mais escura permanece fixa no chão. Preserva integralmente a lógica de bloco destrutível, colisões, dano, pontuação e drops."
+    "description": "Bolha de sabão pixel art 3D, com variante exclusiva para cada fase. A bolha flutua suavemente apenas no eixo vertical; a sombra mais escura permanece fixa no chão. Preserva integralmente a lógica de bloco destrutível, colisões, dano, pontuação e drops.",
+    "renderingCache": {
+      "type": "precomposed_phase_sprite_atlas",
+      "frames": 48,
+      "frameRate": 18,
+      "elements": [
+        "fixed_ground_shadow",
+        "3d_soap_bubble",
+        "animated_white_contour_light",
+        "three_small_white_pearl_bubbles"
+      ],
+      "drawCallsPerBlockPerLayerRefresh": 1,
+      "retainedPhaseAtlases": 2,
+      "preservesVisualDetails": true
+    }
   },
   "phases": [
     {
