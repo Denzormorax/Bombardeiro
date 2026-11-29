@@ -61,7 +61,10 @@ test("o atlas mantém os blocos indestrutíveis e os destrutíveis separados no 
  assert.match(html,/oceanSoapBubbleImages=Array\(10\)\.fill\(null\)/);
  assert.match(html,/oceanBubbleShadowImage\.src="game-assets\/sprites\/ocean_bubble_pixel_ground_shadow\.svg"/);
  assert.match(html,/function buildOceanBubbleBlockSpriteAtlas\(stage\)[\s\S]*?loadOceanSoapBubbleImage\(stage\)/);
- assert.match(html,/phase=tile\.x\*1\.7\+tile\.y\*2\.3,bob=Math\.sin\(gameClock\*2\.15\+phase\)\*TILE\*\.055/);
+ assert.match(html,/const OCEAN_BUBBLE_BLOCK_FRAME_WIDTH=112,OCEAN_BUBBLE_BLOCK_FRAME_HEIGHT=144,OCEAN_BUBBLE_BLOCK_FRAME_COUNT=54/);
+ assert.match(html,/time=frame\/18,bob=Math\.sin\(time\*2\.15\)\*tileSize\*\.055/);
+ assert.match(html,/frame=\(frameBase\+\(tile\.x\*7\+tile\.y\*11\)%OCEAN_BUBBLE_BLOCK_FRAME_COUNT\)%OCEAN_BUBBLE_BLOCK_FRAME_COUNT/);
+ assert.match(html,/layer\.drawImage\(atlas,sx,sy,OCEAN_BUBBLE_BLOCK_FRAME_WIDTH,OCEAN_BUBBLE_BLOCK_FRAME_HEIGHT/);
 });
 
 test("as dez texturas solares são repetidas em tiles quadrados por fase, com cache leve",()=>{
