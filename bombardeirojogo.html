@@ -23341,6 +23341,7 @@ function drawOceanSeaweedBlocks(){
    oceanSeaweedMapBackgroundCache.stage=stage;oceanSeaweedMapBackgroundCache.width=W;oceanSeaweedMapBackgroundCache.height=H;oceanSeaweedMapBackgroundCache.ox=ox;oceanSeaweedMapBackgroundCache.oy=oy;oceanSeaweedMapBackgroundCache.mapRef=map;oceanSeaweedMapBackgroundCache.tilesRef=indestructibleTilePositions;oceanSeaweedMapBackgroundCache.canvas=backgroundMap;
   }
   if(backgroundMap)layer.drawImage(backgroundMap,0,0);
+  // Primeiro recompõe o fundo de todos os blocos; depois sobrepõe as algas transparentes.
   for(const tile of indestructibleTilePositions){
    const variant=Math.abs((tile.x*7+tile.y*11+stage*3)%OCEAN_SEAWEED_VARIANTS),frames=variants[variant];if(!frames)continue;
    const phase=(tile.x*3+tile.y*5)%OCEAN_SEAWEED_FRAMES,frame=frames[(frameBase+phase)%OCEAN_SEAWEED_FRAMES];
