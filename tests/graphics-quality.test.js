@@ -23,3 +23,17 @@ test("Médio acompanha a frequência real do aparelho sem limitar simulação ou
  assert.doesNotMatch(html,/mediumSimulationAccumulator/);
  assert.doesNotMatch(html,/now-lastGraphicsRender<1000\/30/);
 });
+
+test("Perigo das bombas reutiliza o cálculo quando mapa e bombas não mudam",()=>{
+ assert.match(html,/let bombDangerCacheSignature="",bombDangerCache=new Set\(\);\s*function getAllBombDangerCells\(\)\{[\s\S]{0,900}if\(signature===bombDangerCacheSignature\)return bombDangerCache/);
+});
+test("Animação da vegetação da floresta é composta em camada cacheada sem perder os quadros",()=>{
+ assert.match(html,/forestDecorationLayerCanvas=document\.createElement\("canvas"\)/);
+ assert.match(html,/drawForestRockGrass\(tile,index,layer\)/);
+ assert.match(html,/ctx\.drawImage\(forestDecorationLayerCanvas,0,0\)/);
+});
+test("Grama de primeiro plano do templo usa busca indexada por célula",()=>{
+ assert.match(html,/templeGrassLookupSource!==templeGrassTufts/);
+ assert.match(html,/templeGrassLookup\.set\(item\.y\*COLS\+item\.x,item\)/);
+ assert.match(html,/templeGrassLookup\.get\(ty\*COLS\+tx\)/);
+});
