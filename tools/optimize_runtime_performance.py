@@ -1,0 +1,272 @@
+from pathlib import Path
+
+p = Path(__file__).resolve().parents[1] / "bombardeirojogo.html"
+s = p.read_text(encoding="utf-8")
+
+def replace_once(old, new, label):
+    global s
+    if s.count(new) == 1:
+        return
+    count = s.count(old)
+    if count != 1:
+        raise SystemExit(f"{label}: esperado 1 bloco antigo, encontrado {count}; novo={s.count(new)}")
+    s = s.replace(old, new, 1)
+
+replace_once(
+'''const drawRowBuckets={crates:Array.from({length:ROWS},()=>[]),coins:Array.from({length:ROWS},()=>[]),spiders:Array.from({length:ROWS},()=>[]),chests:Array.from({length:ROWS},()=>[]),bombs:Array.from({length:ROWS},()=>[]),flames:Array.from({length:ROWS},()=>[]),templeWaves:Array.from({length:ROWS},()=>[]),enemies:enemyDrawRows};
+function clearDrawRowBuckets(){for(const rows of Object.values(drawRowBuckets))for(const row of rows)row.length=0}''',
+'''const drawRowBuckets={crates:Array.from({length:ROWS},()=>[]),coins:Array.from({length:ROWS},()=>[]),spiders:Array.from({length:ROWS},()=>[]),chests:Array.from({length:ROWS},()=>[]),bombs:Array.from({length:ROWS},()=>[]),flames:Array.from({length:ROWS},()=>[]),templeWaves:Array.from({length:ROWS},()=>[]),enemies:enemyDrawRows};
+const drawRowBucketGroups=Object.values(drawRowBuckets);
+function clearDrawRowBuckets(){for(const rows of drawRowBucketGroups)for(const row of rows)row.length=0}''',
+"draw row buckets")
+
+replace_once(
+'''let gameClock=0,lastTime=0,exit={x:-1,y:-1,found:false,spawnTime:0};''',
+'''let gameClock=0,lastTime=0,exit={x:-1,y:-1,found:false,spawnTime:0};
+const expiredBombScratch=[];''',
+"expired bomb scratch")
+
+replace_once(
+''' const exploding=bombs.filter(b=>b.t<=0);bombs=bombs.filter(b=>b.t>0);for(const b of exploding)explode(b);if(playerDeathAnimation)return;
+ for(const f of flames){f.t-=dt;f.age=(f.age||0)+dt}flames=flames.filter(f=>f.t>0);''',
+''' expiredBombScratch.length=0;
+ let activeBombWrite=0;
+ for(let i=0;i<bombs.length;i++){
+  const bomb=bombs[i];
+  if(bomb.t<=0)expiredBombScratch.push(bomb);
+  else bombs[activeBombWrite++]=bomb;
+ }
+ bombs.length=activeBombWrite;
+ for(let i=0;i<expiredBombScratch.length;i++)explode(expiredBombScratch[i]);
+ if(playerDeathAnimation)return;
+ let activeFlameWrite=0;
+ for(let i=0;i<flames.length;i++){
+  const flame=flames[i];flame.t-=dt;flame.age=(flame.age||0)+dt;
+  if(flame.t>0)flames[activeFlameWrite++]=flame;
+ }
+ flames.length=activeFlameWrite;''',
+"bomb and flame compaction")
+
+replace_once(
+''' for(const enemy of enemies){
+  if(!enemy.alive){enemy.deathTimer=Math.max(0,(enemy.deathTimer||0)-dt);continue}''',
+''' for(const enemy of enemies){
+  if(!enemy||enemy.isSwampLog||enemy.isBlueFlame||enemy.isSwampGhost||enemy.isSpider||enemy.isForestWorm||enemy.isDesertWhirlwind||enemy.isDiamondCharger||enemy.isCrystalBomb||enemy._diamondPortalTransit)continue;
+  if(!enemy.alive){enemy.deathTimer=Math.max(0,(enemy.deathTimer||0)-dt);continue}''',
+"general AI specialized enemy guard")
+
+replace_once(
+''' for(const e of enemies)if(e.alive&&!e.burrowing&&!(e.isDiamondCharger&&(e.diamondState==="stunned"||e.diamondState==="impact"))&&distance(e.x,e.y,player.x,player.y)<.43&&player.inv<=0){hurtPlayer();break}checkWin();''',
+''' for(const e of enemies)if(e.alive&&!e.burrowing&&!e.isSwampLog&&!e.isSpider&&!(e.isDiamondCharger&&(e.diamondState==="stunned"||e.diamondState==="impact"))&&distance(e.x,e.y,player.x,player.y)<.43&&player.inv<=0){hurtPlayer();break}checkWin();''',
+"player collision specialized guard")
+
+replace_once(
+'''const swampLogUpdateEnemiesBase=updateEnemies;
+updateEnemies=function(dt){
+ const all=enemies;enemies=all.filter(e=>!e.isSwampLog);
+ try{swampLogUpdateEnemiesBase(dt)}finally{enemies=all}
+ if(currentWorld==="swamp"){
+  for(const log of all)if(log&&log.isSwampLog)updateSwampLog(log,dt);
+ }
+};''',
+'''const swampLogUpdateEnemiesBase=updateEnemies;
+updateEnemies=function(dt){
+ const all=enemies;
+ swampLogUpdateEnemiesBase(dt);
+ if(currentWorld==="swamp")for(const log of all)if(log&&log.isSwampLog)updateSwampLog(log,dt);
+};''',
+"swamp log update wrapper")
+
+replace_once(
+'''const swampLogUpdatePlayerBase=updatePlayer;
+updatePlayer=function(dt){
+ const all=enemies;enemies=all.filter(e=>!e.isSwampLog);
+ try{swampLogUpdatePlayerBase(dt)}finally{enemies=all}
+ if(currentWorld!=="swamp"||player.inv>0)return;
+ for(const log of all)if(log&&log.isSwampLog&&log.alive&&!log.burrowing&&log.phase==="surface"&&distance(log.x,log.y,player.x,player.y)<.43){hurtPlayer();break}
+};''',
+'''const swampLogUpdatePlayerBase=updatePlayer;
+updatePlayer=function(dt){
+ swampLogUpdatePlayerBase(dt);
+ if(currentWorld!=="swamp"||player.inv>0)return;
+ for(const log of enemies)if(log&&log.isSwampLog&&log.alive&&!log.burrowing&&log.phase==="surface"&&distance(log.x,log.y,player.x,player.y)<.43){hurtPlayer();break}
+};''',
+"swamp log player wrapper")
+
+replace_once(
+'''const updateEnemiesBeforeBlueFlame=updateEnemies;
+updateEnemies=function(dt){
+ const all=enemies,regular=all.filter(e=>!e.isBlueFlame);
+ enemies=regular;
+ updateEnemiesBeforeBlueFlame(dt);
+ enemies=all;
+ updateBlueFlameEnemies(dt);
+};
+function updateBlueFlameEnemies(dt){
+ const danger=getAllBombDangerCells();''',
+'''const updateEnemiesBeforeBlueFlame=updateEnemies;
+updateEnemies=function(dt){
+ updateEnemiesBeforeBlueFlame(dt);
+ if(currentWorld==="ice"&&enemies.some(e=>e&&e.isBlueFlame))updateBlueFlameEnemies(dt);
+};
+function updateBlueFlameEnemies(dt){
+ const danger=getAllBombDangerCells();''',
+"blue flame update wrapper")
+
+replace_once(
+'''function swampGhostResolveTouchCollisions(danger){
+ const active=enemies.filter(g=>g.isSwampGhost&&g.alive&&g.teleporting<=0);
+ for(let i=0;i<active.length;i++)for(let j=i+1;j<active.length;j++){
+  const a=active[i],b=active[j];''',
+'''function swampGhostResolveTouchCollisions(danger){
+ for(let i=0;i<enemies.length;i++){
+  const a=enemies[i];if(!a||!a.isSwampGhost||!a.alive||a.teleporting>0)continue;
+  for(let j=i+1;j<enemies.length;j++){
+  const b=enemies[j];if(!b||!b.isSwampGhost||!b.alive||b.teleporting>0)continue;''',
+"swamp ghost collision scan start")
+
+replace_once(
+'''  swampGhostStartTeleport(a,destinationA,true,true,true);
+  swampGhostStartTeleport(b,destinationB,true,true,true);
+ }
+}
+function drawSwampGhost(g){''',
+'''  swampGhostStartTeleport(a,destinationA,true,true,true);
+  swampGhostStartTeleport(b,destinationB,true,true,true);
+  }
+ }
+}
+function drawSwampGhost(g){''',
+"swamp ghost collision scan end")
+
+replace_once(
+'''const swampUpdateEnemiesBase=updateEnemies;
+updateEnemies=function(dt){const all=enemies;enemies=all.filter(e=>!e.isSwampGhost);try{swampUpdateEnemiesBase(dt)}finally{enemies=all}if(currentWorld==="swamp"){const danger=getAllBombDangerCells();for(const g of all)if(g.isSwampGhost)updateSwampGhost(g,dt,danger);swampGhostResolveTouchCollisions(danger)}};''',
+'''const swampUpdateEnemiesBase=updateEnemies;
+updateEnemies=function(dt){
+ const all=enemies;swampUpdateEnemiesBase(dt);
+ if(currentWorld==="swamp"){
+  const danger=getAllBombDangerCells();
+  for(const g of all)if(g&&g.isSwampGhost)updateSwampGhost(g,dt,danger);
+  swampGhostResolveTouchCollisions(danger);
+ }
+};''',
+"swamp ghost update wrapper")
+
+replace_once(
+'''const spiderUpdatePlayerBase=updatePlayer;
+updatePlayer=function(dt){
+ const originalHurt=hurtPlayer;
+ const allEnemies= enemies;
+ // A rotina genérica não calcula dano para a aranha: isso é tratado abaixo
+ // por uma única distância curta, evitando o gatilho antigo de tile adjacente.
+ enemies=allEnemies.filter(enemy=>!enemy||!enemy.isSpider);
+ try{
+  spiderUpdatePlayerBase(dt);
+ }finally{
+  enemies=allEnemies;
+  hurtPlayer=originalHurt;
+ }
+ if(player.inv>0)return;
+ for(const spider of allEnemies){''',
+'''const spiderUpdatePlayerBase=updatePlayer;
+updatePlayer=function(dt){
+ spiderUpdatePlayerBase(dt);
+ if(player.inv>0||(currentWorld!=="forest"&&currentWorld!=="swamp"))return;
+ for(const spider of enemies){''',
+"spider player wrapper")
+
+replace_once(
+'''const spiderUpdateEnemiesBase=updateEnemies;
+updateEnemies=function(dt){
+ const all=enemies;enemies=all.filter(e=>!e.isSpider);
+ try{spiderUpdateEnemiesBase(dt)}finally{enemies=all}
+ spiderUpdateDisguises(dt);
+ const activeSpiders=all.filter(e=>e.isSpider);
+ if(activeSpiders.length){const spiderDanger=getAllBombDangerCells();for(const e of activeSpiders)spiderUpdateEnemy(e,dt,spiderDanger)}
+};''',
+'''const spiderUpdateEnemiesBase=updateEnemies;
+updateEnemies=function(dt){
+ const all=enemies;spiderUpdateEnemiesBase(dt);
+ if(currentWorld!=="forest"&&currentWorld!=="swamp")return;
+ spiderUpdateDisguises(dt);
+ let spiderDanger=null;
+ for(const e of all)if(e&&e.isSpider){if(!spiderDanger)spiderDanger=getAllBombDangerCells();spiderUpdateEnemy(e,dt,spiderDanger)}
+};''',
+"spider enemy update wrapper")
+
+replace_once(
+'''const updateEnemiesBeforeDiamondPortals=updateEnemies;
+updateEnemies=function(dt){
+ if(currentWorld!=="diamonds"){updateEnemiesBeforeDiamondPortals(dt);return;}
+ const allEnemies=enemies,transiting=allEnemies.filter(e=>e&&e._diamondPortalTransit);
+ if(transiting.length){
+  enemies=allEnemies.filter(e=>!e._diamondPortalTransit);
+  try{updateEnemiesBeforeDiamondPortals(dt)}finally{enemies=allEnemies;}
+  for(const enemy of transiting){const transit=enemy._diamondPortalTransit;if(transit){transit.elapsed+=dt;if(transit.elapsed>=transit.duration)enemy._diamondPortalTransit=null;}}
+ }else updateEnemiesBeforeDiamondPortals(dt);
+ for(const enemy of enemies){''',
+'''const updateEnemiesBeforeDiamondPortals=updateEnemies;
+updateEnemies=function(dt){
+ updateEnemiesBeforeDiamondPortals(dt);
+ if(currentWorld!=="diamonds")return;
+ const allEnemies=enemies;
+ for(const enemy of allEnemies)if(enemy&&enemy._diamondPortalTransit){const transit=enemy._diamondPortalTransit;transit.elapsed+=dt;if(transit.elapsed>=transit.duration)enemy._diamondPortalTransit=null;}
+ for(const enemy of allEnemies){''',
+"diamond portal update wrapper")
+
+replace_once(
+'''const diamondChargerUpdateEnemiesBase=updateEnemies;
+updateEnemies=function(dt){
+ const all=enemies;
+ if(!all.some(enemy=>enemy&&enemy.isDiamondCharger)){diamondChargerUpdateEnemiesBase(dt);return}
+ enemies=all.filter(enemy=>!enemy.isDiamondCharger);
+ try{diamondChargerUpdateEnemiesBase(dt)}finally{enemies=all}
+ let danger=null,dangerReady=false;''',
+'''const diamondChargerUpdateEnemiesBase=updateEnemies;
+updateEnemies=function(dt){
+ const all=enemies;
+ diamondChargerUpdateEnemiesBase(dt);
+ if(currentWorld!=="diamonds")return;
+ let danger=null,dangerReady=false;''',
+"diamond charger update wrapper")
+
+replace_once(
+'''const crystalBombUpdateEnemiesBase=updateEnemies;
+updateEnemies=function(dt){
+ const all=enemies;
+ if(!all.some(enemy=>enemy&&enemy.isCrystalBomb)){crystalBombUpdateEnemiesBase(dt);return}
+ enemies=all.filter(enemy=>!enemy.isCrystalBomb);
+ try{crystalBombUpdateEnemiesBase(dt)}finally{enemies=all}
+ for(const enemy of all)if(enemy&&enemy.isCrystalBomb){''',
+'''const crystalBombUpdateEnemiesBase=updateEnemies;
+updateEnemies=function(dt){
+ const all=enemies;
+ crystalBombUpdateEnemiesBase(dt);
+ if(currentWorld!=="diamonds")return;
+ for(const enemy of all)if(enemy&&enemy.isCrystalBomb){''',
+"crystal bomb update wrapper")
+
+replace_once(
+'''const specialEnemyUpdateEnemiesBase=updateEnemies;
+updateEnemies=function(dt){
+ const all=enemies;enemies=all.filter(e=>!e.isForestWorm&&!e.isDesertWhirlwind);
+ try{specialEnemyUpdateEnemiesBase(dt)}finally{enemies=all}
+ updateSpecialEnemies(dt);
+};''',
+'''const specialEnemyUpdateEnemiesBase=updateEnemies;
+updateEnemies=function(dt){
+ specialEnemyUpdateEnemiesBase(dt);
+ if(currentWorld==="forest"||currentWorld==="desert")updateSpecialEnemies(dt);
+};''',
+"special enemy update wrapper")
+
+replace_once(
+'''   const minDistance=enemyCollisionRadius(a)+enemyCollisionRadius(b)+.10;
+   if(distance(a.x,a.y,b.x,b.y)>=minDistance)continue;''',
+'''   const minDistance=enemyCollisionRadius(a)+enemyCollisionRadius(b)+.10,dx=a.x-b.x,dy=a.y-b.y;
+   if(dx*dx+dy*dy>=minDistance*minDistance)continue;''',
+"collision distance squared")
+
+p.write_text(s, encoding="utf-8")
+print("Otimizações de alocação e atualização aplicadas ao motor do Bombardeiro.")
