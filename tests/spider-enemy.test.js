@@ -52,7 +52,7 @@ test("primeira bomba revela sem dano simultâneo e uma bomba posterior pode mata
 test("aranha mantém o bote original e só causa dano quando está em contato muito próximo",()=>{
  assert.match(html,/passive:reason==="bomb"/);
  assert.match(html,/const spiderUpdatePlayerBase=updatePlayer/);
- assert.match(html,/enemies=allEnemies\.filter\(enemy=>!enemy\|\|!enemy\.isSpider\)/);
+ assert.match(html,/if\(player\.inv>0\|\|\(currentWorld!=="forest"&&currentWorld!=="swamp"\)\)return/);
  assert.match(html,/distance\(spider\.x,spider\.y,player\.x,player\.y\)<\.36/);
  assert.match(html,/if\(close\)\{d\.revealAnim=Math\.min\(1/);
  assert.match(html,/revealProtection:\.7/);
@@ -100,8 +100,8 @@ test("efeito de colocar bomba usa o novo MP3 local para funcionar offline",()=>{
 
 test("atualização das aranhas reutiliza o cálculo de perigo de bombas no mesmo quadro",()=>{
  assert.match(html,/function spiderUpdateEnemy\(spider,dt,danger=getAllBombDangerCells\(\)\)/);
- assert.match(html,/const activeSpiders=all\.filter\(e=>e\.isSpider\)/);
- assert.match(html,/const spiderDanger=getAllBombDangerCells\(\);for\(const e of activeSpiders\)spiderUpdateEnemy\(e,dt,spiderDanger\)/);
+ assert.match(html,/let spiderDanger=null/);
+ assert.match(html,/for\(const e of all\)if\(e&&e\.isSpider\)\{if\(!spiderDanger\)spiderDanger=getAllBombDangerCells\(\);spiderUpdateEnemy\(e,dt,spiderDanger\)\}/);
  assert.match(html,/function spiderFindWanderPath\(spider,danger=getAllBombDangerCells\(\)\)/);
  assert.match(html,/spiderFindWanderPath\(spider,danger\)/);
 });
