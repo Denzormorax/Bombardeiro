@@ -17,3 +17,9 @@ test("Médio preserva os sprites dos blocos e reduz animações custosas de cen�
  assert.match(html,/if\(isMediumGraphics\(\)\)\{ctx\.drawImage\(block,px,py,TILE,TILE\);continue\}/);
  assert.match(html,/if\(!isMediumGraphics\(\)\)\{\s*drawSwampTendril/);
 });
+
+test("Médio acompanha a frequência real do aparelho sem limitar simulação ou desenho a 30 FPS",()=>{
+ assert.match(html,/requestAnimationFrame\(function loop\(t\)\{\s*const dt=Math\.min\(\.035,\(t-lastTime\)\/1000\|\|0\);lastTime=t;[\s\S]{0,260}update\(dt\);\s*draw\(\);\s*requestAnimationFrame\(loop\)/);
+ assert.doesNotMatch(html,/mediumSimulationAccumulator/);
+ assert.doesNotMatch(html,/now-lastGraphicsRender<1000\/30/);
+});
