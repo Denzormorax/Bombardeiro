@@ -11,7 +11,7 @@
     "destructibleBlock"
   ],
   "rendering": "Desenhar primeiro o piso com a textura exclusiva da fase e os reflexos solares subaquáticos; depois os efeitos de bolhas ascendentes, blocos indestrutíveis e bolhas destrutíveis; personagens, inimigos, bombas e entidades sempre em primeiro plano.",
-  "performance": "Carregar sob demanda somente o SVG de piso da fase atual e rasterizar em cache um canvas contínuo para essa fase, evitando emendas e trabalho repetido por quadro. Construir somente o cache de algas da fase atual (4 variantes x 12 quadros), em vez de gerar as dez fases na primeira entrada; reutilizar quadros prontos. Partículas pequenas dos blocos usam um sprite branco pré-renderizado, sem criar gradientes radiais por quadro. Posições das bolhas do piso são criadas somente ao montar o mapa. Manter qualidade, animações e efeitos visuais.",
+  "performance": "Carregar sob demanda somente o SVG da fase atual e rasterizar uma única textura quadrada TILE x TILE em cache por fase carregada; repetir esse tile em cada célula de chão durante a composição estática do mapa, sem canvas de textura do tamanho do mapa e sem trabalho por quadro. Construir somente o cache de algas da fase atual (4 variantes x 12 quadros), em vez de gerar as dez fases na primeira entrada; reutilizar quadros prontos. Partículas pequenas dos blocos usam um sprite branco pré-renderizado, sem criar gradientes radiais por quadro. Posições das bolhas do piso são criadas somente ao montar o mapa. Manter qualidade, animações e efeitos visuais.",
   "ambientEffects": {
     "floorBubbles": {
       "asset": "game-assets/sprites/ocean_bubbles_animated.png",
@@ -237,7 +237,9 @@
       "game-assets/sprites/ocean_floor_phase_09.svg",
       "game-assets/sprites/ocean_floor_phase_10.svg"
     ],
-    "rendering": "Textura contínua em escala do mapa por fase; cada bloco de chão recorta sua região do mesmo canvas para evitar emendas entre tiles. Inclui água, leito marinho e reflexos ondulados de luz solar.",
-    "cache": "Carregamento sob demanda; um canvas por fase é preparado uma única vez quando necessário e reutilizado até a fase ou dimensões do mapa mudarem."
+    "rendering": "A textura quadrada exclusiva da fase é repetida individualmente em cada célula de chão. Cada bloco de chão recebe a imagem inteira em escala TILE x TILE; não existe uma imagem contínua esticada sobre o mapa.",
+    "cache": "Carregamento sob demanda; uma única textura rasterizada em canvas TILE x TILE por fase carregada, reutilizada em todos os quadradinhos durante a composição estática. Sem canvas gigante do tamanho do mapa.",
+    "renderingMode": "repeated_square_tiles",
+    "cacheScope": "one_TILE_by_TILE_canvas_per_loaded_phase"
   }
 }

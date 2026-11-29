@@ -23094,20 +23094,20 @@ const oceanThemes=[
 ];
 const oceanSpriteImage=new Image(),oceanThemedSpriteSheets=Array(10).fill(null);
 const oceanSeaweedTileCache=Array(10).fill(null);
-const oceanFloorImages=Array(10).fill(null),oceanFloorMapCache=Array(10).fill(null);
+const oceanFloorImages=Array(10).fill(null),oceanFloorTileCache=Array(10).fill(null);
 function loadOceanFloorImage(stage){
  let image=oceanFloorImages[stage];if(image)return image;
  image=new Image();oceanFloorImages[stage]=image;
- image.onload=()=>{if(currentWorld==="ocean"&&stage===oceanThemeIndex()&&buildOceanFloorMapCache(stage))rebuildStaticMapCache()};
+ image.onload=()=>{if(currentWorld==="ocean"&&stage===oceanThemeIndex()&&buildOceanFloorTileCache(stage))rebuildStaticMapCache()};
  image.src="game-assets/sprites/ocean_floor_phase_"+String(stage+1).padStart(2,"0")+".svg";return image;
 }
-function buildOceanFloorMapCache(stage){
+function buildOceanFloorTileCache(stage){
  const image=loadOceanFloorImage(stage);if(!image.complete||!image.naturalWidth)return null;
- const width=COLS*TILE,height=ROWS*TILE,existing=oceanFloorMapCache[stage];
- if(existing&&existing.width===width&&existing.height===height)return existing;
- const canvas=document.createElement("canvas");canvas.width=width;canvas.height=height;
+ const size=TILE,existing=oceanFloorTileCache[stage];
+ if(existing&&existing.width===size&&existing.height===size)return existing;
+ const canvas=document.createElement("canvas");canvas.width=size;canvas.height=size;
  const q=canvas.getContext("2d");q.imageSmoothingEnabled=true;q.imageSmoothingQuality="high";
- q.drawImage(image,0,0,width,height);oceanFloorMapCache[stage]=canvas;return canvas;
+ q.drawImage(image,0,0,size,size);oceanFloorTileCache[stage]=canvas;return canvas;
 }
 const oceanBubbleImage=new Image(),oceanSoapBubbleImages=Array.from({length:10},(_,i)=>{const image=new Image();image.src="game-assets/sprites/ocean_soap_bubble_phase_"+String(i+1).padStart(2,"0")+".svg";return image}),oceanBubbleShadowImage=new Image(),oceanFloorBubbles=[];
 const oceanSmallBubbleSprite=(()=>{const canvas=document.createElement("canvas");canvas.width=canvas.height=48;const q=canvas.getContext("2d");const g=q.createRadialGradient(17,14,1,24,24,21);g.addColorStop(0,"rgba(255,255,255,1)");g.addColorStop(.28,"rgba(255,255,255,.98)");g.addColorStop(.66,"rgba(248,254,255,.82)");g.addColorStop(.9,"rgba(226,247,255,.46)");g.addColorStop(1,"rgba(210,241,255,0)");q.fillStyle=g;q.beginPath();q.arc(24,24,21,0,Math.PI*2);q.fill();q.strokeStyle="rgba(255,255,255,.96)";q.lineWidth=1.8;q.stroke();q.fillStyle="rgba(255,255,255,.98)";q.beginPath();q.ellipse(17,14,6.5,3.2,-.55,0,Math.PI*2);q.fill();q.fillStyle="rgba(255,255,255,.72)";q.beginPath();q.arc(30,32,2.2,0,Math.PI*2);q.fill();return canvas})();
@@ -23167,8 +23167,8 @@ drawTileTo=function(target,x,y,type,offsetY=0){
  const px=ox+x*TILE,py=oy+y*TILE-offsetY,index=oceanThemeIndex(),sheet=oceanThemedSpriteSheets[index];
  if(type===2)return;
  if(type===0){
-  const floor=oceanFloorMapCache[index]||buildOceanFloorMapCache(index);
-  if(floor){target.drawImage(floor,x*TILE,y*TILE,TILE,TILE,px,py,TILE,TILE);return}
+  const floor=oceanFloorTileCache[index]||buildOceanFloorTileCache(index);
+  if(floor){target.drawImage(floor,px,py,TILE,TILE);return}
  }
  if(sheet){
   const column=type===1?2:(((x*7+y*11+level)%4===0)?1:0);

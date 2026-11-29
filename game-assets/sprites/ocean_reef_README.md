@@ -2,11 +2,11 @@
 
 ## Integração visual
 - **Atlas:** `ocean_reef_themes.svg`, 512×1280 px, quatro colunas por dez fases, células de 128×128 px.
-- **Piso:** dez texturas exclusivas (`ocean_floor_phase_01.svg` a `ocean_floor_phase_10.svg`), uma por fase, com água, leito marinho e reflexos ondulados de luz solar subaquática. O desenho é aplicado como textura contínua em escala do mapa para não criar emendas entre blocos.
+- **Piso:** dez texturas quadradas exclusivas (`ocean_floor_phase_01.svg` a `ocean_floor_phase_10.svg`), uma por fase, com água, leito marinho e reflexos ondulados de luz solar subaquática. A textura é repetida individualmente em cada quadradinho de chão, sem esticar uma imagem única sobre o mapa.
 - **Bloco indestrutível:** APNG de algas marinhas com transparência/quadros animados, desenhado por cima da base do recife.
 - **Bloco destrutível:** APNG de bolhas peroladas recortadas, com reflexos iridescentes e movimento de flutuação.
 - **Efeito de piso:** pequenas bolhas brancas semitransparentes sobem continuamente em pontos distribuídos pelo mapa.
-- **Desempenho:** somente o SVG da fase atual é carregado sob demanda e rasterizado uma vez em cache; apenas o cache de algas da fase atual é gerado (4 variantes × 12 quadros); partículas das bolhas destrutíveis usam sprite branco pré-renderizado, sem gradientes radiais por quadro; posições das bolhas do piso são criadas na montagem do mapa.
+- **Desempenho:** somente o SVG da fase atual é carregado sob demanda e rasterizado uma vez em um canvas quadrado `TILE × TILE`, reutilizado por todos os quadradinhos de chão na composição estática. Não é criado canvas de textura do tamanho do mapa nem há rasterização por quadro. Apenas o cache de algas da fase atual é gerado (4 variantes × 12 quadros); partículas das bolhas destrutíveis usam sprite branco pré-renderizado, sem gradientes radiais por quadro; posições das bolhas do piso são criadas na montagem do mapa.
 
 ## As dez fases
 1. **Jardim das Anêmonas** — Jardins de anêmonas e corais ramificados sob feixes de luz turquesa, areia clara e pequenas pérolas. Paleta: #13d8c3, #ff648e, #ffd45e, #9b75ff, #52e89c.
@@ -26,6 +26,6 @@ A tela de seleção reaproveita somente a organização visual do Mundo 7 — ca
 O Mundo 8 tem progresso independente (`bomberquest-ocean-unlocked`) e entra na sequência após o Reino dos Templos. Física, colisões, IA, bombas, dano e regras dos blocos destrutíveis existentes são preservados.
 ## Texturas de piso por fase
 
-Cada fase carrega seu próprio SVG de piso com reflexos de luz solar. A textura é preparada em um canvas do tamanho do mapa e cada célula de chão utiliza apenas seu recorte, mantendo a continuidade visual entre tiles. Os dez arquivos ficam em `game-assets/sprites/ocean_floor_phase_01.svg` até `ocean_floor_phase_10.svg`.
+Cada fase carrega seu próprio SVG quadrado de piso com reflexos de luz solar. O SVG é rasterizado uma única vez em um canvas `TILE × TILE` e essa mesma textura quadrada é repetida em cada célula de chão. Assim, cada quadradinho mostra a textura completa da fase, sem uma imagem gigantesca cobrindo o mapa. Os dez arquivos ficam em `game-assets/sprites/ocean_floor_phase_01.svg` até `ocean_floor_phase_10.svg`.
 
 As pequenas bolhas que sobem do topo das bolhas grandes dos blocos destrutíveis foram aumentadas e clareadas. O sprite é pré-renderizado e reutilizado, evitando a criação repetida de gradientes durante a animação.

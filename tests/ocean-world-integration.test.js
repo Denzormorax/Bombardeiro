@@ -64,14 +64,19 @@ test("o atlas mantém os blocos indestrutíveis e os destrutíveis separados no 
  assert.match(html,/const bob=Math\.sin\(gameClock\*2\.15\+phase\)\*TILE\*\.055/);
 });
 
-test("as dez texturas solares são aplicadas como piso contínuo por fase",()=>{
+test("as dez texturas solares são repetidas em tiles quadrados por fase, com cache leve",()=>{
  assert.equal(world.floorAssets.length,10);
  for(const asset of world.floorAssets)assert.equal(fs.existsSync(path.join(root,asset)),true);
  assert.equal(world.groundTexture.type,"phase_specific_solar_caustics");
+ assert.equal(world.groundTexture.renderingMode,"repeated_square_tiles");
+ assert.equal(world.groundTexture.cacheScope,"one_TILE_by_TILE_canvas_per_loaded_phase");
  assert.match(html,/oceanFloorImages=Array\(10\)\.fill\(null\)/);
+ assert.match(html,/oceanFloorTileCache=Array\(10\)\.fill\(null\)/);
  assert.match(html,/function loadOceanFloorImage\(stage\)/);
- assert.match(html,/function buildOceanFloorMapCache\(stage\)/);
- assert.match(html,/target\.drawImage\(floor,x\*TILE,y\*TILE,TILE,TILE,px,py,TILE,TILE\)/);
+ assert.match(html,/function buildOceanFloorTileCache\(stage\)/);
+ assert.match(html,/q\.drawImage\(image,0,0,size,size\)/);
+ assert.match(html,/target\.drawImage\(floor,px,py,TILE,TILE\)/);
+ assert.doesNotMatch(html,/oceanFloorMapCache|buildOceanFloorMapCache/);
 });
 test("o cache de algas é gerado somente para a fase atual",()=>{
  assert.match(html,/function buildOceanSeaweedTileCache\(stage=oceanThemeIndex\(\)\)/);
