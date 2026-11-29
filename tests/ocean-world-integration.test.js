@@ -208,7 +208,7 @@ test("as dez bolhas destrutíveis preservam transparência e nunca usam fallback
  const start=html.indexOf("function buildOceanBubbleBlockSpriteAtlas(stage)");
  const end=html.indexOf("const oceanBubbleBlockCanvas",start);
  const builder=html.slice(start,end);
- assert.match(builder,/if\\(!bubbleReady\\)return null/);
- assert.match(builder,/q\\.drawImage\\(bubble,drawX,drawY,drawSize,drawSize\\)/);
- assert.doesNotMatch(builder,/oceanThemedSpriteSheets|q\\.drawImage\\(sheet/);
+ assert.match(builder,/if\(!bubbleReady\)return null/);
+ assert.match(builder,/q\.drawImage\(bubble,drawX,drawY,drawSize,drawSize\)/);
+ assert.doesNotMatch(builder,/oceanThemedSpriteSheets|q\.drawImage\(sheet/);
 });
