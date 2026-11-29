@@ -17798,6 +17798,7 @@ function drawForestHunterCover(e){
  for(const p of rows)drawForestLeafCluster(p[0],p[1],.86,p[2]*.72,5,palette);
 }
 function drawForestEnemyDetails(e){
+ if(isMediumGraphics())return;
  if(e.isHunter){drawForestHunterCover(e);return}
  if(!e.isSnowman&&!e.isBuilder&&!e.isMushroom&&!e.isHorned){
   // O inimigo comum recebe tons claros de verde, diferentes do caçador musgo.
@@ -17949,7 +17950,7 @@ function drawEnemyFace(e,color,helmetColor,deathProgress=0){
  }else if(e.isMushroom){const mp=currentWorld==="temples"&&level>=1&&level<=9?TEMPLE_MUSHROOM_ENEMY_PALETTE:null;ctx.fillStyle=mp?mp.body:currentWorld==="volcano"?"#8f351d":currentWorld==="desert"?"#8b7b38":currentWorld==="ice"?"#7cc9df":currentWorld==="forest"?"#315d37":currentWorld==="swamp"?"#596b32":"#167c39";ctx.strokeStyle=mp?mp.bodyEdge:"transparent";ctx.lineWidth=1.2;ctx.beginPath();ctx.ellipse(0,5,8,11,0,0,Math.PI*2);ctx.fill();if(mp)ctx.stroke();ctx.fillStyle=mp?mp.cap:currentWorld==="volcano"?"#e87927":currentWorld==="desert"?"#b4a34e":currentWorld==="ice"?"#b8f5ff":currentWorld==="forest"?"#4e8a45":currentWorld==="swamp"?"#9eaa45":"#27c957";ctx.beginPath();ctx.moveTo(-17,-3);ctx.quadraticCurveTo(-15,-17,0,-18);ctx.quadraticCurveTo(15,-17,17,-3);ctx.quadraticCurveTo(0,3,-17,-3);ctx.fill();if(mp){ctx.strokeStyle=mp.capEdge;ctx.lineWidth=1.35;ctx.stroke()}ctx.fillStyle=mp?mp.spot:currentWorld==="forest"?"#b7cc79":"#9affaa";ctx.beginPath();ctx.ellipse(-6,-12,4,2,-.35,0,Math.PI*2);ctx.fill();if(mp){ctx.fillStyle=mp.highlight;ctx.beginPath();ctx.ellipse(5,-9,2.5,1.35,.3,0,Math.PI*2);ctx.fill()}}
  else{if(hasTempleArmor&&!isMediumGraphics()){const bodyGradient=ctx.createRadialGradient(-5,-8,2,0,1,19);bodyGradient.addColorStop(0,templePalette.light);bodyGradient.addColorStop(.48,templePalette.body);bodyGradient.addColorStop(.82,templePalette.crown);bodyGradient.addColorStop(1,templePalette.shadow);ctx.fillStyle=bodyGradient}else ctx.fillStyle=hasTempleArmor?templePalette.body:color;ctx.beginPath();ctx.arc(0,0,15,0,Math.PI*2);ctx.fill();if(hasTempleArmor){ctx.strokeStyle=templePalette.shadow;ctx.lineWidth=1.15;ctx.stroke();ctx.strokeStyle=templePalette.light;ctx.lineWidth=1.05;ctx.beginPath();ctx.arc(-2,-3,10.5,Math.PI*1.05,Math.PI*1.85);ctx.stroke()}if(e.isBuilder){ctx.fillStyle="#000000";for(const pebble of [[-10,4,2.1],[-6,11,1.7],[8,5,2.2],[10,-3,1.6],[1,12,1.8],[-12,-4,1.5]]){ctx.beginPath();ctx.arc(pebble[0],pebble[1],pebble[2],0,Math.PI*2);ctx.fill()}ctx.fillStyle=helmetColor;ctx.beginPath();ctx.moveTo(-14,-5);ctx.lineTo(-11,-13);ctx.quadraticCurveTo(0,-20,11,-13);ctx.lineTo(14,-5);ctx.closePath();ctx.fill();ctx.fillRect(-16,-5,32,3);ctx.fillStyle="#ffe39a";ctx.fillRect(-5,-13,10,2)}else if(hasTempleArmor){const crownGradient=ctx.createLinearGradient(0,-18,0,-2);crownGradient.addColorStop(0,templePalette.light);crownGradient.addColorStop(.38,templePalette.crown);crownGradient.addColorStop(1,templePalette.shadow);ctx.fillStyle=crownGradient;ctx.beginPath();ctx.arc(0,-5,12,Math.PI,0);ctx.lineTo(12,-4);ctx.quadraticCurveTo(0,1,-12,-4);ctx.closePath();ctx.fill();ctx.strokeStyle=templePalette.deep;ctx.lineWidth=.85;ctx.stroke();ctx.strokeStyle=templePalette.light;ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(-4.5,-9,4,1.8,-.4,0,Math.PI*2);ctx.stroke()}else if(!e.isHorned){ctx.fillStyle=helmetColor;ctx.beginPath();ctx.arc(0,-5,12,Math.PI,0);ctx.lineTo(12,-4);ctx.quadraticCurveTo(0,1,-12,-4);ctx.closePath();ctx.fill();ctx.fillStyle="#ffffff55";ctx.beginPath();ctx.ellipse(-5,-9,4,2,-.4,0,Math.PI*2);ctx.fill()}}
  if(hasTempleArmor&&!isMediumGraphics())drawTempleCommonEnemyDetails(e,templePalette);
- if(currentWorld==="forest"&&!isMediumGraphics())drawForestEnemyDetails(e);
+ if(currentWorld==="forest")drawForestEnemyDetails(e);
  if(hurt){ctx.strokeStyle="#24101b";ctx.lineWidth=2.4;ctx.lineCap="round";for(const eyeX of [-5.5,5.5]){ctx.beginPath();ctx.moveTo(eyeX-2.2,-2.5+faceYOffset);ctx.lineTo(eyeX+2.2,1.8+faceYOffset);ctx.moveTo(eyeX+2.2,-2.5+faceYOffset);ctx.lineTo(eyeX-2.2,1.8+faceYOffset);ctx.stroke()}}
  else{const eyeShiftX=facingX*2,eyeShiftY=facingY*2;ctx.fillStyle="#fff";ctx.beginPath();ctx.ellipse(-5.5+eyeShiftX,-1+eyeShiftY+faceYOffset,3.3,4.1,0,0,Math.PI*2);ctx.ellipse(5.5+eyeShiftX,-1+eyeShiftY+faceYOffset,3.3,4.1,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#24101b";ctx.beginPath();ctx.arc(-5.5+eyeShiftX+facingX*.8,-1+eyeShiftY+facingY*.8+faceYOffset,1.9,0,Math.PI*2);ctx.arc(5.5+eyeShiftX+facingX*.8,-1+eyeShiftY+facingY*.8+faceYOffset,1.9,0,Math.PI*2);ctx.fill()}
  ctx.strokeStyle="#24101b";ctx.lineWidth=2.5;ctx.lineCap="round";
@@ -18474,10 +18475,10 @@ function draw(){
   for(const coin of drawRowBuckets.coins[y])drawCoin(coin);
   for(const disguise of drawRowBuckets.spiders[y])drawSpiderDisguise(disguise);
   for(const chest of drawRowBuckets.chests[y])drawTreasureChest(chest);
-  for(const bomb of drawRowBuckets.bombs[y]){drawBomb(bomb);drawTempleForegroundGrass(bomb.x+.5,bomb.y+.5,bomb.animTime||0)}
+  for(const b of drawRowBuckets.bombs[y]){drawBomb(b);drawTempleForegroundGrass(b.x+.5,b.y+.5,b.animTime||0)}
   for(const flame of drawRowBuckets.flames[y])drawFlame(flame);
   for(const cell of drawRowBuckets.templeWaves[y])drawTempleBruteSmokeCell(cell);
-  for(const enemy of enemyDrawRows[y]){drawEnemy(enemy);if(!enemy.isBuilder&&!enemy.isHunter&&!enemy.isHorned&&!enemy.isMushroom&&!enemy.isSnowman)drawTempleForegroundGrass(enemy.x,enemy.y,enemy.x*17+enemy.y)}
+  for(const e of enemyDrawRows[y]){drawEnemy(e);if(!e.isBuilder&&!e.isHunter&&!e.isHorned&&!e.isMushroom&&!e.isSnowman)drawTempleForegroundGrass(e.x,e.y,e.x*17+e.y)}
   if(Math.floor(player.y)===y&&(player.inv<=0||Math.floor(gameClock*12)%2===0||player.hurtTimer>0)){drawPlayer();drawTempleForegroundGrass(player.x,player.y,player.x*13+player.y)}
  }
  drawDirtParticles();drawWaterParticles();drawOceanBubbleBurstParticles();
