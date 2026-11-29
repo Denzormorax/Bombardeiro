@@ -45,7 +45,7 @@ test("o visual do Mundo 7 é reutilizado como referência sem alterar o painel o
 test("algas animadas e bolhas ascendentes são desenhadas atrás das entidades",()=>{
  assert.match(html,/function drawOceanSeaweedBlocks\(\)/);
  assert.match(html,/function drawOceanDestructibleBlocks\(\)/);
- assert.match(html,/function drawOceanFloorBubbles\(\)/);assert.match(html,/function buildOceanSeaweedTileCache\(\)/);assert.match(html,/OCEAN_SEAWEED_VARIANTS=4,OCEAN_SEAWEED_FRAMES=12,OCEAN_SEAWEED_BLEED=5/);assert.match(html,/oceanSeaweedTileCache\[stage\]=variants/);assert.match(html,/ctx\.drawImage\(frame,ox\+tile\.x\*TILE-B,oy\+tile\.y\*TILE-B\)/);
+ assert.match(html,/function drawOceanFloorBubbles\(\)/);assert.match(html,/function buildOceanSeaweedTileCache\(stage=oceanThemeIndex\(\)\)/);assert.match(html,/OCEAN_SEAWEED_VARIANTS=4,OCEAN_SEAWEED_FRAMES=12,OCEAN_SEAWEED_BLEED=5/);assert.match(html,/oceanSeaweedTileCache\[stage\]=variants/);assert.match(html,/ctx\.drawImage\(frame,ox\+tile\.x\*TILE-B,oy\+tile\.y\*TILE-B\)/);
  assert.match(html,/const rise=\(gameClock\*p\.speed\+p\.phase\)%\(ROWS\+1\)/);
  assert.match(html,/if\(currentWorld==="ocean"\)drawOceanDestructibleBlocks\(\)/);
  assert.match(html,/function drawOceanSeaweedBlocks\(\)/);
