@@ -23187,6 +23187,48 @@ function drawOceanFloorBubbles(){
  }
  ctx.restore();
 }
+
+/* Algas densas em textura quadrada, com sangria de 5 px e animação pré-renderizada.
+   Mesmo princípio da grama do Mundo 7: 4 variantes x 12 quadros para cada uma das 10 fases. */
+const OCEAN_SEAWEED_VARIANTS=4,OCEAN_SEAWEED_FRAMES=12,OCEAN_SEAWEED_BLEED=5;
+function buildOceanSeaweedTileCache(){
+ if(oceanSeaweedTileCache.every(Boolean))return;
+ const mix=(a,b,k)=>{const n=v=>parseInt(v.slice(1),16),x=n(a),y=n(b),c=[16,8,0].map(s=>Math.round(((x>>s)&255)*(1-k)+((y>>s)&255)*k));return "#"+c.map(v=>v.toString(16).padStart(2,"0")).join("")};
+ for(let stage=0;stage<10;stage++){
+  const theme=oceanThemes[stage],palette=[mix(theme.near,theme.far,.32),theme.far,theme.wall[0],mix(theme.far,theme.glow,.32),theme.glow,theme.accent,theme.wall[1],theme.sky[1]],variants=[];
+  for(let variant=0;variant<OCEAN_SEAWEED_VARIANTS;variant++){
+   const frames=[],seedBase=0x6a91d3+stage*104729+variant*7919;
+   for(let frame=0;frame<OCEAN_SEAWEED_FRAMES;frame++){
+    const B=OCEAN_SEAWEED_BLEED,W=TILE+B*2,H=TILE+B*2,canvas=document.createElement("canvas");canvas.width=W;canvas.height=H;
+    const q=canvas.getContext("2d");q.imageSmoothingEnabled=false;
+    let seed=seedBase;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+    const wind=Math.sin(frame/OCEAN_SEAWEED_FRAMES*Math.PI*2);
+    q.fillStyle=theme.near;q.fillRect(0,0,W,H);
+    const bg=q.createLinearGradient(0,0,W,H);bg.addColorStop(0,"rgba(255,255,255,.08)");bg.addColorStop(.5,"rgba(0,0,0,.04)");bg.addColorStop(1,"rgba(0,0,0,.34)");q.fillStyle=bg;q.fillRect(0,0,W,H);
+    q.lineJoin="round";q.lineCap="round";
+    for(let blade=0;blade<92;blade++){
+     const rootX=B+rand()*TILE,rootY=B+TILE*(.38+rand()*.72),height=TILE*(.42+rand()*.78),width=Math.max(2,Math.round(TILE*(.035+rand()*.065)));
+     const direction=rand()>.5?1:-1,lean=direction*TILE*(.08+rand()*.25),sway=wind*TILE*(.055+rand()*.075)*(variant%2===0?1:-1);
+     const tipX=rootX+lean+sway,tipY=Math.max(0,rootY-height),bendX=rootX+lean*.42+sway*.38;
+     const color=palette[Math.floor(rand()*palette.length)],dark=mix(color,theme.near,.62),light=mix(color,theme.glow,.58);
+     q.fillStyle=dark;q.strokeStyle=mix(dark,"#031522",.35);q.lineWidth=1;
+     q.beginPath();q.moveTo(rootX-width*.5,rootY);q.quadraticCurveTo(rootX+lean*.08-width*.48,rootY-height*.42,bendX-width*.28,rootY-height*.72);
+     q.quadraticCurveTo(tipX-width*.18,tipY+height*.08,tipX,tipY);q.quadraticCurveTo(tipX+width*.28,tipY+height*.17,bendX+width*.42,rootY-height*.62);
+     q.quadraticCurveTo(rootX+lean*.12+width*.52,rootY-height*.32,rootX+width*.5,rootY);q.closePath();q.fill();q.stroke();
+     q.strokeStyle=light;q.globalAlpha=.82;q.lineWidth=Math.max(1,width*.22);q.beginPath();q.moveTo(rootX-width*.12,rootY-2);
+     q.quadraticCurveTo(bendX-width*.08,rootY-height*.55,tipX-width*.05,tipY+height*.12);q.stroke();
+     q.globalAlpha=.48;q.strokeStyle=theme.near;q.lineWidth=Math.max(1,width*.18);q.beginPath();q.moveTo(rootX+width*.28,rootY-1);
+     q.quadraticCurveTo(bendX+width*.28,rootY-height*.45,tipX+width*.12,tipY+height*.2);q.stroke();q.globalAlpha=1;
+     for(let mark=0;mark<2;mark++){const t=.28+rand()*.48,mx=rootX+(tipX-rootX)*t+(rand()-.5)*width*.3,my=rootY-height*t;q.fillStyle=light;q.globalAlpha=.72;q.fillRect(Math.round(mx),Math.round(my),Math.max(1,Math.round(width*.16)),Math.max(1,Math.round(width*.13)))}q.globalAlpha=1;
+    }
+    for(let n=0;n<24;n++){const x=Math.round(B+rand()*TILE),y=Math.round(B+TILE*(.55+rand()*.48)),c=palette[Math.floor(rand()*palette.length)];q.fillStyle=mix(c,theme.near,.35);q.fillRect(x-2,y-1,5,3);q.fillStyle=mix(c,theme.glow,.55);q.fillRect(x-1,y-2,2,1)}
+    frames.push(canvas);
+   }
+   variants.push(frames);
+  }
+  oceanSeaweedTileCache[stage]=variants;
+ }
+}
 function drawOceanSeaweedBlocks(){
  if(currentWorld!=="ocean"||!indestructibleTilePositions.length)return;
  buildOceanSeaweedTileCache();
