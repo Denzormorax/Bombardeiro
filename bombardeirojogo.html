@@ -15922,6 +15922,7 @@ let playerDeathAnimation=null,screenFadeAlpha=0;
 let basePlayerSpeed=3.6,maxBombs=1,firePower=1,activeBombs=0,bombCooldown=0;
 let bombPowerUps=0,firePowerUps=0,speedPowerUps=0,pushBombOwned=false,heartPurchases=0;
 let gameClock=0,lastTime=0,exit={x:-1,y:-1,found:false,spawnTime:0};
+const expiredBombScratch=[];
 let fpsCounterEnabled=false,fpsSampleFrames=0,fpsSampleStart=0;
 const expiredBombScratch=[];
 let move={x:0,y:0},keys={},pointerMove=null,levelTransition=false,portalEnterStart=0,shopReturnPaused=false,menuReturn="main";
