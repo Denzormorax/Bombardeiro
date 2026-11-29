@@ -22669,7 +22669,7 @@ function drawTempleGrassFire(tuft,px,py){
 }
 function drawTempleGrassTufts(){
  if(currentWorld!=="temples"||!templeGrassTufts.length)return;
- const frameBase=Math.floor(gameClock*(isMediumGraphics()?6:12))%TEMPLE_GRASS_FRAMES;
+ let frameBase=Math.floor(gameClock*12)%TEMPLE_GRASS_FRAMES;if(isMediumGraphics())frameBase=Math.floor(gameClock*6)%TEMPLE_GRASS_FRAMES;
  const stage=templeThemeIndex();
  for(const tuft of templeGrassTufts){
   const frames=templeGrassSpriteVariants[stage]?.[tuft.variant];
