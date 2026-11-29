@@ -3,6 +3,12 @@ const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const path=require("node:path");
 const html=fs.readFileSync(path.join(__dirname,"..","bombardeirojogo.html"),"utf8");
+test("inimigos nunca nascem no corredor nem na faixa de segurança das entradas",()=>{
+ assert.match(html,/function isForestPassageSpawnBuffer\(x,y\)/);
+ assert.match(html,/currentWorld==="forest"&&level===1&&Math\.abs\(x-9\)<=2&&\(y<=2\|\|y>=ROWS-3\)/);
+ assert.match(html,/isStartSafeCell\(x,y\)\|\|isForestPassageSpawnBuffer\(x,y\)/);
+ assert.equal((html.match(/isForestPassageSpawnBuffer\(x,y\)/g)||[]).length,3);
+});
 test("a fase 1 da Floresta cria duas arenas iguais ligadas por uma passagem estreita",()=>{
  assert.match(html,/let ROWS=13/);
  assert.match(html,/const upperMap=originalMap\.map\(row=>row\.slice\(\)\)/);
