@@ -23234,7 +23234,7 @@ function prepareOceanPhaseAssets(stage){
   buildOceanSeaweedTileCache(stage)
  ]).then(()=>{
   if(oceanSpriteImage.naturalWidth&&!oceanThemedSpriteSheets[stage])buildOceanSpriteSheets();
-  buildOceanFloorTileCache(stage);oceanBubbleLightAtlas(stage);buildOceanCrabSpriteSet(stage);
+  buildOceanFloorTileCache(stage);oceanBubbleLightAtlas(stage);buildOceanBubbleBlockSpriteAtlas(stage);buildOceanCrabSpriteSet(stage);
   oceanBubbleBurstSpriteSet(stage);oceanPhasePrepared[stage]=true;return true;
  }).catch(()=>false).finally(()=>{oceanPhasePreparationPromises[stage]=null});
  oceanPhasePreparationPromises[stage]=pending;return pending;
@@ -23423,39 +23423,62 @@ function oceanBubbleLightAtlas(stage){
  }
  oceanBubbleLightAtlases[stage]=atlas;return atlas;
 }
+const OCEAN_BUBBLE_BLOCK_FRAME_WIDTH=112,OCEAN_BUBBLE_BLOCK_FRAME_HEIGHT=144,OCEAN_BUBBLE_BLOCK_FRAME_COUNT=48,OCEAN_BUBBLE_BLOCK_COLUMNS=8;
+const oceanBubbleBlockSpriteAtlases=Array(10).fill(null);
+function buildOceanBubbleBlockSpriteAtlas(stage){
+ stage=Math.max(0,Math.min(9,stage|0));
+ if(oceanBubbleBlockSpriteAtlases[stage])return oceanBubbleBlockSpriteAtlases[stage];
+ const bubble=loadOceanSoapBubbleImage(stage),bubbleReady=bubble&&bubble.complete&&bubble.naturalWidth;
+ const shadowReady=oceanBubbleShadowImage.complete&&oceanBubbleShadowImage.naturalWidth;
+ const sheet=oceanThemedSpriteSheets[stage];
+ if(!bubbleReady&&!sheet)return null;
+ const lightAtlas=oceanBubbleLightAtlas(stage),frameWidth=OCEAN_BUBBLE_BLOCK_FRAME_WIDTH,frameHeight=OCEAN_BUBBLE_BLOCK_FRAME_HEIGHT,columns=OCEAN_BUBBLE_BLOCK_COLUMNS,rows=Math.ceil(OCEAN_BUBBLE_BLOCK_FRAME_COUNT/columns);
+ const atlas=document.createElement("canvas");atlas.width=frameWidth*columns;atlas.height=frameHeight*rows;
+ const q=atlas.getContext("2d");q.imageSmoothingEnabled=true;q.imageSmoothingQuality="high";
+ const tileSize=96,originX=4,originY=30,drawSize=tileSize*1.09,particleSeeds=[.02,.36,.69],particleCycle=4/3;
+ for(let frame=0;frame<OCEAN_BUBBLE_BLOCK_FRAME_COUNT;frame++){
+  const sx=(frame%columns)*frameWidth,sy=Math.floor(frame/columns)*frameHeight,time=frame/18,bob=Math.sin(time*2.35619449019)*tileSize*.055;
+  const lightFrame=frame%OCEAN_BUBBLE_LIGHT_FRAME_COUNT,lightX=(lightFrame%OCEAN_BUBBLE_LIGHT_COLUMNS)*OCEAN_BUBBLE_LIGHT_FRAME_SIZE,lightY=Math.floor(lightFrame/OCEAN_BUBBLE_LIGHT_COLUMNS)*OCEAN_BUBBLE_LIGHT_FRAME_SIZE;
+  q.save();q.translate(sx,sy);
+  if(shadowReady)q.drawImage(oceanBubbleShadowImage,originX+tileSize*.04,originY+tileSize*.77,tileSize*.92,tileSize*.29);
+  else{q.fillStyle="rgba(0,17,38,.32)";q.beginPath();q.ellipse(originX+tileSize*.5,originY+tileSize*.91,tileSize*.34,tileSize*.075,0,0,Math.PI*2);q.fill()}
+  const drawX=originX-tileSize*.045,drawY=originY-tileSize*.045+bob;
+  if(bubbleReady)q.drawImage(bubble,drawX,drawY,drawSize,drawSize);
+  else q.drawImage(sheet,384,0,128,128,drawX,drawY,drawSize,drawSize);
+  // Corpo, filete branco e partículas são unidos em um único sprite por quadro.
+  q.drawImage(lightAtlas,lightX,lightY,OCEAN_BUBBLE_LIGHT_FRAME_SIZE,OCEAN_BUBBLE_LIGHT_FRAME_SIZE,drawX,drawY,drawSize,drawSize);
+  for(let i=0;i<particleSeeds.length;i++){
+   const progress=(time/particleCycle+particleSeeds[i])%1;if(progress>.84)continue;
+   const rise=progress/.84,drift=Math.sin(time*2.7+i*2.1)*tileSize*.035;
+   const bx=originX+tileSize*(.34+i*.16)+drift+Math.sin(rise*2.4+i)*tileSize*.025,by=originY+bob-tileSize*.045-rise*tileSize*(.22+i*.035);
+   const radius=tileSize*(.036+(i%2)*.012)*(1-rise*.14),alpha=(.74*(1-rise*.72))*Math.min(1,(1-progress)*7);
+   q.globalAlpha=alpha;q.drawImage(oceanSmallBubbleSprite,bx-radius,by-radius,radius*2,radius*2);
+  }
+  q.restore();
+ }
+ // Mantém no máximo a fase atual e a anterior em memória durante a transição.
+ for(let i=0;i<oceanBubbleBlockSpriteAtlases.length;i++)if(i!==stage&&i!==stage-1)oceanBubbleBlockSpriteAtlases[i]=null;
+ oceanBubbleBlockSpriteAtlases[stage]=atlas;return atlas;
+}
 const oceanBubbleBlockCanvas=document.createElement("canvas");oceanBubbleBlockCanvas.width=W;oceanBubbleBlockCanvas.height=H;
 const oceanBubbleBlockCtx=oceanBubbleBlockCanvas.getContext("2d");
 let oceanBubbleBlockCacheTime=-1,oceanBubbleBlockCacheStage=-1,oceanBubbleBlockCacheMapRef=null,oceanBubbleBlockCacheTileCount=-1;
 function drawOceanDestructibleBlocks(){
  if(currentWorld!=="ocean"||!destructibleTilePositions.length)return;
  const stage=oceanThemeIndex(),layer=oceanBubbleBlockCtx;
- const stale=oceanBubbleBlockCacheTime<0||gameClock<oceanBubbleBlockCacheTime||gameClock-oceanBubbleBlockCacheTime>=1/30||oceanBubbleBlockCacheStage!==stage||oceanBubbleBlockCacheMapRef!==map||oceanBubbleBlockCacheTileCount!==destructibleTilePositions.length;
+ const stale=oceanBubbleBlockCacheTime<0||gameClock<oceanBubbleBlockCacheTime||gameClock-oceanBubbleBlockCacheTime>=1/18||oceanBubbleBlockCacheStage!==stage||oceanBubbleBlockCacheMapRef!==map||oceanBubbleBlockCacheTileCount!==destructibleTilePositions.length;
  if(stale){
   layer.clearRect(0,0,W,H);
-  const bubble=loadOceanSoapBubbleImage(stage),bubbleReady=bubble&&bubble.complete&&bubble.naturalWidth;
-  const shadowReady=oceanBubbleShadowImage.complete&&oceanBubbleShadowImage.naturalWidth;
-  const burningCrateCells=burningCrates.length?new Set(burningCrates.map(crate=>crate.x+","+crate.y)):null;
-  const lightAtlas=oceanBubbleLightAtlas(stage),lightFrame=Math.floor(gameClock*18)%OCEAN_BUBBLE_LIGHT_FRAME_COUNT;
-  const lightX=(lightFrame%OCEAN_BUBBLE_LIGHT_COLUMNS)*OCEAN_BUBBLE_LIGHT_FRAME_SIZE,lightY=Math.floor(lightFrame/OCEAN_BUBBLE_LIGHT_COLUMNS)*OCEAN_BUBBLE_LIGHT_FRAME_SIZE;
+  const atlas=oceanBubbleBlockSpriteAtlases[stage]||buildOceanBubbleBlockSpriteAtlas(stage);
+  if(!atlas)return;
+  const frameBase=Math.floor(gameClock*18)%OCEAN_BUBBLE_BLOCK_FRAME_COUNT,burningCrateCells=burningCrates.length?new Set(burningCrates.map(crate=>crate.y*COLS+crate.x)):null;
   layer.save();
   for(const tile of destructibleTilePositions){
-   if(burningCrateCells&&burningCrateCells.has(tile.x+","+tile.y))continue;
-   const px=ox+tile.x*TILE,py=oy+tile.y*TILE,phase=tile.x*1.7+tile.y*2.3,bob=Math.sin(gameClock*2.15+phase)*TILE*.055,drawX=px-TILE*.045,drawY=py-TILE*.045+bob,drawSize=TILE*1.09;
-   if(shadowReady)layer.drawImage(oceanBubbleShadowImage,px+TILE*.04,py+TILE*.77,TILE*.92,TILE*.29);
-   else{layer.fillStyle="rgba(0,17,38,.32)";layer.beginPath();layer.ellipse(px+TILE*.5,py+TILE*.91,TILE*.34,TILE*.075,0,0,Math.PI*2);layer.fill()}
-   if(bubbleReady)layer.drawImage(bubble,drawX,drawY,drawSize,drawSize);
-   else{const sheet=oceanThemedSpriteSheets[stage];if(sheet)layer.drawImage(sheet,384,0,128,128,drawX,drawY,drawSize,drawSize)}
-   // Um filete perolado pré-renderizado percorre o contorno sem pesar no desenho de cada quadro.
-   layer.drawImage(lightAtlas,lightX,lightY,OCEAN_BUBBLE_LIGHT_FRAME_SIZE,OCEAN_BUBBLE_LIGHT_FRAME_SIZE,drawX,drawY,drawSize,drawSize);
-   const particleCycle=1.55,particleSeeds=[.02,.36,.69];
-   for(let i=0;i<particleSeeds.length;i++){
-    const progress=(gameClock/particleCycle+particleSeeds[i]+(phase*.071))%1;if(progress>.84)continue;
-    const rise=progress/.84,drift=Math.sin(gameClock*2.7+phase+i*2.1)*TILE*.035;
-    const bx=px+TILE*(.34+i*.16)+drift+Math.sin(rise*2.4+i)*TILE*.025,by=py+bob-TILE*.045-rise*TILE*(.22+i*.035);
-    const radius=TILE*(.036+(i%2)*.012)*(1-rise*.14),alpha=(.74*(1-rise*.72))*Math.min(1,(1-progress)*7);
-    layer.globalAlpha=alpha;layer.drawImage(oceanSmallBubbleSprite,bx-radius,by-radius,radius*2,radius*2);
-   }
-   layer.globalAlpha=1;
+   if(burningCrateCells&&burningCrateCells.has(tile.y*COLS+tile.x))continue;
+   const frame=(frameBase+(tile.x*7+tile.y*11)%OCEAN_BUBBLE_BLOCK_FRAME_COUNT)%OCEAN_BUBBLE_BLOCK_FRAME_COUNT;
+   const sx=(frame%OCEAN_BUBBLE_BLOCK_COLUMNS)*OCEAN_BUBBLE_BLOCK_FRAME_WIDTH,sy=Math.floor(frame/OCEAN_BUBBLE_BLOCK_COLUMNS)*OCEAN_BUBBLE_BLOCK_FRAME_HEIGHT;
+   const drawX=ox+tile.x*TILE-TILE*(4/96),drawY=oy+tile.y*TILE-TILE*(30/96),drawWidth=TILE*(OCEAN_BUBBLE_BLOCK_FRAME_WIDTH/96),drawHeight=TILE*(OCEAN_BUBBLE_BLOCK_FRAME_HEIGHT/96);
+   layer.drawImage(atlas,sx,sy,OCEAN_BUBBLE_BLOCK_FRAME_WIDTH,OCEAN_BUBBLE_BLOCK_FRAME_HEIGHT,drawX,drawY,drawWidth,drawHeight);
   }
   layer.restore();
   oceanBubbleBlockCacheTime=gameClock;oceanBubbleBlockCacheStage=stage;oceanBubbleBlockCacheMapRef=map;oceanBubbleBlockCacheTileCount=destructibleTilePositions.length;
