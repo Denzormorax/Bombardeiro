@@ -45,7 +45,7 @@ test("o visual do Mundo 7 é reutilizado como referência sem alterar o painel o
 test("algas animadas e bolhas ascendentes são desenhadas atrás das entidades",()=>{
  assert.match(html,/function drawOceanSeaweedBlocks\(\)/);
  assert.match(html,/function drawOceanDestructibleBlocks\(\)/);
- assert.match(html,/function drawOceanFloorBubbles\(\)/);assert.match(html,/function buildOceanSeaweedTileCache\(stage=oceanThemeIndex\(\)\)/);assert.match(html,/OCEAN_SEAWEED_VARIANTS=4,OCEAN_SEAWEED_FRAMES=12,OCEAN_SEAWEED_BLEED=5/);assert.match(html,/oceanSeaweedTileCache\[stage\]=variants/);assert.match(html,/oceanSeaweedBackgroundCache=Array\(10\)\.fill\(null\)/);assert.match(html,/ctx\.drawImage\(background,ox\+tile\.x\*TILE,oy\+tile\.y\*TILE,TILE,TILE\)/);assert.match(html,/ctx\.drawImage\(frame,ox\+tile\.x\*TILE-B,oy\+tile\.y\*TILE-B\)/);
+ assert.match(html,/function drawOceanFloorBubbles\(\)/);assert.match(html,/function buildOceanSeaweedTileCache\(stage=oceanThemeIndex\(\)\)/);assert.match(html,/OCEAN_SEAWEED_VARIANTS=4,OCEAN_SEAWEED_FRAMES=12,OCEAN_SEAWEED_BLEED=5/);assert.match(html,/oceanSeaweedTileCache\[stage\]=variants/);assert.match(html,/oceanSeaweedBackgroundCache=Array\(10\)\.fill\(null\)/);assert.match(html,/backgroundMapCtx\.drawImage\(background,ox\+tile\.x\*TILE,oy\+tile\.y\*TILE,TILE,TILE\)/);assert.match(html,/ctx\.drawImage\(frame,ox\+tile\.x\*TILE-B,oy\+tile\.y\*TILE-B\)/);
  assert.match(html,/const rise=\(gameClock\*p\.speed\+p\.phase\)%\(ROWS\+1\)/);
  assert.match(html,/if\(currentWorld==="ocean"\)drawOceanDestructibleBlocks\(\)/);
  assert.match(html,/function drawOceanSeaweedBlocks\(\)/);
@@ -79,11 +79,11 @@ test("as dez texturas solares são repetidas em tiles quadrados por fase, com ca
  assert.doesNotMatch(html,/oceanFloorMapCache|buildOceanFloorMapCache/);
 });
 test("as pontas das algas ultrapassam esquerda, direita e topo como a grama do Mundo 7",()=>{
- assert.match(html,/q\.clearRect\(0,0,W,H\)/);
+ assert.match(html,/q\.clearRect\(0,0,canvas\.width,canvas\.height\)/);
  assert.match(html,/const edge=blade%4,rootX=edge===0\?B\+rand\(\)\*10:edge===1\?B\+TILE-rand\(\)\*10:B\+rand\(\)\*TILE/);
  assert.match(html,/const rootY=blade%5===0\?B\+rand\(\)\*12/);
  assert.match(html,/direction=edge===0\?-1:edge===1\?1/);
- assert.match(html,/tipX=Math\.max\(0,Math\.min\(W,rootX\+lean\+sway\)\),tipY=Math\.max\(1,rootY-height\)/);
+ assert.match(html,/tipX=Math\.max\(0,Math\.min\(canvas\.width,rootX\+lean\+sway\)\),tipY=Math\.max\(1,rootY-height\)/);
  assert.match(html,/Primeiro recompõe o fundo de todos os blocos; depois sobrepõe as algas transparentes/);
  assert.match(html,/if\(background\)for\(const tile of indestructibleTilePositions\)backgroundMapCtx\.drawImage\(background/);
  assert.match(html,/ctx\.drawImage\(frame,ox\+tile\.x\*TILE-B,oy\+tile\.y\*TILE-B\)/);
