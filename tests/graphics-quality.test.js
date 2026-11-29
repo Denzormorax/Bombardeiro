@@ -36,7 +36,7 @@ test("grama de primeiro plano do templo usa busca indexada por célula",()=>{
 
 test("contador de FPS é opcional, fica desligado inicialmente e mede o loop real",()=>{
  assert.match(html,/<div id="fpsCounter" class="hidden" aria-live="off">FPS: --<\/div>/);
- assert.match(html,/id="toggleFpsCounter"[^>]*CONTADOR DE FPS: DESLIGADO/);
+ assert.match(html,/id="toggleFpsCounter"[^>]*>CONTADOR DE FPS: DESLIGADO/);
  assert.match(html,/function setFpsCounterEnabled\(enabled\)/);
  assert.match(html,/function updateFpsCounter\(timestamp\)/);
  assert.match(html,/counter\.textContent="FPS: "\+fps/);
