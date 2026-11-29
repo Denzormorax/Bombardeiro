@@ -20,7 +20,8 @@ const drawRowBucketGroups=Object.values(drawRowBuckets);
 function clearDrawRowBuckets(){for(const rows of drawRowBucketGroups)for(const row of rows)row.length=0}''',
 "draw row buckets")
 
-replace_once(
+if "const expiredBombScratch=[];" not in s:
+    replace_once(
 '''let gameClock=0,lastTime=0,exit={x:-1,y:-1,found:false,spawnTime:0};''',
 '''let gameClock=0,lastTime=0,exit={x:-1,y:-1,found:false,spawnTime:0};
 const expiredBombScratch=[];''',
