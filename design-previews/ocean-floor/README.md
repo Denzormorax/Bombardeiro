@@ -2,7 +2,7 @@
 
 **Reino das Águas · somente pré-visualização**
 
-Estas dez propostas foram criadas separadamente das algas dos blocos indestrutíveis. Cada fase tem uma textura própria de piso oceânico, com gradientes oceânicos, relevo de areia/rocha, luz subaquática, ondulações e partículas discretas. Os desenhos de objetos no fundo foram removidos; agora ficam somente as camadas de textura. Nenhuma textura foi integrada ao jogo e nenhum arquivo de gameplay foi alterado.
+Estas dez propostas foram criadas separadamente das algas dos blocos indestrutíveis. Cada fase tem uma textura própria de piso oceânico, com apenas os gradientes de água e areia/rocha e uma iluminação subaquática suave. Foram removidos todos os objetos e ornamentos: barco, conchas, coroa, corais, formas de algas, linhas decorativas, bolhas e partículas. Nenhuma textura foi integrada ao jogo e nenhum arquivo de gameplay foi alterado.
 
 | Fase | Ambiente | Prévia |
 |---:|---|---|
@@ -17,4 +17,4 @@ Estas dez propostas foram criadas separadamente das algas dos blocos indestrutí
 | 9 | Catedral de Coral | ![Fase 9](ocean-floor-phase-09.svg) [Abrir SVG](ocean-floor-phase-09.svg) |
 | 10 | Trono do Oceano | ![Fase 10](ocean-floor-phase-10.svg) [Abrir SVG](ocean-floor-phase-10.svg) |
 
-**Nota:** os arquivos estão em design-previews/, fora das pastas de recursos do jogo. Esta versão não contém objetos ilustrados em primeiro plano e continua sendo apenas uma prévia para avaliação antes de qualquer integração.
+**Nota:** os arquivos estão em design-previews/, fora das pastas de recursos do jogo. Esta versão contém somente o fundo em gradientes oceânicos e a forma suave do leito marinho, sem desenhos ou ornamentos. Continua sendo apenas uma prévia para avaliação antes de qualquer integração.
