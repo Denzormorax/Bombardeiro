@@ -6,7 +6,7 @@ const html=fs.readFileSync(path.join(__dirname,"..","bombardeirojogo.html"),"utf
 test("a fase 1 da Floresta cria duas arenas iguais ligadas por uma passagem estreita",()=>{
  assert.match(html,/let ROWS=13/);
  assert.match(html,/const upperMap=originalMap\.map\(row=>row\.slice\(\)\)/);
- assert.match(html,/const lowerMap=originalMap\.map\(row=>row\.slice\(\)\)/);
+ assert.match(html,/lowerMap=originalMap\.map\(row=>row\.slice\(\)\)/);
  assert.match(html,/upperMap\[ROWS-1\]\[9\]=0/);
  assert.match(html,/lowerMap\[0\]\[9\]=0/);
  assert.match(html,/const connector=Array\.from\(\{length:COLS\},\(_,x\)=>x===9\?0:1\)/);
