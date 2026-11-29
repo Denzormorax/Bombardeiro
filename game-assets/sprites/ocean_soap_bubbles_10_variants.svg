@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2560" height="1088" viewBox="0 0 2560 1088">
+<defs>
+ <radialGradient id="b1" cx="36%" cy="30%" r="75%"><stop stop-color="#c8fff8" stop-opacity=".92"/><stop offset=".48" stop-color="#42d9cf" stop-opacity=".55"/><stop offset=".78" stop-color="#ff79c5" stop-opacity=".62"/><stop offset=".94" stop-color="#72baff" stop-opacity=".92"/><stop offset="1" stop-color="#d9ffff" stop-opacity=".7"/></radialGradient>
+ <radialGradient id="b2" cx="34%" cy="28%" r="75%"><stop stop-color="#fff" stop-opacity=".96"/><stop offset=".48" stop-color="#d5ffff" stop-opacity=".58"/><stop offset=".8" stop-color="#ffe4b0" stop-opacity=".68"/><stop offset="1" stop-color="#a9eaff" stop-opacity=".85"/></radialGradient>
+ <radialGradient id="b3" cx="35%" cy="28%" r="75%"><stop stop-color="#b5fff0" stop-opacity=".85"/><stop offset=".5" stop-color="#168f88" stop-opacity=".58"/><stop offset=".82" stop-color="#5874c9" stop-opacity=".75"/><stop offset="1" stop-color="#b4ffe9" stop-opacity=".9"/></radialGradient>
+ <radialGradient id="b4" cx="35%" cy="28%" r="75%"><stop stop-color="#fff" stop-opacity=".92"/><stop offset=".5" stop-color="#b5eaff" stop-opacity=".55"/><stop offset=".8" stop-color="#d8a4ff" stop-opacity=".7"/><stop offset="1" stop-color="#ffaecb" stop-opacity=".9"/></radialGradient>
+ <radialGradient id="b5" cx="35%" cy="28%" r="75%"><stop stop-color="#ffe4ff" stop-opacity=".9"/><stop offset=".5" stop-color="#f04bc1" stop-opacity=".58"/><stop offset=".8" stop-color="#8c61f4" stop-opacity=".7"/><stop offset="1" stop-color="#48e9e2" stop-opacity=".9"/></radialGradient>
+ <radialGradient id="b6" cx="35%" cy="28%" r="75%"><stop stop-color="#fff0bf" stop-opacity=".9"/><stop offset=".5" stop-color="#bd9147" stop-opacity=".6"/><stop offset=".8" stop-color="#187f85" stop-opacity=".7"/><stop offset="1" stop-color="#f2c16b" stop-opacity=".9"/></radialGradient>
+ <radialGradient id="b7" cx="35%" cy="28%" r="75%"><stop stop-color="#f6d8ff" stop-opacity=".9"/><stop offset=".5" stop-color="#a14cff" stop-opacity=".6"/><stop offset=".8" stop-color="#22dfff" stop-opacity=".72"/><stop offset="1" stop-color="#ff64d4" stop-opacity=".9"/></radialGradient>
+ <radialGradient id="b8" cx="35%" cy="28%" r="75%"><stop stop-color="#eaffd9" stop-opacity=".9"/><stop offset=".5" stop-color="#63d9b2" stop-opacity=".6"/><stop offset=".8" stop-color="#35a8d5" stop-opacity=".7"/><stop offset="1" stop-color="#ffe29a" stop-opacity=".9"/></radialGradient>
+ <radialGradient id="b9" cx="35%" cy="28%" r="75%"><stop stop-color="#e4eaff" stop-opacity=".92"/><stop offset=".5" stop-color="#3867d7" stop-opacity=".6"/><stop offset=".8" stop-color="#9254d4" stop-opacity=".72"/><stop offset="1" stop-color="#ff9bb9" stop-opacity=".9"/></radialGradient>
+ <radialGradient id="b10" cx="35%" cy="28%" r="75%"><stop stop-color="#d9ffff" stop-opacity=".95"/><stop offset=".5" stop-color="#248ce4" stop-opacity=".6"/><stop offset=".8" stop-color="#27d8f4" stop-opacity=".72"/><stop offset="1" stop-color="#d9edff" stop-opacity=".95"/></radialGradient>
+ <filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter>
+ <g id="bubble">
+  <circle r="210" fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-opacity=".7" stroke-width="10"/>
+  <circle r="202" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="5"/>
+  <path d="M-145 -94 Q-126 -160 -58 -178" fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round" opacity=".45" filter="url(#glow)"/>
+  <path d="M-146 -96 Q-128 -153 -67 -177" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".9"/>
+  <ellipse cx="-112" cy="-130" rx="12" ry="16" fill="#fff" opacity=".95"/>
+  <ellipse cx="100" cy="142" rx="32" ry="9" fill="#fff" opacity=".25" filter="url(#glow)"/>
+  <path d="M-190 34 Q-160 170 -40 195" fill="none" stroke="#fff" stroke-opacity=".32" stroke-width="5"/>
+ </g>
+</defs>
+<g transform="translate(272 272)" style="color:#6ee9df"><use href="#bubble" fill="url(#b1)"/></g>
+<g transform="translate(784 272)" style="color:#e6ffff"><use href="#bubble" fill="url(#b2)"/></g>
+<g transform="translate(1296 272)" style="color:#39c7ad"><use href="#bubble" fill="url(#b3)"/></g>
+<g transform="translate(1808 272)" style="color:#d5aaff"><use href="#bubble" fill="url(#b4)"/></g>
+<g transform="translate(2320 272)" style="color:#ed70d9"><use href="#bubble" fill="url(#b5)"/></g>
+<g transform="translate(272 816)" style="color:#d2aa63"><use href="#bubble" fill="url(#b6)"/></g>
+<g transform="translate(784 816)" style="color:#bb69ff"><use href="#bubble" fill="url(#b7)"/></g>
+<g transform="translate(1296 816)" style="color:#83e8c3"><use href="#bubble" fill="url(#b8)"/></g>
+<g transform="translate(1808 816)" style="color:#7187ed"><use href="#bubble" fill="url(#b9)"/></g>
+<g transform="translate(2320 816)" style="color:#54cafa"><use href="#bubble" fill="url(#b10)"/></g>
+</svg>
