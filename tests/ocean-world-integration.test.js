@@ -107,7 +107,7 @@ test("inimigos do Reino das Águas recebem paleta marinha e variantes de crustá
  assert.match(html,/if\(currentWorld==="ocean"\)\{const t=oceanThemes\[oceanThemeIndex\(\)\]/);
  assert.match(html,/if\(currentWorld==="ocean"&&e\.isOceanCrab\)/);
  assert.match(html,/Carapaça perolada em camadas/);
- assert.match(html,/Pinças arredondadas dos dois lados/);
+ assert.match(html,/pinças arredondadas dos dois lados/);
 });
 
 test("partículas pequenas dos blocos destrutíveis são maiores, mais brancas e pré-renderizadas",()=>{
