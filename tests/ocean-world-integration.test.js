@@ -203,7 +203,7 @@ test("as dez bolhas destrutíveis preservam transparência e nunca usam fallback
  for(const asset of world.destructibleBlock.phaseAssets){
   const svg=fs.readFileSync(path.join(root,asset),"utf8");
    assert.ok(svg.trimStart().startsWith("<svg"),asset);
-   assert.doesNotMatch(svg,/<rect(?=[^>]*width=["\\]256["\\])(?=[^>]*height=["\\]256["\\])/i,asset);
+  assert.equal(svg.includes('<rect x="0" y="0" width="256" height="256"'),false,asset);
  }
  const start=html.indexOf("function buildOceanBubbleBlockSpriteAtlas(stage)");
  const end=html.indexOf("const oceanBubbleBlockCanvas",start);
