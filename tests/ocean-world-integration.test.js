@@ -202,8 +202,8 @@ test("texturas antigas do Mundo 8 que não participam das fases foram removidas"
 test("as dez bolhas destrutíveis preservam transparência e nunca usam fallback do atlas opaco",()=>{
  for(const asset of world.destructibleBlock.phaseAssets){
   const svg=fs.readFileSync(path.join(root,asset),"utf8");
-  assert.match(svg,/<svg\\b/);
-  assert.doesNotMatch(svg,/<rect[^>]*width=["']256["'][^>]*height=["']256["'][^>]*fill=["'](?!none|transparent)/i,asset);
+   assert.ok(svg.trimStart().startsWith("<svg"),asset);
+   assert.doesNotMatch(svg,/<rect(?=[^>]*width=["\\]256["\\])(?=[^>]*height=["\\]256["\\])/i,asset);
  }
  const start=html.indexOf("function buildOceanBubbleBlockSpriteAtlas(stage)");
  const end=html.indexOf("const oceanBubbleBlockCanvas",start);
