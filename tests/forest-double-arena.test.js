@@ -37,6 +37,15 @@ test("somente os inimigos da arena atual recebem atualização, preservando os d
  assert.match(html,/enemies=forestLowerEnemies/);
  assert.match(html,/forestLowerEnemies\.every\(enemy=>!enemy\.alive\)&&forestUpperEnemies\.every\(enemy=>!enemy\.alive\)/);
 });
+test("barreiras invisíveis impedem inimigos de atravessar entre as duas arenas",()=>{
+ assert.match(html,/function forestClampEnemyToArena\(enemy,area\)/);
+ assert.match(html,/const limit=area==="lower"\?14\.5:12\.5/);
+ assert.match(html,/forestShiftEntityY\(enemy,delta\)/);
+ assert.match(html,/enemy\.path=\[\]/);
+ assert.match(html,/for\(const enemy of forestLowerEnemies\)forestClampEnemyToArena\(enemy,"lower"\)/);
+ assert.match(html,/for\(const enemy of forestUpperEnemies\)forestClampEnemyToArena\(enemy,"upper"\)/);
+ assert.match(html,/forestDoubleArenaUpdateBase\(dt\);\s*forestClampEnemyArenaBoundaries\(\)/);
+});
 test("a restauração após morte retorna à câmera fixa da arena principal",()=>{
  assert.match(html,/player\.x=1\.5;player\.y=15\.5/);
  assert.match(html,/forestCameraTargetOy=forestCameraLowerOy;forestCameraTransition=null;oy=forestCameraLowerOy/);
