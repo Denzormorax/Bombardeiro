@@ -6,7 +6,7 @@
 - **Bloco indestrutível:** APNG de algas marinhas com transparência/quadros animados, desenhado por cima da base do recife.
 - **Bloco destrutível:** APNG de bolhas peroladas recortadas, com reflexos iridescentes e movimento de flutuação.
 - **Efeito de piso:** pequenas bolhas brancas semitransparentes sobem continuamente em pontos distribuídos pelo mapa.
-- **Desempenho:** cada piso é rasterizado uma vez em cache por fase; somente o cache de algas da fase atual é gerado (4 variantes × 12 quadros); partículas das bolhas destrutíveis usam sprite branco pré-renderizado, sem gradientes radiais por quadro; posições das bolhas do piso são criadas na montagem do mapa.
+- **Desempenho:** somente o SVG da fase atual é carregado sob demanda e rasterizado uma vez em cache; apenas o cache de algas da fase atual é gerado (4 variantes × 12 quadros); partículas das bolhas destrutíveis usam sprite branco pré-renderizado, sem gradientes radiais por quadro; posições das bolhas do piso são criadas na montagem do mapa.
 
 ## As dez fases
 1. **Jardim das Anêmonas** — Jardins de anêmonas e corais ramificados sob feixes de luz turquesa, areia clara e pequenas pérolas. Paleta: #13d8c3, #ff648e, #ffd45e, #9b75ff, #52e89c.
