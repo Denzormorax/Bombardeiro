@@ -74,6 +74,7 @@ p{color:#d2e0e8;font-size:12px;line-height:1.35;margin:5px 0}
 .setting select{background:#203b49;color:white;border:1px solid #6c9aa9;padding:7px;border-radius:6px;font-size:12px}
 .row{display:flex;gap:7px}
 .row>*{flex:1}
+#fpsCounter{position:fixed;left:50%;bottom:8px;transform:translateX(-50%);z-index:90;min-width:88px;padding:5px 11px;border:1px solid rgba(126,234,255,.72);border-radius:8px;background:rgba(4,15,24,.86);color:#a9f5ff;font:700 13px/1.2 monospace;text-align:center;letter-spacing:.4px;text-shadow:0 0 7px rgba(73,220,255,.55);box-shadow:0 2px 10px #0008;pointer-events:none;white-space:nowrap}
 .hidden{display:none!important}
 #sizeOptions{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:7px 0}
 .sizeChoice{padding:10px 3px;border:1px solid #557483;border-radius:7px;background:#172c38;color:#d9edf5;font-size:11px;font-weight:bold}
@@ -608,6 +609,7 @@ p{color:#d2e0e8;font-size:12px;line-height:1.35;margin:5px 0}
  </div>
 </div>
 <div id="game"><canvas id="canvas" width="960" height="640"></canvas></div>
+<div id="fpsCounter" class="hidden" aria-live="off">FPS: --</div>
 <div id="menuHud" class="hidden">
  <button id="gearBtn" aria-label="Configurações">⚙</button>
  <div id="menuScore">⭐ PONTOS: <span id="menuScoreValue">0</span></div>
@@ -15573,7 +15575,7 @@ h/uVzzRXSyjbIQuAM9ABRRdsv2sj/9k=
 
 <div id="overlay">
  <div class="panel hidden" id="settingsMenu"><h2>CONFIGURAÇÕES</h2>
-   <button class="mainbtn" id="openSoundPanel">SOM</button><button class="mainbtn secondary" id="closeSettingsMenu">VOLTAR</button></div>
+   <button class="mainbtn" id="openSoundPanel">SOM</button><button class="mainbtn secondary" id="toggleFpsCounter" type="button" aria-pressed="false">CONTADOR DE FPS: DESLIGADO</button><button class="mainbtn secondary" id="closeSettingsMenu">VOLTAR</button></div>
  <div class="panel hidden" id="soundPanel"><h2>SOM</h2>
    <div class="setting"><label for="musicVolume">VOLUME DAS MÚSICAS <span id="musicVolumeValue">65%</span></label><input id="musicVolume" type="range" min="0" max="100" value="65"></div>
    <div class="setting"><label for="sfxVolume">VOLUME DOS EFEITOS SONOROS <span id="sfxVolumeValue">80%</span></label><input id="sfxVolume" type="range" min="0" max="100" value="80"></div>
@@ -15920,6 +15922,7 @@ let playerDeathAnimation=null,screenFadeAlpha=0;
 let basePlayerSpeed=3.6,maxBombs=1,firePower=1,activeBombs=0,bombCooldown=0;
 let bombPowerUps=0,firePowerUps=0,speedPowerUps=0,pushBombOwned=false,heartPurchases=0;
 let gameClock=0,lastTime=0,exit={x:-1,y:-1,found:false,spawnTime:0};
+let fpsCounterEnabled=false,fpsSampleFrames=0,fpsSampleStart=0;
 const expiredBombScratch=[];
 let move={x:0,y:0},keys={},pointerMove=null,levelTransition=false,portalEnterStart=0,shopReturnPaused=false,menuReturn="main";
 let selectedMapLevel=1,mapMoveTimer=null;
@@ -16037,6 +16040,28 @@ function showPanel(id){
  $("overlay").style.display="flex";$(id).classList.remove("hidden");
 }
 function hidePanels(){$("overlay").style.display="none"}
+function setFpsCounterEnabled(enabled){
+ fpsCounterEnabled=!!enabled;
+ fpsSampleFrames=0;fpsSampleStart=0;
+ const counter=$("fpsCounter"),button=$("toggleFpsCounter");
+ if(counter)counter.classList.toggle("hidden",!fpsCounterEnabled);
+ if(button){
+  button.textContent="CONTADOR DE FPS: "+(fpsCounterEnabled?"LIGADO":"DESLIGADO");
+  button.setAttribute("aria-pressed",fpsCounterEnabled?"true":"false");
+ }
+}
+function updateFpsCounter(timestamp){
+ if(!fpsCounterEnabled)return;
+ const counter=$("fpsCounter");if(!counter)return;
+ if(!fpsSampleStart)fpsSampleStart=timestamp;
+ fpsSampleFrames++;
+ const elapsed=timestamp-fpsSampleStart;
+ if(elapsed>=500){
+  const fps=Math.round(fpsSampleFrames*1000/elapsed);
+  counter.textContent="FPS: "+fps;
+  fpsSampleFrames=0;fpsSampleStart=timestamp;
+ }
+}
 function openExitConfirm(){$("exitConfirm").classList.add("visible")}
 function closeExitConfirm(){$("exitConfirm").classList.remove("visible")}
 function exitApplication(){
@@ -16110,6 +16135,7 @@ function openPositioning(){
 $("finishDrag").onclick=finishPositioning;
 function openSettings(){if(running)paused=true;finishPositioning();menuReturn=running?"pause":"main";showPanel("settingsMenu")}
 $("gearBtn").onclick=()=>openSettings();
+$("toggleFpsCounter").onclick=()=>setFpsCounterEnabled(!fpsCounterEnabled);
 $("openSoundPanel").onclick=()=>showPanel("soundPanel");
 $("backFromSound").onclick=()=>showPanel(menuReturn==="game"?"pausePanel":"settingsMenu");
 $("pauseSound").onclick=()=>{menuReturn="game";showPanel("soundPanel")};
@@ -18814,6 +18840,7 @@ requestAnimationFrame(function loop(t){
  // O perfil Médio mantém os efeitos visuais leves, sem limitar a 30 FPS.
  update(dt);
  draw();
+ updateFpsCounter(t);
  requestAnimationFrame(loop)
 });
 
