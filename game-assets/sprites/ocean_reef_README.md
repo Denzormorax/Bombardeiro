@@ -1,28 +1,28 @@
-# Reino das Águas — pacote visual para aprovação
+# Reino das Águas — revisão visual 3D
 
-Este pacote é independente e ainda não foi integrado ao jogo.
+Pacote visual recriado para aprovação, sem integração ao gameplay.
 
-- `ocean_reef_themes.svg`: atlas vetorial 512×1280, grade 4 colunas × 10 fases, células de 128×128.
-- `ocean_bubble_destructible.png`: bloco destrutível isolado em PNG RGBA com transparência real.
+## Arquivos
+- `ocean_reef_themes.svg`: atlas de dez fases, 4 colunas × 10 linhas, tiles 128×128.
+- `ocean_seaweed_indestructible_animated.png`: APNG RGBA, 8 quadros, algas marinhas ondulando; bloco indestrutível.
+- `ocean_bubbles_animated.png`: APNG RGBA, 8 quadros, bolhas iridescentes recortadas e animadas.
 
 ## Colunas do atlas
-1. Piso/fundo submarino.
-2. Piso ornamental com corais e flora marinha.
-3. Bloco indestrutível.
-4. Referência visual do bloco-bolha; o PNG separado é o recurso dedicado.
+1. Piso oceânico arenoso com luz, recifes, corais e vegetação.
+2. Piso ornamental com mais flora, conchas e detalhes de recife.
+3. Bloco indestrutível — algas e plantas marinhas.
+4. Bolhas peroladas — referência do efeito animado separado.
 
-## Fases e paletas
-1. **Jardim das Anêmonas** — #13c9c2, #ff6f91, #ffe66d, #9867e8, #7af0c2.
-2. **Atol das Pérolas** — #29a9ff, #ff9b54, #f45ac8, #72e6c5, #ffd166.
-3. **Floresta Abissal** — #153f8a, #24d6df, #9867e8, #a7e34b, #ff7b72.
-4. **Baía das Conchas** — #48dfd0, #b99bff, #ff987f, #ffd166, #168c9b.
-5. **Recife das Flores** — #12b886, #ff72b6, #ffe45e, #38c9ff, #9b78ec.
-6. **Naufrágio Encantado** — #182b55, #25c7c8, #bd794b, #ff7e86, #9c75dc.
-7. **Reino das Águas-Vivas** — #4338ca, #28aaff, #f04fc6, #6ef2e1, #ffcf57.
-8. **Jardins dos Cavalos-Marinhos** — #168f91, #ff9d45, #ff75b8, #bda0ff, #f6e65c.
-9. **Catedral de Coral** — #2865d8, #f04fc6, #65d68a, #ffb84d, #43d9df.
-10. **Trono do Oceano** — #1b65d8, #ff5da2, #48e0c0, #ffd34e, #a77bff.
+## Dez temas
+1. **Jardim das Anêmonas** — paleta #13d8c3, #ff648e, #ffd45e, #9b75ff, #52e89c.
+2. **Atol das Pérolas** — paleta #31b9ff, #ff9a59, #ee65c8, #78e9c7, #ffe07a.
+3. **Floresta Abissal** — paleta #1c579e, #24d9e6, #a67aff, #b8e65c, #ff7d72.
+4. **Baía das Conchas** — paleta #5be1d0, #c4a0ff, #ff987f, #ffe079, #188fa2.
+5. **Recife das Flores** — paleta #16bd8a, #ff76b9, #ffe45e, #40caff, #a17bfa.
+6. **Naufrágio Encantado** — paleta #213e69, #25d3cf, #c18a58, #ff7e91, #a17ce8.
+7. **Reino das Águas-Vivas** — paleta #5545d8, #35b9ff, #f05bc5, #78f2de, #ffd05a.
+8. **Jardins dos Cavalos-Marinhos** — paleta #159c98, #ffad4c, #ff75b9, #c4a6ff, #f5e56a.
+9. **Catedral de Coral** — paleta #3475e9, #f45ec1, #6fe29a, #ffb94e, #52dfe5.
+10. **Trono do Oceano** — paleta #236bdc, #ff659f, #51e3c0, #ffdb58, #ac83ff.
 
-Direção: fundo oceânico azul profundo, cores vivas e variadas em misturas de coral, turquesa, violeta, rosa, âmbar e verde-mar. A bolha usa transparência, aro perolado, reflexos brancos e iridescência.
-
-**Estado:** aguardando sua aprovação. Nenhuma alteração de gameplay ou seleção de mundos foi feita.
+A animação APNG usa transparência alfa real. Os arquivos são recursos independentes e ainda não foram conectados ao jogo.
