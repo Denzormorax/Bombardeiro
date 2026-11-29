@@ -18,7 +18,12 @@ test("o atlas submarino contém dez linhas de quatro peças",()=>{
 });
 test("algas e bolhas são PNGs APNG separados e ligados ao mundo",()=>{
  assert.equal(world.indestructibleBlock.asset,"game-assets/sprites/ocean_seaweed_indestructible_animated.png");
- assert.equal(world.destructibleBlock.asset,"game-assets/sprites/ocean_bubbles_animated.png");
+ assert.equal(world.destructibleBlock.type,"animated_phase_soap_bubble_pixel_art");
+ assert.equal(world.destructibleBlock.phaseAssets.length,10);
+ assert.equal(world.destructibleBlock.shadowAsset,"game-assets/sprites/ocean_bubble_pixel_ground_shadow.svg");
+ assert.equal(world.destructibleBlock.animation.axis,"y");
+ assert.equal(world.destructibleBlock.animation.shadowFollows,false);
+ for(const asset of world.destructibleBlock.phaseAssets)assert.equal(fs.existsSync(path.join(root,asset)),true);
  assert.equal(world.ambientEffects.floorBubbles.asset,"game-assets/sprites/ocean_bubbles_animated.png");
  assert.equal(fs.existsSync(path.join(root,world.indestructibleBlock.asset)),true);
  assert.equal(fs.existsSync(path.join(root,world.destructibleBlock.asset)),true);
