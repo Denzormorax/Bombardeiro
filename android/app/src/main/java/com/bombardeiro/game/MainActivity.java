@@ -1,7 +1,6 @@
 package com.bombardeiro.game;
 
 import android.app.Activity;
-import android.app.ActivityManager;
 import android.os.Bundle;
 import android.view.View;
 import android.view.WindowManager;
@@ -43,13 +42,6 @@ public class MainActivity extends Activity {
                 @JavascriptInterface
                 public void exitGame() {
                     runOnUiThread(() -> finish());
-                }
-                @JavascriptInterface
-                public int getTotalRamGB() {
-                    ActivityManager activityManager = (ActivityManager) MainActivity.this.getSystemService(ACTIVITY_SERVICE);
-                    ActivityManager.MemoryInfo memoryInfo = new ActivityManager.MemoryInfo();
-                    activityManager.getMemoryInfo(memoryInfo);
-                    return (int) Math.max(1, Math.round(memoryInfo.totalMem / (1024.0 * 1024.0 * 1024.0)));
                 }
             }, "BombardeiroAndroid");
             WebSettings settings = webView.getSettings();

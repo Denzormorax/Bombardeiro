@@ -580,9 +580,6 @@ p{color:#d2e0e8;font-size:12px;line-height:1.35;margin:5px 0}
 #introCreditTop{font-size:clamp(12px,3.2vw,16px);font-weight:700;letter-spacing:1px;line-height:1.1}
 #introCreditName{font-size:clamp(19px,5vw,26px);font-weight:900;letter-spacing:1.5px;line-height:1.05}
 #introLogo.leaving{opacity:0;transform:scale(1.06);filter:blur(8px);transition:opacity 2s ease,transform 2s ease,filter 2s ease}
-.graphicsQualityChoice{flex:1;min-width:0;opacity:.68;border:2px solid rgba(255,255,255,.18)!important}
-.graphicsQualityChoice.active{opacity:1;border-color:#72e6ff!important;background:linear-gradient(135deg,#176c8a,#263f70)!important;box-shadow:0 0 12px rgba(75,205,255,.28)}
-#graphicsQualityDescription{font-size:12px;line-height:1.35;opacity:.82;margin-top:7px;text-align:center}
 </style>
 </head>
 <body>
@@ -15576,7 +15573,6 @@ h/uVzzRXSyjbIQuAM9ABRRdsv2sj/9k=
 
 <div id="overlay">
  <div class="panel hidden" id="settingsMenu"><h2>CONFIGURAÇÕES</h2>
-   <div class="setting"><label>GRÁFICOS</label><div id="graphicsQualityOptions" class="row"><button type="button" class="mainbtn smallbtn graphicsQualityChoice" data-graphics-quality="medium">MÉDIO</button><button type="button" class="mainbtn smallbtn graphicsQualityChoice" data-graphics-quality="high">ALTO</button></div><p id="graphicsQualityDescription">Qualidade gráfica do jogo.</p></div>
    <button class="mainbtn" id="openSoundPanel">SOM</button><button class="mainbtn secondary" id="closeSettingsMenu">VOLTAR</button></div>
  <div class="panel hidden" id="soundPanel"><h2>SOM</h2>
    <div class="setting"><label for="musicVolume">VOLUME DAS MÚSICAS <span id="musicVolumeValue">65%</span></label><input id="musicVolume" type="range" min="0" max="100" value="65"></div>
@@ -15638,42 +15634,6 @@ h/uVzzRXSyjbIQuAM9ABRRdsv2sj/9k=
 "use strict";
 const canvas=document.getElementById("canvas"),ctx=canvas.getContext("2d");
 const W=960,H=640,TILE=48,COLS=19,ROWS=13,ox=(W-COLS*TILE)/2,oy=(H-ROWS*TILE)/2;
-const GRAPHICS_QUALITY_KEY="bomberquest-graphics-quality";
-
-function detectDefaultGraphicsQuality(){
- try{
-  const ramGB=window.BombardeiroAndroid&&typeof window.BombardeiroAndroid.getTotalRamGB==="function"?Number(window.BombardeiroAndroid.getTotalRamGB()):0;
-  if(ramGB>0)return ramGB<=5?"medium":"high";
-  const deviceMemory=Number(navigator.deviceMemory||0);
-  if(deviceMemory>0)return deviceMemory<=4?"medium":"high";
-  const cores=Number(navigator.hardwareConcurrency||0);
-  return cores>0&&cores<=4?"medium":"high";
- }catch(error){return "medium"}
-}
-function loadGraphicsQuality(){
- try{const saved=localStorage.getItem(GRAPHICS_QUALITY_KEY);if(saved==="medium"||saved==="high")return saved}catch(error){}
- return detectDefaultGraphicsQuality();
-}
-let graphicsQuality=loadGraphicsQuality();
-function isMediumGraphics(){return graphicsQuality==="medium"}
-function updateGraphicsQualityUI(){
- const options=$("graphicsQualityOptions");if(!options)return;
- options.querySelectorAll("[data-graphics-quality]").forEach(button=>{
-  const active=button.dataset.graphicsQuality===graphicsQuality;
-  button.classList.toggle("active",active);
-  button.setAttribute("aria-pressed",active?"true":"false");
- });
- const description=$("graphicsQualityDescription");
- if(description)description.textContent=graphicsQuality==="medium"?"Perfil leve para celulares com 4 GB de RAM: menos partículas e animações de cenário, com jogabilidade preservada.":"Perfil visual completo para celulares mais potentes, mantendo todos os efeitos.";
-}
-function setGraphicsQuality(value){
- if(value!=="medium"&&value!=="high")return;
- graphicsQuality=value;
- try{localStorage.setItem(GRAPHICS_QUALITY_KEY,value)}catch(error){}
- updateGraphicsQualityUI();
- if(currentWorld==="ice"&&typeof buildSnowballParticleSpecs==="function")buildSnowballParticleSpecs();
- if(currentWorld==="ocean"&&running&&typeof createOceanFloorBubbles==="function")createOceanFloorBubbles();
-}
 const backgroundCanvas=document.createElement("canvas");backgroundCanvas.width=W;backgroundCanvas.height=H;const backgroundCtx=backgroundCanvas.getContext("2d");let backgroundTheme=null;
 const staticFloorCanvas=document.createElement("canvas");staticFloorCanvas.width=W;staticFloorCanvas.height=H;const staticFloorCtx=staticFloorCanvas.getContext("2d");
 const staticRowCanvases=Array.from({length:ROWS},()=>{const c=document.createElement("canvas");c.width=W;c.height=TILE;return c});const staticRowCtx=staticRowCanvases.map(c=>c.getContext("2d"));const indestructibleTilePositions=[],destructibleTilePositions=[];
@@ -16146,11 +16106,9 @@ function openPositioning(){
  $("customHint").classList.remove("hidden");$("dragToolbar").classList.remove("hidden");$("dragMode").textContent="FINALIZAR POSICIONAMENTO";move={x:0,y:0};resetStick();
 }
 $("finishDrag").onclick=finishPositioning;
-function openSettings(){if(running)paused=true;finishPositioning();menuReturn=running?"pause":"main";updateGraphicsQualityUI();showPanel("settingsMenu")}
+function openSettings(){if(running)paused=true;finishPositioning();menuReturn=running?"pause":"main";showPanel("settingsMenu")}
 $("gearBtn").onclick=()=>openSettings();
 $("openSoundPanel").onclick=()=>showPanel("soundPanel");
-$("graphicsQualityOptions").querySelectorAll("[data-graphics-quality]").forEach(button=>button.addEventListener("click",()=>setGraphicsQuality(button.dataset.graphicsQuality)));
-updateGraphicsQualityUI();
 $("backFromSound").onclick=()=>showPanel(menuReturn==="game"?"pausePanel":"settingsMenu");
 $("pauseSound").onclick=()=>{menuReturn="game";showPanel("soundPanel")};
 $("pauseEditControls").onclick=()=>{if(!running)return;paused=true;finishPositioning();menuReturn="game";selectSizeControl("move");showPanel("settingsPanel")};
@@ -16860,7 +16818,7 @@ function drawTempleBruteSmokeCell(cell){
  const px=ox+(cell.x+.5)*TILE,py=oy+(cell.y+.5)*TILE,age=cell.age||0,life=cell.life||.72,progress=Math.max(0,Math.min(1,age/life)),phase=cell.phase||0;
  const scale=cell.isTempleElite?.56+progress*1.02+Math.sin(phase+gameClock*3)*.025:.42+progress*.92+Math.sin(phase+gameClock*3)*.025,fade=Math.pow(Math.sin(Math.PI*progress),.72)*(cell.isTempleElite?.96:.82);
  const sprite=cache[(Math.floor(phase*7)+cell.x+cell.y+3)%3],size=TILE*(cell.isTempleElite?1.85:1.55)*scale;
- ctx.save();if(cell.isTempleElite&&!isMediumGraphics()){ctx.globalCompositeOperation="lighter";ctx.shadowColor="#ffd700";ctx.shadowBlur=18}ctx.globalAlpha=fade;ctx.drawImage(sprite,px-size/2,py-size/2,size,size);ctx.restore();
+ ctx.save();if(cell.isTempleElite&&!false){ctx.globalCompositeOperation="lighter";ctx.shadowColor="#ffd700";ctx.shadowBlur=18}ctx.globalAlpha=fade;ctx.drawImage(sprite,px-size/2,py-size/2,size,size);ctx.restore();
 }
 function updateEnemies(dt){
  const danger=getAllBombDangerCells();
@@ -17344,7 +17302,7 @@ function spawnDestroyedBlockEffect(x,y,world){
  if(world!=="desert"&&world!=="volcano"&&world!=="ice"&&world!=="diamonds")return;
  const themeIndex=world==="diamonds"?Math.max(0,Math.min(9,level-1)):0;
  const effect={x,y,world,themeIndex,age:0,duration:world==="diamonds"?1.08:world==="desert"?.86:world==="ice"?.92:.78,particles:[]};
- const count=isMediumGraphics()?(world==="diamonds"?30:world==="desert"?12:world==="ice"?16:14):(world==="diamonds"?72:world==="desert"?26:world==="ice"?34:30);
+ const count=false?(world==="diamonds"?30:world==="desert"?12:world==="ice"?16:14):(world==="diamonds"?72:world==="desert"?26:world==="ice"?34:30);
  for(let i=0;i<count;i++){
   const a=Math.random()*Math.PI*2,speed=world==="diamonds"?.8+Math.random()*3.15:world==="desert"?.55+Math.random()*2.15:world==="ice"?.72+Math.random()*2.55:.8+Math.random()*2.65;
   effect.particles.push({x,y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed-(world==="diamonds"?1.05:world==="volcano"?.95:world==="ice"?.62:.42),size:world==="diamonds"?2.1+Math.random()*3.8:world==="desert"?1.8+Math.random()*3.2:1.7+Math.random()*3.5,spin:Math.random()*6.28,kind:i%(world==="diamonds"?5:world==="ice"?4:5),themeIndex});
@@ -17395,8 +17353,8 @@ function drawDestroyedBlockEffects(){
  ctx.restore();
 }
 function spawnWaterSplash(x,y){
- for(let i=0;i<(isMediumGraphics()?3:6);i++){
-  const angle=(Math.PI*2*i/(isMediumGraphics()?3:6))+(Math.random()-.5)*.55,speed=.42+Math.random()*.72;
+ for(let i=0;i<(false?3:6);i++){
+  const angle=(Math.PI*2*i/(false?3:6))+(Math.random()-.5)*.55,speed=.42+Math.random()*.72;
   waterParticles.push({x:x+(Math.random()-.5)*.18,y:y+(Math.random()-.5)*.14,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed-.3,t:.22+Math.random()*.16,life:.38,size:2+Math.random()*1.5,kind:currentWorld});
  }
 }
@@ -17766,7 +17724,7 @@ function drawPlayer(){
  const px=ox+(death?death.startX:player.x)*TILE,groundY=oy+(death?death.startY:player.y)*TILE,bob=death?0:(levelTransition?0:Math.sin(gameClock*3.8)*3.2),bodyY=groundY-bob-deathJump,hurt=!death&&!levelTransition&&player.hurtTimer>0,hurtPulse=hurt?Math.sin((player.hurtTimer/.48)*Math.PI):0,facingX=player.facingX||0,facingY=player.facingY||1,enterProgress=levelTransition?Math.min(1,Math.max(0,(gameClock-portalEnterStart)/.72)):0;
  const shadowScale=1-bob*.025;ctx.save();ctx.globalAlpha=.34;ctx.fillStyle="#000";ctx.beginPath();ctx.ellipse(px,groundY+15,17*shadowScale,7*shadowScale,0,0,Math.PI*2);ctx.fill();ctx.restore();
  const tilt=death?1.22*deathEase:(hurt?Math.sin(gameClock*42)*.055*hurtPulse:0);ctx.save();ctx.translate(px,bodyY);ctx.rotate(tilt);ctx.scale(1.35,1.35);if(enterProgress>0){ctx.beginPath();ctx.rect(-22,-22,44,44*(1-enterProgress));ctx.clip();ctx.globalAlpha=1-enterProgress*.12;}
- if(isMediumGraphics())ctx.fillStyle=hurt?"#e4caca":"#e3f0f5";else{const bodyGradient=ctx.createRadialGradient(-5,-7,2,0,0,19);bodyGradient.addColorStop(0,hurt?"#fff4f4":"#ffffff");bodyGradient.addColorStop(1,hurt?"#d7baba":"#c9dce4");ctx.fillStyle=bodyGradient}ctx.beginPath();ctx.arc(0,0,15,0,Math.PI*2);ctx.fill();
+ if(false)ctx.fillStyle=hurt?"#e4caca":"#e3f0f5";else{const bodyGradient=ctx.createRadialGradient(-5,-7,2,0,0,19);bodyGradient.addColorStop(0,hurt?"#fff4f4":"#ffffff");bodyGradient.addColorStop(1,hurt?"#d7baba":"#c9dce4");ctx.fillStyle=bodyGradient}ctx.beginPath();ctx.arc(0,0,15,0,Math.PI*2);ctx.fill();
  ctx.fillStyle="#21a9d0";ctx.beginPath();ctx.arc(0,-5,12,Math.PI,0);ctx.lineTo(12,-4);ctx.quadraticCurveTo(0,1,-12,-4);ctx.closePath();ctx.fill();
  ctx.fillStyle="#8ceaff";ctx.globalAlpha=.65;ctx.beginPath();ctx.ellipse(-5,-9,4,2,-.4,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
  if(death){ctx.strokeStyle="#17232b";ctx.lineWidth=2.1;ctx.lineCap="round";for(const eyeX of [-5.5,5.5]){ctx.beginPath();ctx.moveTo(eyeX-3,-1);ctx.quadraticCurveTo(eyeX,2.2,eyeX+3,-1);ctx.stroke()}ctx.fillStyle="#4a1820";ctx.beginPath();ctx.ellipse(0,8,3.2,2.5,0,0,Math.PI*2);ctx.fill()}
@@ -17807,7 +17765,7 @@ function drawForestHunterCover(e){
  for(const p of rows)drawForestLeafCluster(p[0],p[1],.86,p[2]*.72,5,palette);
 }
 function drawForestEnemyDetails(e){
- if(isMediumGraphics())return;
+ if(false)return;
  if(e.isHunter){drawForestHunterCover(e);return}
  if(!e.isSnowman&&!e.isBuilder&&!e.isMushroom&&!e.isHorned){
   // O inimigo comum recebe tons claros de verde, diferentes do caçador musgo.
@@ -17898,7 +17856,7 @@ function drawEnemyFace(e,color,helmetColor,deathProgress=0){
  ctx.save();ctx.globalAlpha=.34*deathAlpha;ctx.fillStyle="#000";ctx.beginPath();ctx.ellipse(px,groundY+14,15*(1-bob*.025)*deathScale,6*(1-bob*.025)*deathScale,0,0,Math.PI*2);ctx.fill();ctx.restore();
  const tilt=hurt?Math.sin(gameClock*38)*.045:Math.sin(gameClock*2.8+e.x)*.018;ctx.save();ctx.globalAlpha=deathAlpha;ctx.translate(px,bodyY);ctx.rotate(tilt);ctx.scale((e.isTempleElite?1.38:1.22)*deathScale,(e.isTempleElite?1.38:1.22)*deathScale);
  // Galhos e folhas dos inimigos usam quadros pré-renderizados.
- if(currentWorld==="swamp"&&!e.isSnowman&&!isMediumGraphics()){
+ if(currentWorld==="swamp"&&!e.isSnowman&&!false){
   if(!swampEnemyBranchFrames.length)buildSwampSecondaryFrames();
   const vinePhase=gameClock*1.05+(e.x||0)*1.7+(e.y||0)*.9,tau=Math.PI*2;
   const normalized=((vinePhase%tau)+tau)%tau,branchFrame=Math.floor(normalized*SWAMP_TENDRIL_FRAMES/tau);
@@ -17957,8 +17915,8 @@ function drawEnemyFace(e,color,helmetColor,deathProgress=0){
   ctx.fillStyle="#547c8c";for(const buttonY of [3,10,16]){ctx.beginPath();ctx.arc(0,buttonY,1.8,0,Math.PI*2);ctx.fill()}
   ctx.fillStyle="#eea044";ctx.beginPath();ctx.moveTo(0,-16);ctx.lineTo(9,-14);ctx.lineTo(0,-12.5);ctx.closePath();ctx.fill();
  }else if(e.isMushroom){const mp=currentWorld==="temples"&&level>=1&&level<=9?TEMPLE_MUSHROOM_ENEMY_PALETTE:null;ctx.fillStyle=mp?mp.body:currentWorld==="volcano"?"#8f351d":currentWorld==="desert"?"#8b7b38":currentWorld==="ice"?"#7cc9df":currentWorld==="forest"?"#315d37":currentWorld==="swamp"?"#596b32":"#167c39";ctx.strokeStyle=mp?mp.bodyEdge:"transparent";ctx.lineWidth=1.2;ctx.beginPath();ctx.ellipse(0,5,8,11,0,0,Math.PI*2);ctx.fill();if(mp)ctx.stroke();ctx.fillStyle=mp?mp.cap:currentWorld==="volcano"?"#e87927":currentWorld==="desert"?"#b4a34e":currentWorld==="ice"?"#b8f5ff":currentWorld==="forest"?"#4e8a45":currentWorld==="swamp"?"#9eaa45":"#27c957";ctx.beginPath();ctx.moveTo(-17,-3);ctx.quadraticCurveTo(-15,-17,0,-18);ctx.quadraticCurveTo(15,-17,17,-3);ctx.quadraticCurveTo(0,3,-17,-3);ctx.fill();if(mp){ctx.strokeStyle=mp.capEdge;ctx.lineWidth=1.35;ctx.stroke()}ctx.fillStyle=mp?mp.spot:currentWorld==="forest"?"#b7cc79":"#9affaa";ctx.beginPath();ctx.ellipse(-6,-12,4,2,-.35,0,Math.PI*2);ctx.fill();if(mp){ctx.fillStyle=mp.highlight;ctx.beginPath();ctx.ellipse(5,-9,2.5,1.35,.3,0,Math.PI*2);ctx.fill()}}
- else{if(hasTempleArmor&&!isMediumGraphics()){const bodyGradient=ctx.createRadialGradient(-5,-8,2,0,1,19);bodyGradient.addColorStop(0,templePalette.light);bodyGradient.addColorStop(.48,templePalette.body);bodyGradient.addColorStop(.82,templePalette.crown);bodyGradient.addColorStop(1,templePalette.shadow);ctx.fillStyle=bodyGradient}else ctx.fillStyle=hasTempleArmor?templePalette.body:color;ctx.beginPath();ctx.arc(0,0,15,0,Math.PI*2);ctx.fill();if(hasTempleArmor){ctx.strokeStyle=templePalette.shadow;ctx.lineWidth=1.15;ctx.stroke();ctx.strokeStyle=templePalette.light;ctx.lineWidth=1.05;ctx.beginPath();ctx.arc(-2,-3,10.5,Math.PI*1.05,Math.PI*1.85);ctx.stroke()}if(e.isBuilder){ctx.fillStyle="#000000";for(const pebble of [[-10,4,2.1],[-6,11,1.7],[8,5,2.2],[10,-3,1.6],[1,12,1.8],[-12,-4,1.5]]){ctx.beginPath();ctx.arc(pebble[0],pebble[1],pebble[2],0,Math.PI*2);ctx.fill()}ctx.fillStyle=helmetColor;ctx.beginPath();ctx.moveTo(-14,-5);ctx.lineTo(-11,-13);ctx.quadraticCurveTo(0,-20,11,-13);ctx.lineTo(14,-5);ctx.closePath();ctx.fill();ctx.fillRect(-16,-5,32,3);ctx.fillStyle="#ffe39a";ctx.fillRect(-5,-13,10,2)}else if(hasTempleArmor){const crownGradient=ctx.createLinearGradient(0,-18,0,-2);crownGradient.addColorStop(0,templePalette.light);crownGradient.addColorStop(.38,templePalette.crown);crownGradient.addColorStop(1,templePalette.shadow);ctx.fillStyle=crownGradient;ctx.beginPath();ctx.arc(0,-5,12,Math.PI,0);ctx.lineTo(12,-4);ctx.quadraticCurveTo(0,1,-12,-4);ctx.closePath();ctx.fill();ctx.strokeStyle=templePalette.deep;ctx.lineWidth=.85;ctx.stroke();ctx.strokeStyle=templePalette.light;ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(-4.5,-9,4,1.8,-.4,0,Math.PI*2);ctx.stroke()}else if(!e.isHorned){ctx.fillStyle=helmetColor;ctx.beginPath();ctx.arc(0,-5,12,Math.PI,0);ctx.lineTo(12,-4);ctx.quadraticCurveTo(0,1,-12,-4);ctx.closePath();ctx.fill();ctx.fillStyle="#ffffff55";ctx.beginPath();ctx.ellipse(-5,-9,4,2,-.4,0,Math.PI*2);ctx.fill()}}
- if(hasTempleArmor&&!isMediumGraphics())drawTempleCommonEnemyDetails(e,templePalette);
+ else{if(hasTempleArmor&&!false){const bodyGradient=ctx.createRadialGradient(-5,-8,2,0,1,19);bodyGradient.addColorStop(0,templePalette.light);bodyGradient.addColorStop(.48,templePalette.body);bodyGradient.addColorStop(.82,templePalette.crown);bodyGradient.addColorStop(1,templePalette.shadow);ctx.fillStyle=bodyGradient}else ctx.fillStyle=hasTempleArmor?templePalette.body:color;ctx.beginPath();ctx.arc(0,0,15,0,Math.PI*2);ctx.fill();if(hasTempleArmor){ctx.strokeStyle=templePalette.shadow;ctx.lineWidth=1.15;ctx.stroke();ctx.strokeStyle=templePalette.light;ctx.lineWidth=1.05;ctx.beginPath();ctx.arc(-2,-3,10.5,Math.PI*1.05,Math.PI*1.85);ctx.stroke()}if(e.isBuilder){ctx.fillStyle="#000000";for(const pebble of [[-10,4,2.1],[-6,11,1.7],[8,5,2.2],[10,-3,1.6],[1,12,1.8],[-12,-4,1.5]]){ctx.beginPath();ctx.arc(pebble[0],pebble[1],pebble[2],0,Math.PI*2);ctx.fill()}ctx.fillStyle=helmetColor;ctx.beginPath();ctx.moveTo(-14,-5);ctx.lineTo(-11,-13);ctx.quadraticCurveTo(0,-20,11,-13);ctx.lineTo(14,-5);ctx.closePath();ctx.fill();ctx.fillRect(-16,-5,32,3);ctx.fillStyle="#ffe39a";ctx.fillRect(-5,-13,10,2)}else if(hasTempleArmor){const crownGradient=ctx.createLinearGradient(0,-18,0,-2);crownGradient.addColorStop(0,templePalette.light);crownGradient.addColorStop(.38,templePalette.crown);crownGradient.addColorStop(1,templePalette.shadow);ctx.fillStyle=crownGradient;ctx.beginPath();ctx.arc(0,-5,12,Math.PI,0);ctx.lineTo(12,-4);ctx.quadraticCurveTo(0,1,-12,-4);ctx.closePath();ctx.fill();ctx.strokeStyle=templePalette.deep;ctx.lineWidth=.85;ctx.stroke();ctx.strokeStyle=templePalette.light;ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(-4.5,-9,4,1.8,-.4,0,Math.PI*2);ctx.stroke()}else if(!e.isHorned){ctx.fillStyle=helmetColor;ctx.beginPath();ctx.arc(0,-5,12,Math.PI,0);ctx.lineTo(12,-4);ctx.quadraticCurveTo(0,1,-12,-4);ctx.closePath();ctx.fill();ctx.fillStyle="#ffffff55";ctx.beginPath();ctx.ellipse(-5,-9,4,2,-.4,0,Math.PI*2);ctx.fill()}}
+ if(hasTempleArmor&&!false)drawTempleCommonEnemyDetails(e,templePalette);
  if(currentWorld==="forest")drawForestEnemyDetails(e);
  if(hurt){ctx.strokeStyle="#24101b";ctx.lineWidth=2.4;ctx.lineCap="round";for(const eyeX of [-5.5,5.5]){ctx.beginPath();ctx.moveTo(eyeX-2.2,-2.5+faceYOffset);ctx.lineTo(eyeX+2.2,1.8+faceYOffset);ctx.moveTo(eyeX+2.2,-2.5+faceYOffset);ctx.lineTo(eyeX-2.2,1.8+faceYOffset);ctx.stroke()}}
  else{const eyeShiftX=facingX*2,eyeShiftY=facingY*2;ctx.fillStyle="#fff";ctx.beginPath();ctx.ellipse(-5.5+eyeShiftX,-1+eyeShiftY+faceYOffset,3.3,4.1,0,0,Math.PI*2);ctx.ellipse(5.5+eyeShiftX,-1+eyeShiftY+faceYOffset,3.3,4.1,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#24101b";ctx.beginPath();ctx.arc(-5.5+eyeShiftX+facingX*.8,-1+eyeShiftY+facingY*.8+faceYOffset,1.9,0,Math.PI*2);ctx.arc(5.5+eyeShiftX+facingX*.8,-1+eyeShiftY+facingY*.8+faceYOffset,1.9,0,Math.PI*2);ctx.fill()}
@@ -17979,7 +17937,7 @@ function drawSnowmanBreath(e){
  if(!ux&&!uy)return;
  const px=-uy,py=ux,phase=gameClock*8;
  ctx.save();ctx.globalCompositeOperation="lighter";
- for(let i=0;i<(isMediumGraphics()?4:11);i++){
+ for(let i=0;i<(false?4:11);i++){
   const travel=((gameClock*1.9+i*.091)%1),spread=Math.sin(gameClock*5+i*2.17)*3.8;
   const x=sx+ux*(10+travel*35)+px*spread,y=sy+uy*(10+travel*35)+py*spread;
   const size=1.8+(i%3)*.48,angle=Math.atan2(uy,ux)+Math.sin(phase+i*1.7)*.55;
@@ -17999,7 +17957,7 @@ function drawEnemy(e){
  if(currentWorld==="temples"&&level>=1&&level<=9){const p=e.isBrute?(e.isTempleElite?TEMPLE_ELITE_ENEMY_PALETTE:TEMPLE_BRUTE_ENEMY_PALETTE):e.isHunter?templeHunterEnemyPalette(e):e.isHorned?templeHornedEnemyPalette(e):(!e.isSnowman&&!e.isBuilder&&!e.isMushroom?templeCommonEnemyPalette():null);if(p){bodyColor=p.body;helmetColor=p.crown}}
  if(currentWorld==="ocean"){const t=oceanThemes[oceanThemeIndex()];bodyColor=e.isSnowman?"#eaffff":e.isBuilder?"#d7b77b":e.isMushroom?"#9cdb91":e.isBrute?"#f0a0c5":e.isHorned?t.accent:e.isHunter?"#75e1dc":t.wall[1];helmetColor=e.isSnowman?"#73d8ef":e.isBuilder?t.near:e.isMushroom?t.far:e.isBrute?t.near:e.isHorned?t.near:e.isHunter?t.accent:t.far}
  if(e.hitFlash>0&&Math.sin(gameClock*65)>.25){bodyColor=e.isHorned&&e.isEnraged?"#ff6262":"#ef7777";helmetColor="#a92727"}
- if(!isMediumGraphics()&&(e.isSnowman||e.isHunter||e.isHorned||e.isBuilder)&&!isDying){ctx.save();ctx.globalAlpha=e.isSnowman?.38+.16*Math.sin(gameClock*9):e.isBuilder?.42+.16*Math.sin(gameClock*9):e.isHorned?.32+.12*Math.sin(gameClock*8):.45+.2*Math.sin(gameClock*9);ctx.strokeStyle=e.isSnowman?"#8deaff":e.isBuilder?"#ffd36a":currentWorld==="temples"&&e.isHunter?(e.mode==="chase"||e.alert>0?"#ffe09a":"#5de0d0"):currentWorld==="temples"&&e.isHorned?(e.isEnraged?"#f3bd79":"#d8b5ee"):currentWorld==="volcano"?(e.isHorned?"#ff8b48":"#ff9d5b"):e.isHorned?(e.isEnraged?"#ff6b55":"#65baff"):currentWorld==="diamonds"?currentForestTheme().glow:currentWorld==="forest"?"#8cc77b":"#d78aff";ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(px,py-(e.isSnowman?5:0),e.isSnowman?28:20,0,Math.PI*2);ctx.stroke();ctx.restore()}
+ if(!false&&(e.isSnowman||e.isHunter||e.isHorned||e.isBuilder)&&!isDying){ctx.save();ctx.globalAlpha=e.isSnowman?.38+.16*Math.sin(gameClock*9):e.isBuilder?.42+.16*Math.sin(gameClock*9):e.isHorned?.32+.12*Math.sin(gameClock*8):.45+.2*Math.sin(gameClock*9);ctx.strokeStyle=e.isSnowman?"#8deaff":e.isBuilder?"#ffd36a":currentWorld==="temples"&&e.isHunter?(e.mode==="chase"||e.alert>0?"#ffe09a":"#5de0d0"):currentWorld==="temples"&&e.isHorned?(e.isEnraged?"#f3bd79":"#d8b5ee"):currentWorld==="volcano"?(e.isHorned?"#ff8b48":"#ff9d5b"):e.isHorned?(e.isEnraged?"#ff6b55":"#65baff"):currentWorld==="diamonds"?currentForestTheme().glow:currentWorld==="forest"?"#8cc77b":"#d78aff";ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(px,py-(e.isSnowman?5:0),e.isSnowman?28:20,0,Math.PI*2);ctx.stroke();ctx.restore()}
  drawEnemyFace(e,bodyColor,helmetColor,deathProgress);
  if(e.isSnowman&&!isDying)drawSnowmanBreath(e);
  if((e.isSnowman||e.isHunter||e.isHorned||e.isBuilder||e.isBrute)&&!isDying){const barWidth=34,barHeight=5,barX=px-barWidth/2,barY=py-(e.isSnowman?43:e.isBrute?36:31);ctx.fillStyle="#160d20";ctx.fillRect(barX-1,barY-1,barWidth+2,barHeight+2);ctx.fillStyle="#57252c";ctx.fillRect(barX,barY,barWidth,barHeight);const ratio=Math.max(0,e.hp/e.maxHp);ctx.fillStyle=e.isSnowman?(ratio>.66?"#a5edff":ratio>.33?"#64c9f2":"#3c8dbf"):e.isBrute?(ratio>.5?"#b9f5e8":ratio>.25?"#7ed7c8":"#4b9e9c"):e.isBuilder?(ratio>.66?"#f5d36c":ratio>.33?"#e6a83e":"#ff6555"):ratio>.5?"#65ed78":"#ff5555";ctx.fillRect(barX,barY,barWidth*ratio,barHeight);ctx.strokeStyle="#ffffffaa";ctx.lineWidth=1;ctx.strokeRect(barX-.5,barY-.5,barWidth+1,barHeight+1)}
@@ -18047,7 +18005,7 @@ function buildTreasureVisualCache(){
  treasureChestBodyCanvas=body;treasureChestLidCanvas=lid;treasureAuraCanvas=aura;treasureGoldSparkCanvas=spark;treasureBlueFlameCanvas=flame;treasureBlueCoinCanvas=coin;treasureRedCoinCanvas=redCoin;treasureVisualsReady=true;
 }
 function spawnTreasureEffect(x,y,kind){
- const count=isMediumGraphics()?(kind==="reveal"?9:kind==="burst"?11:4):(kind==="reveal"?24:kind==="burst"?30:7),particles=[];
+ const count=false?(kind==="reveal"?9:kind==="burst"?11:4):(kind==="reveal"?24:kind==="burst"?30:7),particles=[];
  for(let i=0;i<count;i++){
   const angle=(Math.PI*2*i/count)+(Math.random()-.5)*.28,speed=kind==="reveal"?.8+Math.random()*1.5:kind==="burst"?.7+Math.random()*2.1:.45+Math.random()*1.05;
   particles.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed-(kind==="reveal"?.55:kind==="burst"?.25:.35),size:kind==="hit"?1.5+Math.random()*1.2:2+Math.random()*2.8,life:kind==="reveal"?.85+Math.random()*.55:kind==="burst"?.75+Math.random()*.5:.28+Math.random()*.18,t:0});
@@ -18057,7 +18015,7 @@ function spawnTreasureEffect(x,y,kind){
 function updateTreasureEffects(dt){
  for(const chest of treasureChests){
   chest.sparkTimer=(chest.sparkTimer||0)+dt;
-  while(chest.sparkTimer>=.055&&chest.ambientParticles.length<(isMediumGraphics()?6:18)){chest.sparkTimer-=.055;const a=Math.random()*Math.PI*2,r=17+Math.random()*17;chest.ambientParticles.push({x:Math.cos(a)*r,y:Math.sin(a)*r-3,vx:(Math.random()-.5)*12,vy:-16-Math.random()*24,size:2.2+Math.random()*3.2,life:.7+Math.random()*.65,t:0,white:Math.random()<.48})}
+  while(chest.sparkTimer>=.055&&chest.ambientParticles.length<(false?6:18)){chest.sparkTimer-=.055;const a=Math.random()*Math.PI*2,r=17+Math.random()*17;chest.ambientParticles.push({x:Math.cos(a)*r,y:Math.sin(a)*r-3,vx:(Math.random()-.5)*12,vy:-16-Math.random()*24,size:2.2+Math.random()*3.2,life:.7+Math.random()*.65,t:0,white:Math.random()<.48})}
   for(let i=chest.ambientParticles.length-1;i>=0;i--){const p=chest.ambientParticles[i];p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy-=3*dt;p.vx*=Math.max(0,1-.7*dt);if(p.t>=p.life)chest.ambientParticles.splice(i,1)}
  }
  for(let i=treasureEffects.length-1;i>=0;i--){
@@ -18254,7 +18212,7 @@ function drawVolcanoCraterAnimation(){
  if(!frames||!frames[0])return;
  ctx.save();
  for(const tile of volcanoCraterPositions){
-  const phase=gameClock*(isMediumGraphics()?3.6:7.2)+tile.phase*2.1;
+  const phase=gameClock*(false?3.6:7.2)+tile.phase*2.1;
   const frame=Math.floor(phase)%frames.length;
   const pulse=.78+.22*(.5+.5*Math.sin(gameClock*4.8+tile.phase));
   ctx.globalAlpha=pulse;
@@ -18269,7 +18227,7 @@ function drawIndestructibleShimmer(){
  if(currentWorld==="temples"||currentWorld==="diamonds")return;
  if(!indestructibleTilePositions.length)return;
  if(currentWorld==="ocean"){
-  const stage=oceanThemeIndex(),stale=oceanShimmerLayerCacheTime<0||gameClock<oceanShimmerLayerCacheTime||gameClock-oceanShimmerLayerCacheTime>=(isMediumGraphics()?1/15:1/30)||oceanShimmerLayerStage!==stage||oceanShimmerLayerMapRef!==map||oceanShimmerLayerTileCount!==indestructibleTilePositions.length;
+  const stage=oceanThemeIndex(),stale=oceanShimmerLayerCacheTime<0||gameClock<oceanShimmerLayerCacheTime||gameClock-oceanShimmerLayerCacheTime>=(false?1/15:1/30)||oceanShimmerLayerStage!==stage||oceanShimmerLayerMapRef!==map||oceanShimmerLayerTileCount!==indestructibleTilePositions.length;
   if(stale){
    const layer=oceanShimmerLayerCtx,shimmerCanvas=pillarShimmerCanvases.ocean||pillarShimmerCanvases.forest,phaseBase=gameClock*.32;
    // Intensidade original preservada: : .68+.32*Math.sin(phase*Math.PI*2)
@@ -18920,7 +18878,7 @@ function drawTempleFloatingBlocks(){
  ctx.save();
  for(const tile of destructibleTilePositions){
   const px=ox+tile.x*TILE,py=oy+tile.y*TILE;
-  if(isMediumGraphics()){ctx.drawImage(block,px,py,TILE,TILE);continue}
+  if(false){ctx.drawImage(block,px,py,TILE,TILE);continue}
   ctx.drawImage(shadow,px,py+TILE*.12,TILE,TILE);
   const phase=tile.x*1.73+tile.y*2.19;
   const bob=(Math.sin(gameClock*2.55+phase)+1)*2.15;
@@ -19724,7 +19682,7 @@ function drawDesertDuneAnimation(){
  const theme=Math.max(0,Math.min(9,level-1)),frames=desertDuneFrames[theme];
  ctx.save();
  for(const tile of desertDunePositions){
-  const frame=(Math.floor(gameClock*(isMediumGraphics()?3.6:7.2)+tile.phase)%6+6)%6;
+  const frame=(Math.floor(gameClock*(false?3.6:7.2)+tile.phase)%6+6)%6;
   ctx.drawImage(frames[frame],ox+tile.x*TILE,oy+tile.y*TILE,TILE,TILE);
  }
  ctx.restore();
@@ -19874,7 +19832,7 @@ function buildSnowballParticleSpecs(){
  for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
   if(map[y][x]!==2)continue;
   const particles=[];
-  for(let k=0;k<(isMediumGraphics()?2:4);k++){
+  for(let k=0;k<(false?2:4);k++){
    const speedSeed=snowballParticleSeed(x,y,k,1);
    const offsetSeed=snowballParticleSeed(x,y,k,2);
    const xSeed=snowballParticleSeed(x,y,k,3);
@@ -20227,7 +20185,7 @@ function drawSwampAmbientDetails(){
   const pos=swampWoodDecorPositions[i],x=pos.x,y=pos.y;
   if(!map[y]||map[y][x]!==2)continue;
   const px=ox+x*TILE,py=oy+y*TILE,phase=sway*1.25+x*.83+y*.57;
-  if(!isMediumGraphics()){
+  if(!false){
    drawSwampTendril(px+TILE*.12,py+TILE*.25,-1,10,phase,3.5,.78);
    drawSwampTendril(px+TILE*.88,py+TILE*.3,1,11,phase+1.4,3.6,.82);
    drawSwampTendril(px+TILE*.28,py+TILE*.83,-1,8,phase+2.6,2.8,.68);
@@ -21300,7 +21258,7 @@ function drawDiamondPortals(){
  ctx.save();
  for(const portal of diamondPortalPositions){
   const px=ox+portal.x*TILE,py=oy+portal.y*TILE;
-  const frame=(Math.floor(gameClock*(isMediumGraphics()?4:7.2)+portal.phase)%6+6)%6;
+  const frame=(Math.floor(gameClock*(false?4:7.2)+portal.phase)%6+6)%6;
   ctx.globalAlpha=portal.flash>0?1:.94;
   // A arte ocupa exatamente o quadrado do mapa; a colisão permanece no centro da célula.
   ctx.drawImage(frames[frame],px,py,TILE,TILE);
@@ -22674,7 +22632,7 @@ function drawTempleGrassFire(tuft,px,py){
 }
 function drawTempleGrassTufts(){
  if(currentWorld!=="temples"||!templeGrassTufts.length)return;
- let frameBase=Math.floor(gameClock*12)%TEMPLE_GRASS_FRAMES;if(isMediumGraphics())frameBase=Math.floor(gameClock*6)%TEMPLE_GRASS_FRAMES;
+ let frameBase=Math.floor(gameClock*12)%TEMPLE_GRASS_FRAMES;if(false)frameBase=Math.floor(gameClock*6)%TEMPLE_GRASS_FRAMES;
  const stage=templeThemeIndex();
  for(const tuft of templeGrassTufts){
   const frames=templeGrassSpriteVariants[stage]?.[tuft.variant];
@@ -23280,7 +23238,7 @@ function oceanBubbleBurstSpriteSet(stage){
  return oceanBubbleBurstSprites[stage];
 }
 function spawnOceanBubbleBurst(x,y){
- const stage=oceanThemeIndex(),count=isMediumGraphics()?9+Math.floor(Math.random()*3):19+Math.floor(Math.random()*7),sprites=oceanBubbleBurstSpriteSet(stage);
+ const stage=oceanThemeIndex(),count=false?9+Math.floor(Math.random()*3):19+Math.floor(Math.random()*7),sprites=oceanBubbleBurstSpriteSet(stage);
  for(let i=0;i<count;i++){const angle=Math.random()*Math.PI*2,speed=1.05+Math.random()*2.5;oceanBubbleBurstParticles.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed-1.05-Math.random()*.65,size:.075+Math.random()*.105,life:.58+Math.random()*.38,age:0,sprite:Math.floor(Math.random()*sprites.length),spin:(Math.random()-.5)*2.4})}
 }
 function updateOceanBubbleBurstParticles(dt){
@@ -23398,7 +23356,7 @@ function createOceanFloorBubbles(){
  }
  shuffleArray(cells);
  if(!cells.length)return;
- const amount=isMediumGraphics()?Math.min(42,Math.max(28,Math.round(cells.length*.55))):Math.min(150,Math.max(70,cells.length*2));
+ const amount=false?Math.min(42,Math.max(28,Math.round(cells.length*.55))):Math.min(150,Math.max(70,cells.length*2));
  for(let i=0;i<amount;i++){
   const p=cells[i%cells.length];
   oceanFloorBubbles.push({x:p.x+Math.random()*.94+.03,y:p.y+Math.random()*.94+.03,phase:Math.random()*ROWS,speed:.18+Math.random()*.38,size:.045+Math.random()*.065,drift:.008+Math.random()*.018});
@@ -23407,7 +23365,7 @@ function createOceanFloorBubbles(){
 function drawOceanFloorBubbles(){
  if(currentWorld!=="ocean"||!oceanFloorBubbles.length)return;
  // A camada de bolhas é atualizada a 30 Hz e reutilizada nos quadros intermediários.
- if(oceanFloorBubbleCacheTime<0||gameClock-oceanFloorBubbleCacheTime>=(isMediumGraphics()?1/15:1/30)){
+ if(oceanFloorBubbleCacheTime<0||gameClock-oceanFloorBubbleCacheTime>=(false?1/15:1/30)){
   const layer=oceanFloorBubbleCtx;layer.clearRect(0,0,W,H);
   for(const p of oceanFloorBubbles){
    const rise=(gameClock*p.speed+p.phase)%(ROWS+1),px=ox+(p.x+Math.sin(gameClock*1.25+p.phase)*p.drift)*TILE,py=oy+(((p.y-rise+ROWS+1)%(ROWS+1)))*TILE,size=p.size*TILE;
@@ -23471,10 +23429,10 @@ function drawOceanSeaweedBlocks(){
  const stage=oceanThemeIndex();buildOceanSeaweedTileCache(stage);
  const variants=oceanSeaweedTileCache[stage];if(!variants)return;
  const layer=oceanSeaweedFrameCtx;
- const stale=oceanSeaweedLayerCacheTime<0||gameClock<oceanSeaweedLayerCacheTime||gameClock-oceanSeaweedLayerCacheTime>=(isMediumGraphics()?1/15:1/30)||oceanSeaweedLayerStage!==stage||oceanSeaweedLayerMapRef!==map||oceanSeaweedLayerTileCount!==indestructibleTilePositions.length||oceanSeaweedLayerOx!==ox||oceanSeaweedLayerOy!==oy;
+ const stale=oceanSeaweedLayerCacheTime<0||gameClock<oceanSeaweedLayerCacheTime||gameClock-oceanSeaweedLayerCacheTime>=(false?1/15:1/30)||oceanSeaweedLayerStage!==stage||oceanSeaweedLayerMapRef!==map||oceanSeaweedLayerTileCount!==indestructibleTilePositions.length||oceanSeaweedLayerOx!==ox||oceanSeaweedLayerOy!==oy;
  if(stale){
   layer.clearRect(0,0,W,H);
-  const frameBase=Math.floor(gameClock*(isMediumGraphics()?6:9))%OCEAN_SEAWEED_FRAMES,B=OCEAN_SEAWEED_BLEED,background=oceanSeaweedBackgroundCache[stage];
+  const frameBase=Math.floor(gameClock*(false?6:9))%OCEAN_SEAWEED_FRAMES,B=OCEAN_SEAWEED_BLEED,background=oceanSeaweedBackgroundCache[stage];
   layer.save();
   let backgroundMap=oceanSeaweedMapBackgroundCache.canvas;
   if(!backgroundMap||oceanSeaweedMapBackgroundCache.stage!==stage||oceanSeaweedMapBackgroundCache.width!==W||oceanSeaweedMapBackgroundCache.height!==H||oceanSeaweedMapBackgroundCache.ox!==ox||oceanSeaweedMapBackgroundCache.oy!==oy||oceanSeaweedMapBackgroundCache.mapRef!==map||oceanSeaweedMapBackgroundCache.tilesRef!==indestructibleTilePositions){
@@ -23560,12 +23518,12 @@ let oceanBubbleBlockCacheTime=-1,oceanBubbleBlockCacheStage=-1,oceanBubbleBlockC
 function drawOceanDestructibleBlocks(){
  if(currentWorld!=="ocean"||!destructibleTilePositions.length)return;
  const stage=oceanThemeIndex(),layer=oceanBubbleBlockCtx;
- const stale=oceanBubbleBlockCacheTime<0||gameClock<oceanBubbleBlockCacheTime||gameClock-oceanBubbleBlockCacheTime>=(isMediumGraphics()?1/10:1/18)||oceanBubbleBlockCacheStage!==stage||oceanBubbleBlockCacheMapRef!==map||oceanBubbleBlockCacheTileCount!==destructibleTilePositions.length;
+ const stale=oceanBubbleBlockCacheTime<0||gameClock<oceanBubbleBlockCacheTime||gameClock-oceanBubbleBlockCacheTime>=(false?1/10:1/18)||oceanBubbleBlockCacheStage!==stage||oceanBubbleBlockCacheMapRef!==map||oceanBubbleBlockCacheTileCount!==destructibleTilePositions.length;
  if(stale){
   layer.clearRect(0,0,W,H);
   const atlas=oceanBubbleBlockSpriteAtlases[stage]||buildOceanBubbleBlockSpriteAtlas(stage);
   if(!atlas)return;
-  const frameBase=Math.floor(gameClock*(isMediumGraphics()?10:18))%OCEAN_BUBBLE_BLOCK_FRAME_COUNT,burningCrateCells=burningCrates.length?new Set(burningCrates.map(crate=>crate.y*COLS+crate.x)):null;
+  const frameBase=Math.floor(gameClock*(false?10:18))%OCEAN_BUBBLE_BLOCK_FRAME_COUNT,burningCrateCells=burningCrates.length?new Set(burningCrates.map(crate=>crate.y*COLS+crate.x)):null;
   layer.save();
   for(const tile of destructibleTilePositions){
    if(burningCrateCells&&burningCrateCells.has(tile.y*COLS+tile.x))continue;
