@@ -25,6 +25,14 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        // Solicita ao Android uma cadência de 60 Hz para a janela do jogo.
+        // Isso não reduz a qualidade gráfica nem altera a simulação; apenas evita
+        // que a janela seja preferencialmente apresentada em um modo de 30 Hz.
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
+            WindowManager.LayoutParams windowAttributes = getWindow().getAttributes();
+            windowAttributes.preferredRefreshRate = 60.0f;
+            getWindow().setAttributes(windowAttributes);
+        }
         enterImmersiveMode();
         try {
             File gameDir = new File(getFilesDir(), GAME_DIR);
