@@ -23170,14 +23170,14 @@ function createOceanFloorBubbles(){
  const amount=Math.min(150,Math.max(70,cells.length*2));
  for(let i=0;i<amount;i++){
   const p=cells[i%cells.length];
-  oceanFloorBubbles.push({x:p.x+Math.random()*.94+.03,y:p.y+Math.random()*.94+.03,phase:Math.random()*1.8,speed:.11+Math.random()*.24,size:.045+Math.random()*.065,drift:.008+Math.random()*.018});
+  oceanFloorBubbles.push({x:p.x+Math.random()*.94+.03,y:p.y+Math.random()*.94+.03,phase:Math.random()*ROWS,speed:.18+Math.random()*.38,size:.045+Math.random()*.065,drift:.008+Math.random()*.018});
  }
 }
 function drawOceanFloorBubbles(){
  if(currentWorld!=="ocean"||!oceanFloorBubbles.length)return;
  ctx.save();
  for(const p of oceanFloorBubbles){
-  const rise=(gameClock*p.speed+p.phase)%1,px=ox+(p.x+Math.sin(gameClock*1.25+p.phase)*p.drift)*TILE,py=oy+(((p.y-rise+ROWS)%ROWS))*TILE,size=p.size*TILE;
+  const rise=(gameClock*p.speed+p.phase)%(ROWS+1),px=ox+(p.x+Math.sin(gameClock*1.25+p.phase)*p.drift)*TILE,py=oy+(((p.y-rise+ROWS+1)%(ROWS+1)))*TILE,size=p.size*TILE;
   ctx.globalAlpha=.18+.22*(.5+.5*Math.sin(gameClock*2.1+p.phase));
   if(oceanBubbleImage.complete&&oceanBubbleImage.naturalWidth)ctx.drawImage(oceanBubbleImage,px-size*.5,py-size*.5,size,size);
   else{
