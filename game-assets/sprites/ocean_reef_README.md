@@ -2,11 +2,11 @@
 
 ## Integração visual
 - **Atlas:** `ocean_reef_themes.svg`, 512×1280 px, quatro colunas por dez fases, células de 128×128 px.
-- **Piso:** fundos submarinos com areia, corais, conchas, recifes e luz volumétrica.
+- **Piso:** dez texturas exclusivas (`ocean_floor_phase_01.svg` a `ocean_floor_phase_10.svg`), uma por fase, com água, leito marinho e reflexos ondulados de luz solar subaquática. O desenho é aplicado como textura contínua em escala do mapa para não criar emendas entre blocos.
 - **Bloco indestrutível:** APNG de algas marinhas com transparência/quadros animados, desenhado por cima da base do recife.
 - **Bloco destrutível:** APNG de bolhas peroladas recortadas, com reflexos iridescentes e movimento de flutuação.
 - **Efeito de piso:** pequenas bolhas brancas semitransparentes sobem continuamente em pontos distribuídos pelo mapa.
-- **Desempenho:** spritesheets preparados uma vez em cache; posições das bolhas criadas na montagem do mapa e reutilizadas nos quadros.
+- **Desempenho:** cada piso é rasterizado uma vez em cache por fase; somente o cache de algas da fase atual é gerado (4 variantes × 12 quadros); partículas das bolhas destrutíveis usam sprite branco pré-renderizado, sem gradientes radiais por quadro; posições das bolhas do piso são criadas na montagem do mapa.
 
 ## As dez fases
 1. **Jardim das Anêmonas** — Jardins de anêmonas e corais ramificados sob feixes de luz turquesa, areia clara e pequenas pérolas. Paleta: #13d8c3, #ff648e, #ffd45e, #9b75ff, #52e89c.
@@ -24,3 +24,8 @@
 A tela de seleção reaproveita somente a organização visual do Mundo 7 — caminho curvo, dez nós numerados, mascote indicador e painel de progresso — com identidade oceânica própria. O Mundo 7 não é alterado.
 
 O Mundo 8 tem progresso independente (`bomberquest-ocean-unlocked`) e entra na sequência após o Reino dos Templos. Física, colisões, IA, bombas, dano e regras dos blocos destrutíveis existentes são preservados.
+## Texturas de piso por fase
+
+Cada fase carrega seu próprio SVG de piso com reflexos de luz solar. A textura é preparada em um canvas do tamanho do mapa e cada célula de chão utiliza apenas seu recorte, mantendo a continuidade visual entre tiles. Os dez arquivos ficam em `game-assets/sprites/ocean_floor_phase_01.svg` até `ocean_floor_phase_10.svg`.
+
+As pequenas bolhas que sobem do topo das bolhas grandes dos blocos destrutíveis foram aumentadas e clareadas. O sprite é pré-renderizado e reutilizado, evitando a criação repetida de gradientes durante a animação.
