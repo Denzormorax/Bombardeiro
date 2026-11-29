@@ -18196,25 +18196,37 @@ function drawVolcanoCraterAnimation(){
  }
  ctx.restore();
 }
+const oceanShimmerLayerCanvas=document.createElement("canvas");oceanShimmerLayerCanvas.width=W;oceanShimmerLayerCanvas.height=H;
+const oceanShimmerLayerCtx=oceanShimmerLayerCanvas.getContext("2d");
+let oceanShimmerLayerCacheTime=-1,oceanShimmerLayerStage=-1,oceanShimmerLayerMapRef=null,oceanShimmerLayerTileCount=-1;
 function drawIndestructibleShimmer(){
  if(currentWorld==="temples"||currentWorld==="diamonds")return;
  if(!indestructibleTilePositions.length)return;
+ if(currentWorld==="ocean"){
+  const stage=oceanThemeIndex(),stale=oceanShimmerLayerCacheTime<0||gameClock<oceanShimmerLayerCacheTime||gameClock-oceanShimmerLayerCacheTime>=1/30||oceanShimmerLayerStage!==stage||oceanShimmerLayerMapRef!==map||oceanShimmerLayerTileCount!==indestructibleTilePositions.length;
+  if(stale){
+   const layer=oceanShimmerLayerCtx,shimmerCanvas=pillarShimmerCanvases.ocean||pillarShimmerCanvases.forest,phaseBase=gameClock*.32;
+   layer.clearRect(0,0,W,H);layer.save();
+   for(const tile of indestructibleTilePositions){
+    const phase=(phaseBase+((tile.x*7+tile.y*13)%23)/23)%1,pulse=.68+.32*Math.sin(phase*Math.PI*2);
+    const px=ox+tile.x*TILE,py=oy+tile.y*TILE,travel=(phase-.5)*(TILE+40);
+    layer.save();layer.beginPath();layer.rect(px+1,py+1,TILE-2,TILE-2);layer.clip();
+    layer.globalAlpha=pulse;layer.translate(px+TILE*.5+travel,py+TILE*.5+travel);layer.rotate(Math.PI/4);
+    layer.drawImage(shimmerCanvas,-20,-28,40,56);layer.restore();
+   }
+   layer.restore();oceanShimmerLayerCacheTime=gameClock;oceanShimmerLayerStage=stage;oceanShimmerLayerMapRef=map;oceanShimmerLayerTileCount=indestructibleTilePositions.length;
+  }
+  ctx.drawImage(oceanShimmerLayerCanvas,0,0);return;
+ }
  // A faixa diagonal recupera o brilho difuso e assume a cor temática de cada mundo.
  const shimmerCanvas=pillarShimmerCanvases[currentWorld]||pillarShimmerCanvases.forest;
  const phaseBase=gameClock*.32;ctx.save();
  for(const tile of indestructibleTilePositions){
   const phase=(phaseBase+((tile.x*7+tile.y*13)%23)/23)%1;
-  // Na floresta, a faixa representa uma brisa suave; os demais mundos preservam o brilho.
-  const pulse=currentWorld==="forest"
-   ? .24+.12*Math.sin(phase*Math.PI*2)
-   : .68+.32*Math.sin(phase*Math.PI*2);
+  const pulse=currentWorld==="forest"?.24+.12*Math.sin(phase*Math.PI*2):.68+.32*Math.sin(phase*Math.PI*2);
   const px=ox+tile.x*TILE,py=oy+tile.y*TILE,travel=(phase-.5)*(TILE+40);
-  ctx.save();ctx.beginPath();ctx.rect(px+1,py+1,TILE-2,TILE-2);ctx.clip();
-  ctx.globalAlpha=pulse;
-  ctx.translate(px+TILE*.5+travel,py+TILE*.5+travel);
-  ctx.rotate(Math.PI/4);
-  ctx.drawImage(shimmerCanvas,-20,-28,40,56);
-  ctx.restore();
+  ctx.save();ctx.beginPath();ctx.rect(px+1,py+1,TILE-2,TILE-2);ctx.clip();ctx.globalAlpha=pulse;
+  ctx.translate(px+TILE*.5+travel,py+TILE*.5+travel);ctx.rotate(Math.PI/4);ctx.drawImage(shimmerCanvas,-20,-28,40,56);ctx.restore();
  }
  ctx.restore();
 }
