@@ -119,6 +119,18 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: "8.9"
+      - name: Otimizar o motor global sem alterar os visuais
+        run: |
+          python3 tools/optimize_runtime_performance.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add bombardeirojogo.html
+          if git diff --cached --quiet; then
+            echo "O motor já está otimizado; nenhuma alteração adicional."
+          else
+            git commit -m "Otimiza ciclo principal e IA sem reduzir efeitos [skip ci]"
+            git push origin HEAD:main
+          fi
       - name: Montar pacote externo do jogo
         run: |
           GAME_ASSETS="android/app/src/main/assets/game"
@@ -376,6 +388,9 @@ jobs:
             bombardeirojogo.html
             tests/
             game-assets/worlds/
+            game-assets/images/
+            game-assets/scripts/
+            game-assets/sprites/
             android/app/src/main/java/com/bombardeiro/game/MainActivity.java
           if-no-files-found: error
           retention-days: 2
