@@ -16357,7 +16357,7 @@ function newLevel(preservePowerUps=false){
    templeEliteCount=currentWorld==="temples"&&level>=5&&level<=9?2:0,
    spawnPositions=createEnemySpawnPositions(count+builderCount+snowmanCount+templeBruteCount+templeEliteCount);prepareCoinDrops();
   const slots=shuffleArray(Array.from({length:spawnPositions.length},(_,i)=>i)),builderSlots=new Set(slots.splice(0,builderCount)),mushroomSlots=new Set(slots.splice(0,mushroomCount)),hornedSlots=new Set(slots.splice(0,hornedCount)),snowmanSlots=new Set(slots.splice(0,snowmanCount)),templeBruteSlots=new Set(slots.splice(0,templeBruteCount)),templeEliteSlots=new Set(slots.splice(0,templeEliteCount)),hunterSlots=new Set(slots.slice(0,Math.min(3,slots.length)));
- spawnPositions.forEach((p,index)=>{const isBuilder=currentWorld!=="diamonds"&&builderSlots.has(index),isMushroom=currentWorld!=="diamonds"&&mushroomSlots.has(index),isHorned=currentWorld!=="diamonds"&&hornedSlots.has(index),isSnowman=snowmanSlots.has(index),isTempleElite=templeEliteSlots.has(index),isBrute=templeBruteSlots.has(index)||isTempleElite,isHunter=isSnowman||(!isBuilder&&!isMushroom&&!isHorned&&(level>=5&&level<=9?true:hunterSlots.has(index))),baseSpeed=1.35+Math.min(level*.07,.9);enemies.push({x:p.x+.5,y:p.y+.5,forestColorIndex:Math.floor(Math.random()*4),speed:baseSpeed*(isBrute?.92:1),baseSpeed:baseSpeed*(isBrute?.92:1),huntSpeed:baseSpeed*(isBuilder?1.62:isSnowman?1.55:isHorned?1.72:isHunter&&!isBrute?1.55:isBrute?1.35:1.28),isBuilder,isHunter:isHunter&&!isBrute,isHorned,isMushroom,isSnowman,isBrute,isTempleElite,isEnraged:false,hp:isTempleElite?5:isSnowman?3:isBuilder?3:isBrute?4:isHunter||isHorned?2:1,maxHp:isTempleElite?5:isSnowman?3:isBuilder?3:isBrute?4:isHunter||isHorned?2:1,hitFlash:0,hurtTimer:0,deathTimer:0,facingX:0,facingY:1,path:[],repath:0,alive:true,mode:"patrol",alert:0,lastSeen:null,patrolTarget:null,patrolWait:Math.random()*.8,patrolDirection:Math.random()<.5?1:-1,visionTimer:Math.random()*.08,seesPlayer:false,teleportTimer:7+Math.random()*5,burrowTimer:0,burrowDuration:.72,emergeTimer:0,burrowing:false,evadeTimer:0,evadeRepath:0,bombEscapePending:false,bombReactionTimer:0,building:false,buildTimer:0,buildCheckTimer:0,freezingBomb:null,freezeCooldown:0,templeBruteAttackState:"idle",templeBruteAttackTimer:0})});
+ spawnPositions.forEach((p,index)=>{const isBuilder=currentWorld!=="diamonds"&&builderSlots.has(index),isMushroom=currentWorld!=="diamonds"&&mushroomSlots.has(index),isHorned=currentWorld!=="diamonds"&&hornedSlots.has(index),isSnowman=snowmanSlots.has(index),isTempleElite=templeEliteSlots.has(index),isBrute=templeBruteSlots.has(index)||isTempleElite,isHunter=isSnowman||(!isBuilder&&!isMushroom&&!isHorned&&(level>=5&&level<=9?true:hunterSlots.has(index))),baseSpeed=1.35+Math.min(level*.07,.9);enemies.push({x:p.x+.5,y:p.y+.5,forestColorIndex:Math.floor(Math.random()*4),isOceanCrab:currentWorld==="ocean"&&Math.random()<.36,oceanCrabVariant:Math.floor(Math.random()*4),speed:baseSpeed*(isBrute?.92:1),baseSpeed:baseSpeed*(isBrute?.92:1),huntSpeed:baseSpeed*(isBuilder?1.62:isSnowman?1.55:isHorned?1.72:isHunter&&!isBrute?1.55:isBrute?1.35:1.28),isBuilder,isHunter:isHunter&&!isBrute,isHorned,isMushroom,isSnowman,isBrute,isTempleElite,isEnraged:false,hp:isTempleElite?5:isSnowman?3:isBuilder?3:isBrute?4:isHunter||isHorned?2:1,maxHp:isTempleElite?5:isSnowman?3:isBuilder?3:isBrute?4:isHunter||isHorned?2:1,hitFlash:0,hurtTimer:0,deathTimer:0,facingX:0,facingY:1,path:[],repath:0,alive:true,mode:"patrol",alert:0,lastSeen:null,patrolTarget:null,patrolWait:Math.random()*.8,patrolDirection:Math.random()<.5?1:-1,visionTimer:Math.random()*.08,seesPlayer:false,teleportTimer:7+Math.random()*5,burrowTimer:0,burrowDuration:.72,emergeTimer:0,burrowing:false,evadeTimer:0,evadeRepath:0,bombEscapePending:false,bombReactionTimer:0,building:false,buildTimer:0,buildCheckTimer:0,freezingBomb:null,freezeCooldown:0,templeBruteAttackState:"idle",templeBruteAttackTimer:0})});
  updateHUD();
 }
 
@@ -16743,6 +16743,7 @@ function spawnDirtBurst(x,y){
 }
 function updateDirtParticles(dt){
  for(let i=dirtParticles.length-1;i>=0;i--){const p=dirtParticles[i];p.t-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=2.1*dt;if(p.t<=0)dirtParticles.splice(i,1)}
+ updateOceanBubbleBurstParticles(dt);
  for(let i=builderBuildAnimations.length-1;i>=0;i--){builderBuildAnimations[i].age+=dt;if(builderBuildAnimations[i].age>=builderBuildAnimations[i].duration)builderBuildAnimations.splice(i,1)}
 }
 const templeBruteFireWaves=[];
@@ -17019,7 +17020,7 @@ function explode(b){
    const frozenBomb=bombs.find(other=>other!==b&&(other.freezing||other.frozen||other.extinguished)&&Math.floor(other.x)===x&&Math.floor(other.y)===y);
    if(frozenBomb){frozenBomb.chainTriggered=true;frozenBomb.t=0;break}
    if(treasureChests.some(chest=>chest.x===x&&chest.y===y))break;
-   if(tile===2){spawnTempleBlockDebris(x+.5,y+.5,currentWorld);map[y][x]=0;brokeBlock=true;const key=cellKey(x,y);if(level>=1&&level<=9&&treasureSpawnWorld===currentWorld&&!treasureSpawnedThisWorld&&Math.random()<.006){treasureSpawnedThisLevel=true;treasureSpawnedThisWorld=true;treasureChests.push({x,y,hp:4,maxHp:4,animTime:0,phase:Math.random()*Math.PI*2,hitFlash:0,sparkTimer:0,ambientParticles:[]});spawnTreasureEffect(x+.5,y+.5,"reveal");delete coinDrops[key]}else if(coinDrops[key]){createCoin(x+.5,y+.5,coinDrops[key]);delete coinDrops[key]}break}
+   if(tile===2){if(currentWorld==="ocean")spawnOceanBubbleBurst(x+.5,y+.5);else spawnTempleBlockDebris(x+.5,y+.5,currentWorld);map[y][x]=0;brokeBlock=true;const key=cellKey(x,y);if(level>=1&&level<=9&&treasureSpawnWorld===currentWorld&&!treasureSpawnedThisWorld&&Math.random()<.006){treasureSpawnedThisLevel=true;treasureSpawnedThisWorld=true;treasureChests.push({x,y,hp:4,maxHp:4,animTime:0,phase:Math.random()*Math.PI*2,hitFlash:0,sparkTimer:0,ambientParticles:[]});spawnTreasureEffect(x+.5,y+.5,"reveal");delete coinDrops[key]}else if(coinDrops[key]){createCoin(x+.5,y+.5,coinDrops[key]);delete coinDrops[key]}break}
   }
  }
  if(brokeBlock){rebuildStaticMapCache();}
@@ -17884,6 +17885,26 @@ function drawEnemyFace(e,color,helmetColor,deathProgress=0){
  else if(e.isHorned){ctx.fillStyle="#291018";ctx.beginPath();ctx.ellipse(0,8,6.5,4.3,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#fff";ctx.beginPath();ctx.moveTo(-4,5);ctx.lineTo(-1.5,8);ctx.lineTo(-5,8);ctx.moveTo(1.5,8);ctx.lineTo(4,5);ctx.lineTo(5,8);ctx.fill()}
  else{ctx.beginPath();ctx.moveTo(-5.5,8);ctx.quadraticCurveTo(0,3.5,5.5,8);ctx.stroke()}
  if(!e.isMushroom&&!e.isSnowman){ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(-9,-5);ctx.lineTo(-5,-3.5);ctx.moveTo(9,-5);ctx.lineTo(5,-3.5);ctx.stroke()}
+ if(currentWorld==="ocean"&&e.isOceanCrab){
+  const t=oceanThemes[oceanThemeIndex()],shellColors=[t.accent,t.wall[1],t.glow,t.far],shell=shellColors[(e.oceanCrabVariant||0)%shellColors.length];
+  ctx.save();ctx.lineCap="round";ctx.lineJoin="round";
+  // Carapaça perolada em camadas, com sulcos e brilho úmido.
+  const shellGradient=ctx.createLinearGradient(-10,-19,10,-2);shellGradient.addColorStop(0,t.glow);shellGradient.addColorStop(.38,shell);shellGradient.addColorStop(1,t.near);
+  ctx.fillStyle=t.near;ctx.beginPath();ctx.ellipse(0,-12,11.5,8.2,0,Math.PI,Math.PI*2);ctx.lineTo(11.5,-11);ctx.quadraticCurveTo(0,-1,-11.5,-11);ctx.closePath();ctx.fill();
+  ctx.fillStyle=shellGradient;ctx.beginPath();ctx.ellipse(0,-13,9.8,7.1,0,Math.PI,Math.PI*2);ctx.lineTo(9.8,-12);ctx.quadraticCurveTo(0,-3,-9.8,-12);ctx.closePath();ctx.fill();
+  ctx.strokeStyle="rgba(235,255,255,.82)";ctx.lineWidth=1.05;ctx.beginPath();ctx.moveTo(-5.5,-15);ctx.quadraticCurveTo(-2,-20,0,-19);ctx.quadraticCurveTo(3,-19,5.5,-15);ctx.stroke();
+  ctx.fillStyle="rgba(255,255,255,.78)";ctx.beginPath();ctx.ellipse(-4.2,-16.2,3.1,1.35,-.45,0,Math.PI*2);ctx.fill();
+  // Patas articuladas e pinças arredondadas dos dois lados.
+  for(const side of [-1,1]){
+   ctx.strokeStyle=t.near;ctx.lineWidth=3.2;
+   for(let leg=0;leg<3;leg++){const y=-2+leg*4;ctx.beginPath();ctx.moveTo(side*8,y);ctx.lineTo(side*(13+leg*.6),y+2.5);ctx.lineTo(side*(15+leg*.6),y+5.2);ctx.stroke();ctx.strokeStyle=t.glow;ctx.lineWidth=1.05;ctx.beginPath();ctx.moveTo(side*8.5,y-.4);ctx.lineTo(side*(12.6+leg*.6),y+1.8);ctx.stroke();ctx.strokeStyle=t.near;ctx.lineWidth=3.2;}
+   ctx.strokeStyle=t.near;ctx.lineWidth=4.1;ctx.beginPath();ctx.moveTo(side*8,-5);ctx.quadraticCurveTo(side*14,-11,side*16,-7);ctx.stroke();
+   ctx.fillStyle=shell;ctx.beginPath();ctx.arc(side*17,-7,4.1,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle=t.glow;ctx.beginPath();ctx.arc(side*17.2,-7.4,2.2,0,Math.PI*2);ctx.fill();
+   ctx.strokeStyle=t.near;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(side*17,-7);ctx.lineTo(side*20,-10);ctx.moveTo(side*17,-7);ctx.lineTo(side*20,-4);ctx.stroke();
+  }
+  ctx.restore();
+ }
  ctx.restore();
 }
 function drawSnowmanBreath(e){
@@ -17910,6 +17931,7 @@ function drawEnemy(e){
  }
  let bodyColor=e.isSnowman?"#eefaff":e.isBuilder?(currentWorld==="swamp"?"#806044":"#d9a04b"):e.isMushroom?(currentWorld==="swamp"?"#647b35":"#27c957"):e.isHorned?(e.isEnraged?"#8a4936":currentWorld==="swamp"?"#667b38":"#2878ee"):e.isHunter?(currentWorld==="volcano"?"#b54e35":currentWorld==="swamp"?"#687c43":currentWorld==="forest"?FOREST_HUNTER_BODY_PALETTE[e.forestColorIndex||0]:"#a94bd8"):(currentWorld==="volcano"?"#df6329":currentWorld==="swamp"?"#806044":currentWorld==="forest"?FOREST_COMMON_BODY_PALETTE[e.forestColorIndex||0]:"#d64c4c"),helmetColor=e.isSnowman?"#8cc9dc":e.isBuilder?(currentWorld==="swamp"?"#49382b":"#805027"):e.isMushroom?(currentWorld==="swamp"?"#394c27":"#126b31"):e.isHorned?(e.isEnraged?"#513126":currentWorld==="swamp"?"#394c27":"#1745a0"):e.isHunter?(currentWorld==="volcano"?"#57261f":currentWorld==="swamp"?"#40352a":currentWorld==="forest"?FOREST_HUNTER_HELMET_PALETTE[e.forestColorIndex||0]:"#542080"):(currentWorld==="volcano"?"#702b20":currentWorld==="swamp"?"#51402e":currentWorld==="forest"?FOREST_COMMON_HELMET_PALETTE[e.forestColorIndex||0]:"#8c2020");
  if(currentWorld==="temples"&&level>=1&&level<=9){const p=e.isBrute?(e.isTempleElite?TEMPLE_ELITE_ENEMY_PALETTE:TEMPLE_BRUTE_ENEMY_PALETTE):e.isHunter?templeHunterEnemyPalette(e):e.isHorned?templeHornedEnemyPalette(e):(!e.isSnowman&&!e.isBuilder&&!e.isMushroom?templeCommonEnemyPalette():null);if(p){bodyColor=p.body;helmetColor=p.crown}}
+ if(currentWorld==="ocean"){const t=oceanThemes[oceanThemeIndex()];bodyColor=e.isSnowman?"#eaffff":e.isBuilder?"#d7b77b":e.isMushroom?"#9cdb91":e.isBrute?"#f0a0c5":e.isHorned?t.accent:e.isHunter?"#75e1dc":t.wall[1];helmetColor=e.isSnowman?"#73d8ef":e.isBuilder?t.near:e.isMushroom?t.far:e.isBrute?t.near:e.isHorned?t.near:e.isHunter?t.accent:t.far}
  if(e.hitFlash>0&&Math.sin(gameClock*65)>.25){bodyColor=e.isHorned&&e.isEnraged?"#ff6262":"#ef7777";helmetColor="#a92727"}
  if((e.isSnowman||e.isHunter||e.isHorned||e.isBuilder)&&!isDying){ctx.save();ctx.globalAlpha=e.isSnowman?.38+.16*Math.sin(gameClock*9):e.isBuilder?.42+.16*Math.sin(gameClock*9):e.isHorned?.32+.12*Math.sin(gameClock*8):.45+.2*Math.sin(gameClock*9);ctx.strokeStyle=e.isSnowman?"#8deaff":e.isBuilder?"#ffd36a":currentWorld==="temples"&&e.isHunter?(e.mode==="chase"||e.alert>0?"#ffe09a":"#5de0d0"):currentWorld==="temples"&&e.isHorned?(e.isEnraged?"#f3bd79":"#d8b5ee"):currentWorld==="volcano"?(e.isHorned?"#ff8b48":"#ff9d5b"):e.isHorned?(e.isEnraged?"#ff6b55":"#65baff"):currentWorld==="diamonds"?currentForestTheme().glow:currentWorld==="forest"?"#8cc77b":"#d78aff";ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(px,py-(e.isSnowman?5:0),e.isSnowman?28:20,0,Math.PI*2);ctx.stroke();ctx.restore()}
  drawEnemyFace(e,bodyColor,helmetColor,deathProgress);
@@ -18373,7 +18395,7 @@ function draw(){
   else{for(const e of enemies){if(Math.floor(e.y)!==y)continue;if(!e.alive&&(e.deathTimer||0)<=0)continue;drawEnemy(e);if(!e.isBuilder&&!e.isHunter&&!e.isHorned&&!e.isMushroom&&!e.isSnowman)drawTempleForegroundGrass(e.x,e.y,e.x*17+e.y)}}
   if(Math.floor(player.y)===y&&(player.inv<=0||Math.floor(gameClock*12)%2===0||player.hurtTimer>0)){drawPlayer();drawTempleForegroundGrass(player.x,player.y,player.x*13+player.y)}
  }
- drawDirtParticles();drawWaterParticles();
+ drawDirtParticles();drawWaterParticles();drawOceanBubbleBurstParticles();
  ctx.fillStyle="#ffffffaa";ctx.font="12px Arial";ctx.textAlign="center";ctx.fillText("BOMBER QUEST",W/2,H-5);
  if(screenFadeAlpha>0){ctx.save();ctx.globalAlpha=Math.min(1,screenFadeAlpha);ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);ctx.restore();}
 }
@@ -23123,6 +23145,26 @@ function loadOceanSoapBubbleImage(stage=oceanThemeIndex()){
 const oceanFloorBubbleCanvas=document.createElement("canvas");oceanFloorBubbleCanvas.width=W;oceanFloorBubbleCanvas.height=H;
 const oceanFloorBubbleCtx=oceanFloorBubbleCanvas.getContext("2d");let oceanFloorBubbleCacheTime=-1;
 const oceanSmallBubbleSprite=(()=>{const canvas=document.createElement("canvas");canvas.width=canvas.height=48;const q=canvas.getContext("2d");const g=q.createRadialGradient(17,14,1,24,24,21);g.addColorStop(0,"rgba(255,255,255,1)");g.addColorStop(.28,"rgba(255,255,255,.98)");g.addColorStop(.66,"rgba(248,254,255,.82)");g.addColorStop(.9,"rgba(226,247,255,.46)");g.addColorStop(1,"rgba(210,241,255,0)");q.fillStyle=g;q.beginPath();q.arc(24,24,21,0,Math.PI*2);q.fill();q.strokeStyle="rgba(255,255,255,.96)";q.lineWidth=1.8;q.stroke();q.fillStyle="rgba(255,255,255,.98)";q.beginPath();q.ellipse(17,14,6.5,3.2,-.55,0,Math.PI*2);q.fill();q.fillStyle="rgba(255,255,255,.72)";q.beginPath();q.arc(30,32,2.2,0,Math.PI*2);q.fill();return canvas})();
+const oceanBubbleBurstParticles=[],oceanBubbleBurstSprites=Array(10).fill(null);
+function oceanBubbleBurstSpriteSet(stage){
+ if(oceanBubbleBurstSprites[stage])return oceanBubbleBurstSprites[stage];
+ const t=oceanThemes[stage],colors=[t.glow,t.accent,t.wall[1],t.sky[1],"#e9ffff"];
+ oceanBubbleBurstSprites[stage]=colors.map(color=>{const canvas=document.createElement("canvas");canvas.width=canvas.height=56;const q=canvas.getContext("2d"),g=q.createRadialGradient(17,13,1,28,28,25);g.addColorStop(0,"rgba(255,255,255,.98)");g.addColorStop(.2,color+"ee");g.addColorStop(.58,color+"a8");g.addColorStop(.82,"rgba(218,250,255,.42)");g.addColorStop(1,"rgba(218,250,255,0)");q.fillStyle=g;q.beginPath();q.arc(28,28,24,0,Math.PI*2);q.fill();q.strokeStyle="rgba(244,255,255,.94)";q.lineWidth=2.1;q.stroke();q.strokeStyle=color;q.globalAlpha=.8;q.lineWidth=1.1;q.beginPath();q.arc(28,28,21.2,Math.PI*1.08,Math.PI*1.88);q.stroke();q.globalAlpha=1;q.fillStyle="rgba(255,255,255,.98)";q.beginPath();q.ellipse(19,16,7.1,3.6,-.55,0,Math.PI*2);q.fill();q.fillStyle="rgba(255,255,255,.75)";q.beginPath();q.arc(36,36,2.2,0,Math.PI*2);q.fill();return canvas});
+ return oceanBubbleBurstSprites[stage];
+}
+function spawnOceanBubbleBurst(x,y){
+ const stage=oceanThemeIndex(),count=19+Math.floor(Math.random()*7),sprites=oceanBubbleBurstSpriteSet(stage);
+ for(let i=0;i<count;i++){const angle=Math.random()*Math.PI*2,speed=1.05+Math.random()*2.5;oceanBubbleBurstParticles.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed-1.05-Math.random()*.65,size:.075+Math.random()*.105,life:.58+Math.random()*.38,age:0,sprite:Math.floor(Math.random()*sprites.length),spin:(Math.random()-.5)*2.4})}
+}
+function updateOceanBubbleBurstParticles(dt){
+ for(let i=oceanBubbleBurstParticles.length-1;i>=0;i--){const p=oceanBubbleBurstParticles[i];p.age+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=Math.max(0,1-1.05*dt);p.vy+=.32*dt;p.size*=1+dt*.13;p.spin+=dt*1.8;if(p.age>=p.life)oceanBubbleBurstParticles.splice(i,1)}
+}
+function drawOceanBubbleBurstParticles(){
+ if(currentWorld!=="ocean"||!oceanBubbleBurstParticles.length)return;
+ const sprites=oceanBubbleBurstSpriteSet(oceanThemeIndex());ctx.save();ctx.globalCompositeOperation="lighter";
+ for(const p of oceanBubbleBurstParticles){const fade=Math.max(0,1-p.age/p.life),pulse=.92+.08*Math.sin(p.age*19+p.spin),size=TILE*p.size*pulse;ctx.globalAlpha=fade*.94;ctx.drawImage(sprites[p.sprite],ox+p.x*TILE-size/2,oy+p.y*TILE-size/2,size,size)}
+ ctx.restore();
+}
 
 function oceanThemeIndex(){return Math.max(0,Math.min(9,(Number(level)||1)-1))}
 function buildOceanSpriteSheets(){
