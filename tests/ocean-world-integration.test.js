@@ -60,7 +60,7 @@ test("o atlas mantém os blocos indestrutíveis e os destrutíveis separados no 
  assert.match(html,/function drawBurningCrate\(crate\)[\s\S]*?if\(currentWorld!=="ocean"\)return drawCrateBeforeOcean\(crate\)/);
  assert.match(html,/oceanSoapBubbleImages=Array\(10\)\.fill\(null\)/);
  assert.match(html,/oceanBubbleShadowImage\.src="game-assets\/sprites\/ocean_bubble_pixel_ground_shadow\.svg"/);
- assert.match(html,/function drawOceanDestructibleBlocks\(\)[\s\S]*?loadOceanSoapBubbleImage\(stage\)/);
+ assert.match(html,/function buildOceanBubbleBlockSpriteAtlas\(stage\)[\s\S]*?loadOceanSoapBubbleImage\(stage\)/);
  assert.match(html,/phase=tile\.x\*1\.7\+tile\.y\*2\.3,bob=Math\.sin\(gameClock\*2\.15\+phase\)\*TILE\*\.055/);
 });
 
@@ -135,7 +135,7 @@ test("efeitos de bolhas reaproveitam camada e sprites carregados sob demanda",()
  assert.match(html,/ctx\.drawImage\(oceanFloorBubbleCanvas,0,0\)/);
  assert.match(html,/function loadOceanSoapBubbleImage\(stage=oceanThemeIndex\(\)\)/);
  assert.equal((html.match(/oceanSoapBubbleImages\[oceanThemeIndex\(\)\]/g)||[]).length,0);
- assert.match(html,/const burningCrateCells=burningCrates\.length\?new Set\(/);
+ assert.match(html,/const frameBase=Math\.floor\(gameClock\*18\)%OCEAN_BUBBLE_BLOCK_FRAME_COUNT,burningCrateCells=burningCrates\.length\?new Set\(burningCrates\.map\(crate=>crate\.y\*COLS\+crate\.x\)\):null/);
 });
 
 test("bolhas de sabão recebem filete branco animado pré-renderizado no contorno",()=>{
