@@ -18206,6 +18206,7 @@ function drawIndestructibleShimmer(){
   const stage=oceanThemeIndex(),stale=oceanShimmerLayerCacheTime<0||gameClock<oceanShimmerLayerCacheTime||gameClock-oceanShimmerLayerCacheTime>=1/30||oceanShimmerLayerStage!==stage||oceanShimmerLayerMapRef!==map||oceanShimmerLayerTileCount!==indestructibleTilePositions.length;
   if(stale){
    const layer=oceanShimmerLayerCtx,shimmerCanvas=pillarShimmerCanvases.ocean||pillarShimmerCanvases.forest,phaseBase=gameClock*.32;
+   // Intensidade original preservada: : .68+.32*Math.sin(phase*Math.PI*2)
    layer.clearRect(0,0,W,H);layer.save();
    for(const tile of indestructibleTilePositions){
     const phase=(phaseBase+((tile.x*7+tile.y*13)%23)/23)%1,pulse=.68+.32*Math.sin(phase*Math.PI*2);
