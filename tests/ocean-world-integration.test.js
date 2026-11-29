@@ -103,7 +103,7 @@ test("bolhas destrutíveis explodem em partículas esféricas peroladas na palet
  assert.match(html,/drawDirtParticles\(\);drawWaterParticles\(\);drawOceanBubbleBurstParticles\(\)/);
 });
 test("inimigos do Reino das Águas recebem paleta marinha e variantes de crustáceos",()=>{
- assert.match(html,/isOceanCrab:currentWorld==="ocean"&&Math\.random\(\)<\.36/);
+ assert.match(html,/isOceanCrab:currentWorld==="ocean"&&Math\\.random\\(\\)<OCEAN_CRAB_SPAWN_CHANCE/);
  assert.match(html,/if\(currentWorld==="ocean"\)\{const t=oceanThemes\[oceanThemeIndex\(\)\]/);
  assert.match(html,/if\(currentWorld==="ocean"&&e\.isOceanCrab\)/);
  assert.match(html,/Carapaça perolada em camadas/);
@@ -122,9 +122,9 @@ test("o Mundo 8 prepara texturas em etapas sem travar a abertura do mapa ou a en
  assert.match(html,/const oceanSeaweedBuildPromises=Array\(10\)\.fill\(null\)/);
  assert.match(html,/if\(oceanSeaweedBuildPromises\[stage\]\)return oceanSeaweedBuildPromises\[stage\]/);
  assert.match(html,/requestAnimationFrame\(buildNextFrame\)/);
- assert.match(html,/buildOceanSeaweedTileCache\(selectedMapLevel-1\)/);
- assert.match(html,/buildOceanSeaweedTileCache\(i-1\)/);
- assert.match(html,/buildOceanSeaweedTileCache\(n-1\)\.then\(/);
+ assert.match(html,/prepareOceanPhaseAssets\(selectedMapLevel-1\)/);
+ assert.match(html,/prepareOceanPhaseAssets\(i-1\)/);
+ assert.match(html,/prepareOceanPhaseAssets\(n-1\)\.then\(/);
  assert.match(html,/if\(currentWorld==="ocean"&&!running\)return/);
  assert.match(html,/oceanSeaweedMapBackgroundCache\.mapRef!==map/);
  assert.doesNotMatch(html,/indestructibleTilePositions\.map\(tile=>tile\.x\+":"\+tile\.y\)/);
@@ -150,4 +150,28 @@ test("camadas animadas do oceano são compostas em cache a 30 Hz",()=>{
  assert.match(html,/ctx\.drawImage\(oceanBubbleBlockCanvas,0,0\)/);
  assert.match(html,/gameClock-oceanShimmerLayerCacheTime>=1\/30/);
  assert.match(html,/ctx\.drawImage\(oceanShimmerLayerCanvas,0,0\)/);
+});
+
+test("crustáceos usam sprites pré-renderizados por fase e variante para reduzir desenho por quadro",()=>{
+ assert.match(html,/const OCEAN_CRAB_SPAWN_CHANCE=\.28/);
+ assert.match(html,/oceanCrabSpriteCache=Array\.from\(\{length:10\},\(\)=>Array\(4\)\.fill\(null\)\)/);
+ assert.match(html,/function getOceanCrabSprite\(stage,variant\)/);
+ assert.match(html,/function buildOceanCrabSpriteSet\(stage\)/);
+ assert.match(html,/ctx\.drawImage\(getOceanCrabSprite\(oceanThemeIndex\(\),e\.oceanCrabVariant\|\|0\),-22,-20,44,32\)/);
+ assert.match(html,/isOceanCrab:currentWorld==="ocean"&&Math\.random\(\)<OCEAN_CRAB_SPAWN_CHANCE/);
+});
+test("o filete de luz fica alinhado ao contorno externo real da bolha",()=>{
+ assert.match(html,/const cx=size\/2,cy=size\/2,radius=35\.1/);
+ assert.match(html,/const drawX=px-TILE\*\.045,drawY=py-TILE\*\.045\+bob,drawSize=TILE\*1\.09/);
+});
+test("texturas e efeitos da fase oceânica são carregados antes de iniciar e o quadro é pré-composto",()=>{
+ assert.match(html,/function waitForOceanImage\(image\)/);
+ assert.match(html,/function prepareOceanPhaseAssets\(stage\)/);
+ assert.match(html,/waitForOceanImage\(floor\),waitForOceanImage\(soap\)/);
+ assert.match(html,/waitForOceanImage\(oceanBubbleImage\),waitForOceanImage\(oceanBubbleShadowImage\)/);
+ assert.match(html,/buildOceanFloorTileCache\(stage\);oceanBubbleLightAtlas\(stage\);buildOceanCrabSpriteSet\(stage\)/);
+ assert.match(html,/prepareOceanPhaseAssets\(n-1\)\.then\(/);
+ assert.match(html,/prepareOceanPhaseAssets\(level\)/);
+ assert.match(html,/if\(currentWorld==="ocean"\)draw\(\);beginPhaseIntro\(\)/);
+ assert.match(html,/prepareOceanPhaseAssets\(oceanThemeIndex\(\)\)\.then\(/);
 });
