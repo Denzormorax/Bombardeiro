@@ -94,6 +94,22 @@ test("o cache de algas é gerado somente para a fase atual",()=>{
  assert.match(html,/if\(oceanSeaweedTileCache\[stage\]\)return Promise\.resolve\(oceanSeaweedTileCache\[stage\]\)/);
  assert.match(html,/buildOceanSeaweedTileCache\(stage\)/);
 });
+test("bolhas destrutíveis explodem em partículas esféricas peroladas na paleta da fase",()=>{
+ assert.match(html,/function spawnOceanBubbleBurst\(x,y\)/);
+ assert.match(html,/function oceanBubbleBurstSpriteSet\(stage\)/);
+ assert.match(html,/function updateOceanBubbleBurstParticles\(dt\)/);
+ assert.match(html,/function drawOceanBubbleBurstParticles\(\)/);
+ assert.match(html,/if\(currentWorld==="ocean"\)spawnOceanBubbleBurst\(x\+\.5,y\+\.5\);else spawnTempleBlockDebris/);
+ assert.match(html,/drawDirtParticles\(\);drawWaterParticles\(\);drawOceanBubbleBurstParticles\(\)/);
+});
+test("inimigos do Reino das Águas recebem paleta marinha e variantes de crustáceos",()=>{
+ assert.match(html,/isOceanCrab:currentWorld==="ocean"&&Math\.random\(\)<\.36/);
+ assert.match(html,/if\(currentWorld==="ocean"\)\{const t=oceanThemes\[oceanThemeIndex\(\)\]/);
+ assert.match(html,/if\(currentWorld==="ocean"&&e\.isOceanCrab\)/);
+ assert.match(html,/Carapaça perolada em camadas/);
+ assert.match(html,/Pinças arredondadas dos dois lados/);
+});
+
 test("partículas pequenas dos blocos destrutíveis são maiores, mais brancas e pré-renderizadas",()=>{
  assert.match(html,/const oceanSmallBubbleSprite=\(\(\)=>/);
  assert.match(html,/TILE\*\(\.036\+\(i%2\)\*\.012\)/);
