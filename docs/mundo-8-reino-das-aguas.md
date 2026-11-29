@@ -6,8 +6,8 @@ O oitavo mundo do Bombardeiro leva o jogador a dez ambientes submarinos, com rec
 - Cenários oceânicos em profundidade, com feixes de luz, sombras subaquáticas e vida marinha.
 - Paletas multicoloridas por fase, misturando turquesa, azul, rosa-coral, violeta, verde-mar e âmbar.
 - Pisos de areia e recife com detalhes ornamentais, conchas e formações de coral.
-- Blocos indestrutíveis cobertos por algas marinhas animadas.
-- Blocos destrutíveis representados por bolhas peroladas com transparência e flutuação.
+- Blocos indestrutíveis cobertos por algas marinhas animadas, geradas e armazenadas em cache por fase.
+- Blocos destrutíveis representados por bolhas peroladas 3D com transparência, filete branco animado no contorno, três pequenas bolhas ascendentes e sombra fixa no chão. Os detalhes são pré-compostos em atlas de 48 quadros para reduzir o trabalho de desenho sem simplificar a aparência.
 - Pequenas bolhas brancas e translúcidas sobem pelo chão como efeito ambiental.
 
 ## Dez fases
@@ -29,6 +29,7 @@ O progresso do Reino das Águas é independente. O mundo é adicionado após o R
 
 ## Recursos
 - [Atlas de pisos e blocos](../game-assets/sprites/ocean_reef_themes.svg)
-- [Algas indestrutíveis animadas](../game-assets/sprites/ocean_seaweed_indestructible_animated.png)
-- [Bolhas animadas e transparentes](../game-assets/sprites/ocean_bubbles_animated.png)
-- [Guia técnico das texturas](../game-assets/sprites/ocean_reef_README.md)
+- [Piso exclusivo das dez fases](../game-assets/sprites/ocean_floor_phase_01.svg)
+- [Bolhas ambientais do piso](../game-assets/sprites/ocean_bubbles_animated.png)
+- [Bolha destrutível e sombra](../game-assets/sprites/ocean_soap_bubble_phase_01.svg) · [sombra fixa](../game-assets/sprites/ocean_bubble_pixel_ground_shadow.svg)
+- [Guia técnico das texturas e otimização](../game-assets/sprites/ocean_reef_README.md)
