@@ -23400,9 +23400,8 @@ showMenuScreen=function(which){
  return menuBeforeOcean(which);
 };
 startGame=function(n=1){
- $("oceanPanel").style.display="none";$("oceanPanel").classList.add("hidden");
- if(currentWorld!=="ocean")return startBeforeOcean(n);
- const beginOceanLevel=()=>{if(currentWorld!=="ocean")return;buildBurningCrateSprite();buildOceanSeaweedTileCache(n-1).then(()=>{if(currentWorld!=="ocean")return;startBeforeOcean(n)})};
+ if(currentWorld!=="ocean"){$("oceanPanel").style.display="none";$("oceanPanel").classList.add("hidden");return startBeforeOcean(n)}
+ const beginOceanLevel=()=>{if(currentWorld!=="ocean")return;buildBurningCrateSprite();buildOceanSeaweedTileCache(n-1).then(()=>{if(currentWorld!=="ocean")return;$("oceanPanel").style.display="none";$("oceanPanel").classList.add("hidden");startBeforeOcean(n)})};
  if(oceanSpriteImage.complete&&oceanSpriteImage.naturalWidth){beginOceanLevel();return}
  oceanSpriteImage.addEventListener("load",beginOceanLevel,{once:true});
  oceanSpriteImage.addEventListener("error",beginOceanLevel,{once:true});
