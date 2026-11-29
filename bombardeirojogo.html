@@ -23423,7 +23423,7 @@ function oceanBubbleLightAtlas(stage){
  }
  oceanBubbleLightAtlases[stage]=atlas;return atlas;
 }
-const OCEAN_BUBBLE_BLOCK_FRAME_WIDTH=112,OCEAN_BUBBLE_BLOCK_FRAME_HEIGHT=144,OCEAN_BUBBLE_BLOCK_FRAME_COUNT=48,OCEAN_BUBBLE_BLOCK_COLUMNS=8;
+const OCEAN_BUBBLE_BLOCK_FRAME_WIDTH=112,OCEAN_BUBBLE_BLOCK_FRAME_HEIGHT=144,OCEAN_BUBBLE_BLOCK_FRAME_COUNT=54,OCEAN_BUBBLE_BLOCK_COLUMNS=8;
 const oceanBubbleBlockSpriteAtlases=Array(10).fill(null);
 function buildOceanBubbleBlockSpriteAtlas(stage){
  stage=Math.max(0,Math.min(9,stage|0));
@@ -23435,9 +23435,9 @@ function buildOceanBubbleBlockSpriteAtlas(stage){
  const lightAtlas=oceanBubbleLightAtlas(stage),frameWidth=OCEAN_BUBBLE_BLOCK_FRAME_WIDTH,frameHeight=OCEAN_BUBBLE_BLOCK_FRAME_HEIGHT,columns=OCEAN_BUBBLE_BLOCK_COLUMNS,rows=Math.ceil(OCEAN_BUBBLE_BLOCK_FRAME_COUNT/columns);
  const atlas=document.createElement("canvas");atlas.width=frameWidth*columns;atlas.height=frameHeight*rows;
  const q=atlas.getContext("2d");q.imageSmoothingEnabled=true;q.imageSmoothingQuality="high";
- const tileSize=96,originX=4,originY=30,drawSize=tileSize*1.09,particleSeeds=[.02,.36,.69],particleCycle=4/3;
+ const tileSize=96,originX=4,originY=30,drawSize=tileSize*1.09,particleSeeds=[.02,.36,.69],particleCycle=1.55;
  for(let frame=0;frame<OCEAN_BUBBLE_BLOCK_FRAME_COUNT;frame++){
-  const sx=(frame%columns)*frameWidth,sy=Math.floor(frame/columns)*frameHeight,time=frame/18,bob=Math.sin(time*2.35619449019)*tileSize*.055;
+  const sx=(frame%columns)*frameWidth,sy=Math.floor(frame/columns)*frameHeight,time=frame/18,bob=Math.sin(time*2.15)*tileSize*.055;
   const lightFrame=frame%OCEAN_BUBBLE_LIGHT_FRAME_COUNT,lightX=(lightFrame%OCEAN_BUBBLE_LIGHT_COLUMNS)*OCEAN_BUBBLE_LIGHT_FRAME_SIZE,lightY=Math.floor(lightFrame/OCEAN_BUBBLE_LIGHT_COLUMNS)*OCEAN_BUBBLE_LIGHT_FRAME_SIZE;
   q.save();q.translate(sx,sy);
   if(shadowReady)q.drawImage(oceanBubbleShadowImage,originX+tileSize*.04,originY+tileSize*.77,tileSize*.92,tileSize*.29);
