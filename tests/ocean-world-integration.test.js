@@ -134,11 +134,11 @@ test("o Mundo 8 prepara texturas em etapas sem travar a abertura do mapa ou a en
  assert.doesNotMatch(html,/indestructibleTilePositions\.map\(tile=>tile\.x\+":"\+tile\.y\)/);
 });
 test("efeitos de bolhas reaproveitam camada e sprites carregados sob demanda",()=>{
- assert.match(html,/oceanFloorBubbleCacheTime>=1\/30/);
+ assert.match(html,/oceanFloorBubbleCacheTime>=\(false\?1\/15:1\/30\)/);
  assert.match(html,/ctx\.drawImage\(oceanFloorBubbleCanvas,0,0\)/);
  assert.match(html,/function loadOceanSoapBubbleImage\(stage=oceanThemeIndex\(\)\)/);
  assert.equal((html.match(/oceanSoapBubbleImages\[oceanThemeIndex\(\)\]/g)||[]).length,0);
- assert.ok(html.includes("const frameBase=Math.floor(gameClock*(18))%OCEAN_BUBBLE_BLOCK_FRAME_COUNT,burningCrateCells=burningCrates.length?new Set(burningCrates.map(crate=>crate.y*COLS+crate.x)):null"));
+ assert.ok(html.includes("const frameBase=Math.floor(gameClock*(false?10:18))%OCEAN_BUBBLE_BLOCK_FRAME_COUNT,burningCrateCells=burningCrates.length?new Set(burningCrates.map(crate=>crate.y*COLS+crate.x)):null"));
 });
 
 test("bolhas de sabão recebem filete branco animado pré-renderizado no contorno",()=>{
@@ -148,9 +148,9 @@ test("bolhas de sabão recebem filete branco animado pré-renderizado no contorn
  assert.match(html,/q\.drawImage\(lightAtlas,lightX,lightY,OCEAN_BUBBLE_LIGHT_FRAME_SIZE,OCEAN_BUBBLE_LIGHT_FRAME_SIZE,drawX,drawY,drawSize,drawSize\)/);
 });
 test("camadas animadas do oceano usam cache e as bolhas são compostas em atlas a 18 Hz",()=>{
- assert.match(html,/gameClock-oceanSeaweedLayerCacheTime>=1\/30/);
+ assert.match(html,/gameClock-oceanSeaweedLayerCacheTime>=\(false\?1\/15:1\/30\)/);
  assert.match(html,/ctx\.drawImage\(oceanSeaweedFrameCanvas,0,0\)/);
- assert.match(html,/gameClock-oceanBubbleBlockCacheTime>=1\/18/);
+ assert.match(html,/gameClock-oceanBubbleBlockCacheTime>=\(false\?1\/10:1\/18\)/);
  assert.match(html,/ctx\.drawImage\(oceanBubbleBlockCanvas,0,0\)/);
  assert.match(html,/function buildOceanBubbleBlockSpriteAtlas\(stage\)/);
  assert.match(html,/layer\.drawImage\(atlas,sx,sy,OCEAN_BUBBLE_BLOCK_FRAME_WIDTH,OCEAN_BUBBLE_BLOCK_FRAME_HEIGHT,drawX,drawY,drawWidth,drawHeight\)/);
