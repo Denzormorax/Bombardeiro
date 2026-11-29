@@ -24,6 +24,8 @@ test("algas e bolhas são PNGs APNG separados e ligados ao mundo",()=>{
  assert.equal(world.destructibleBlock.animation.axis,"y");
  assert.equal(world.destructibleBlock.animation.shadowFollows,false);
  assert.equal(world.ambientEffects.floorBubbles.asset,"game-assets/sprites/ocean_bubbles_animated.png");
+ assert.equal(world.ambientEffects.algaeRibbons.variants,4);assert.equal(world.ambientEffects.algaeRibbons.frames,12);assert.equal(world.ambientEffects.algaeRibbons.phaseAssets.length,10);
+ for(const asset of world.ambientEffects.algaeRibbons.phaseAssets)assert.equal(fs.existsSync(path.join(root,asset)),true);
  assert.equal(fs.existsSync(path.join(root,world.indestructibleBlock.asset)),true);
  for(const asset of world.destructibleBlock.phaseAssets)assert.equal(fs.existsSync(path.join(root,asset)),true);
 });
@@ -42,7 +44,7 @@ test("o visual do Mundo 7 é reutilizado como referência sem alterar o painel o
 test("algas animadas e bolhas ascendentes são desenhadas atrás das entidades",()=>{
  assert.match(html,/function drawOceanSeaweedBlocks\(\)/);
  assert.match(html,/function drawOceanDestructibleBlocks\(\)/);
- assert.match(html,/function drawOceanFloorBubbles\(\)/);
+ assert.match(html,/function drawOceanFloorBubbles\(\)/);assert.match(html,/function createOceanAlgaeTufts\(\)/);assert.match(html,/function drawOceanAlgaeRibbons\(\)/);assert.match(html,/oceanAlgaeSpriteSheets=Array\.from\(\{length:10\}/);assert.match(html,/if\(currentWorld==="ocean"\)drawOceanAlgaeRibbons\(\)/);
  assert.match(html,/const rise=\(gameClock\*p\.speed\+p\.phase\)%\(ROWS\+1\)/);
  assert.match(html,/if\(currentWorld==="ocean"\)drawOceanDestructibleBlocks\(\)/);
  assert.match(html,/oceanSeaweedImage\.src="game-assets\/sprites\/ocean_seaweed_indestructible_animated\.png"/);
