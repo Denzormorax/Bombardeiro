@@ -23093,7 +23093,8 @@ const oceanThemes=[
  {name:"Trono do Oceano",sky:["#041c55","#075c87","#020e2d"],floor:"rgba(12,69,108,.97)",floor2:"rgba(255,220,115,.2)",wall:["#1d5e98","#58b7c2","#082c59"],far:"#24749b",near:"#031b3b",glow:"#c7fff5",accent:"#ffd15b",style:"throne"}
 ];
 const oceanSpriteImage=new Image(),oceanThemedSpriteSheets=Array(10).fill(null);
-const oceanSeaweedImage=new Image(),oceanBubbleImage=new Image(),oceanFloorBubbles=[];
+const oceanSeaweedImage=new Image(),oceanBubbleImage=new Image(),oceanSoapBubbleImages=Array.from({length:10},(_,i)=>{const image=new Image();image.src="game-assets/sprites/ocean_soap_bubble_phase_"+String(i+1).padStart(2,"0")+".svg";return image}),oceanBubbleShadowImage=new Image(),oceanFloorBubbles=[];
+oceanBubbleShadowImage.src="game-assets/sprites/ocean_bubble_pixel_ground_shadow.svg";
 function oceanThemeIndex(){return Math.max(0,Math.min(9,(Number(level)||1)-1))}
 function buildOceanSpriteSheets(){
  if(!oceanSpriteImage.complete||!oceanSpriteImage.naturalWidth)return;
@@ -23198,19 +23199,23 @@ function drawOceanSeaweedBlocks(){
 }
 function drawOceanDestructibleBlocks(){
  if(currentWorld!=="ocean"||!destructibleTilePositions.length)return;
+ const bubble=oceanSoapBubbleImages[oceanThemeIndex()];
+ const bubbleReady=bubble&&bubble.complete&&bubble.naturalWidth;
+ const shadowReady=oceanBubbleShadowImage.complete&&oceanBubbleShadowImage.naturalWidth;
  ctx.save();
  for(const tile of destructibleTilePositions){
   if(burningCrates.some(crate=>crate.x===tile.x&&crate.y===tile.y))continue;
   const px=ox+tile.x*TILE,py=oy+tile.y*TILE,phase=tile.x*1.7+tile.y*2.3;
-  const bob=Math.sin(gameClock*2.15+phase)*1.05,scale=1+Math.sin(gameClock*2.7+phase)*.018;
-  ctx.fillStyle="rgba(0,17,38,.32)";ctx.beginPath();ctx.ellipse(px+TILE*.5,py+TILE*.91,TILE*.34,TILE*.075,0,0,Math.PI*2);ctx.fill();
-  ctx.save();ctx.translate(px+TILE*.5,py+TILE*.5+bob);ctx.scale(scale,scale);
-  if(oceanBubbleImage.complete&&oceanBubbleImage.naturalWidth)ctx.drawImage(oceanBubbleImage,-TILE*.49,-TILE*.49,TILE*.98,TILE*.98);
-  else{
+  const bob=Math.sin(gameClock*2.15+phase)*TILE*.055;
+  // A sombra permanece presa ao chão; somente a bolha recebe deslocamento vertical.
+  if(shadowReady)ctx.drawImage(oceanBubbleShadowImage,px+TILE*.04,py+TILE*.77,TILE*.92,TILE*.29);
+  else{ctx.fillStyle="rgba(0,17,38,.32)";ctx.beginPath();ctx.ellipse(px+TILE*.5,py+TILE*.91,TILE*.34,TILE*.075,0,0,Math.PI*2);ctx.fill()}
+  if(bubbleReady){
+   ctx.drawImage(bubble,px+TILE*.01,py+TILE*.01+bob,TILE*.98,TILE*.98);
+  }else{
    const sheet=oceanThemedSpriteSheets[oceanThemeIndex()];
-   if(sheet)ctx.drawImage(sheet,384,0,128,128,-TILE*.5,-TILE*.5,TILE,TILE);
+   if(sheet)ctx.drawImage(sheet,384,0,128,128,px,py+bob,TILE,TILE);
   }
-  ctx.restore();
  }
  ctx.restore();
 }
@@ -23227,7 +23232,7 @@ drawBurningCrate=function(crate){
  const progress=1-crate.t/crate.total,fade=crate.t/crate.total,px=ox+crate.x*TILE,py=oy+crate.y*TILE;
  ctx.save();ctx.globalAlpha=Math.max(0,fade);ctx.translate(px+TILE/2,py+TILE/2+Math.sin(gameClock*2.1+crate.phase)*1.1);
  const scale=1.02+Math.sin(gameClock*2.8+crate.phase)*.025;ctx.scale(scale,scale);
- if(oceanBubbleImage.complete&&oceanBubbleImage.naturalWidth)ctx.drawImage(oceanBubbleImage,-TILE*.48,-TILE*.48,TILE*.96,TILE*.96);
+ const bubble=oceanSoapBubbleImages[oceanThemeIndex()];if(bubble&&bubble.complete&&bubble.naturalWidth)ctx.drawImage(bubble,-TILE*.48,-TILE*.48,TILE*.96,TILE*.96);
  else{ctx.strokeStyle="rgba(226,255,255,.9)";ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,TILE*.34,0,Math.PI*2);ctx.stroke()}
  ctx.restore();
 };
