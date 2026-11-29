@@ -23,7 +23,6 @@ test("algas e bolhas são PNGs APNG separados e ligados ao mundo",()=>{
  assert.equal(world.destructibleBlock.shadowAsset,"game-assets/sprites/ocean_bubble_pixel_ground_shadow.svg");
  assert.equal(world.destructibleBlock.animation.axis,"y");
  assert.equal(world.destructibleBlock.animation.shadowFollows,false);
- for(const asset of world.destructibleBlock.phaseAssets)assert.equal(fs.existsSync(path.join(root,asset)),true);
  assert.equal(world.ambientEffects.floorBubbles.asset,"game-assets/sprites/ocean_bubbles_animated.png");
  assert.equal(fs.existsSync(path.join(root,world.indestructibleBlock.asset)),true);
  for(const asset of world.destructibleBlock.phaseAssets)assert.equal(fs.existsSync(path.join(root,asset)),true);
@@ -56,4 +55,8 @@ test("o atlas mantém os blocos indestrutíveis e os destrutíveis separados no 
  assert.match(html,/const column=type===1\?2:/);
  assert.match(html,/if\(type===2\)return/);
  assert.match(html,/function drawBurningCrate\(crate\)[\s\S]*?if\(currentWorld!=="ocean"\)return drawCrateBeforeOcean\(crate\)/);
+ assert.match(html,/oceanSoapBubbleImages=Array\.from\(\{length:10\}/);
+ assert.match(html,/oceanBubbleShadowImage\.src="game-assets\/sprites\/ocean_bubble_pixel_ground_shadow\.svg"/);
+ assert.match(html,/function drawOceanDestructibleBlocks\(\)[\s\S]*?oceanSoapBubbleImages\[oceanThemeIndex\(\)\]/);
+ assert.match(html,/const bob=Math\.sin\(gameClock\*2\.15\+phase\)\*TILE\*\.055/);
 });
