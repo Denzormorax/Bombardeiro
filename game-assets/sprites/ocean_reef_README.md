@@ -1,12 +1,14 @@
 # Mundo 8 — Reino das Águas
 
-## Integração visual
-- **Atlas:** `ocean_reef_themes.svg`, 512×1280 px, quatro colunas por dez fases, células de 128×128 px.
-- **Piso:** dez texturas quadradas exclusivas (`ocean_floor_phase_01.svg` a `ocean_floor_phase_10.svg`), uma por fase, com água, leito marinho e reflexos ondulados de luz solar subaquática. A textura é repetida individualmente em cada quadradinho de chão, sem esticar uma imagem única sobre o mapa.
-- **Bloco indestrutível:** APNG de algas marinhas com transparência/quadros animados, desenhado por cima da base do recife.
-- **Bloco destrutível:** APNG de bolhas peroladas recortadas, com reflexos iridescentes e movimento de flutuação.
-- **Efeito de piso:** pequenas bolhas brancas semitransparentes sobem continuamente em pontos distribuídos pelo mapa.
-- **Desempenho:** somente o SVG da fase atual é carregado sob demanda e rasterizado uma vez em um canvas quadrado `TILE × TILE`, reutilizado por todos os quadradinhos de chão na composição estática. Não é criado canvas de textura do tamanho do mapa nem há rasterização por quadro. Apenas o cache de algas da fase atual é gerado (4 variantes × 12 quadros); partículas das bolhas destrutíveis usam sprite branco pré-renderizado, sem gradientes radiais por quadro; posições das bolhas do piso são criadas na montagem do mapa.
+## Recursos ativos nas dez fases
+- **Atlas de pisos e blocos:** `ocean_reef_themes.svg`, com quatro colunas e dez linhas de células 128×128.
+- **Piso:** dez SVGs quadrados exclusivos (`ocean_floor_phase_01.svg` a `ocean_floor_phase_10.svg`), com areia, recife e reflexos solares. Cada imagem é rasterizada uma vez em um canvas `TILE × TILE` e repetida nas células de chão.
+- **Blocos indestrutíveis:** algas volumétricas geradas no próprio jogo em quatro variantes e doze quadros por fase; o cache é construído em etapas e reutilizado.
+- **Blocos destrutíveis:** dez SVGs de bolhas peroladas (`ocean_soap_bubble_phase_01.svg` a `ocean_soap_bubble_phase_10.svg`), uma variante cromática por fase. A sombra fixa usa `ocean_bubble_pixel_ground_shadow.svg`.
+- **Efeitos das bolhas destrutíveis:** bolha 3D, sombra fixa, filete branco animado no contorno e três pequenas bolhas brancas ascendentes. Os quatro elementos são pré-compostos em um atlas de 48 quadros por fase; cada bloco é desenhado com uma única chamada `drawImage` por atualização da camada.
+- **Animação e memória:** a camada de bolhas é atualizada a 18 Hz e reutilizada entre as atualizações; somente os atlas da fase atual e da fase anterior ficam retidos durante a transição. O movimento vertical, o brilho e as partículas permanecem visíveis.
+- **Bolhas ambientais do piso:** `ocean_bubbles_animated.png`, carregado para o efeito de pequenas bolhas que sobem pelo cenário.
+- **Desempenho:** não há gradientes, sombras ou sprites de partículas recriados para cada bloco a cada quadro. Os efeitos são pré-compostos durante a preparação da fase, antes da entrada na partida.
 
 ## As dez fases
 1. **Jardim das Anêmonas** — Jardins de anêmonas e corais ramificados sob feixes de luz turquesa, areia clara e pequenas pérolas. Paleta: #13d8c3, #ff648e, #ffd45e, #9b75ff, #52e89c.
@@ -20,12 +22,7 @@
 9. **Catedral de Coral** — Catedral submarina de coral, arcos naturais e jardins de recife multicoloridos. Paleta: #3475e9, #f45ec1, #6fe29a, #ffb94e, #52dfe5.
 10. **Trono do Oceano** — Trono oceânico monumental, corais raros, pérolas e brilho majestoso nas profundezas. Paleta: #236bdc, #ff659f, #51e3c0, #ffdb58, #ac83ff.
 
-## Seleção de fases
+## Seleção e progressão
 A tela de seleção reaproveita somente a organização visual do Mundo 7 — caminho curvo, dez nós numerados, mascote indicador e painel de progresso — com identidade oceânica própria. O Mundo 7 não é alterado.
 
 O Mundo 8 tem progresso independente (`bomberquest-ocean-unlocked`) e entra na sequência após o Reino dos Templos. Física, colisões, IA, bombas, dano e regras dos blocos destrutíveis existentes são preservados.
-## Texturas de piso por fase
-
-Cada fase carrega seu próprio SVG quadrado de piso com reflexos de luz solar. O SVG é rasterizado uma única vez em um canvas `TILE × TILE` e essa mesma textura quadrada é repetida em cada célula de chão. Assim, cada quadradinho mostra a textura completa da fase, sem uma imagem gigantesca cobrindo o mapa. Os dez arquivos ficam em `game-assets/sprites/ocean_floor_phase_01.svg` até `ocean_floor_phase_10.svg`.
-
-As pequenas bolhas que sobem do topo das bolhas grandes dos blocos destrutíveis foram aumentadas e clareadas. O sprite é pré-renderizado e reutilizado, evitando a criação repetida de gradientes durante a animação.
