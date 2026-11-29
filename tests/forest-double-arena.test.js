@@ -13,9 +13,15 @@ test("a fase 1 da Floresta cria duas arenas iguais ligadas por uma passagem estr
  assert.match(html,/map=\[\.\.\.upperMap,connector,\.\.\.lowerMap\]/);
  assert.match(html,/player\.y\+=14/);
 });
-test("a câmera acompanha o jogador e mantém o deslocamento dentro das duas arenas",()=>{
- assert.match(html,/const targetOy=Math\.max\(8-14\*TILE,Math\.min\(8,80-player\.y\*TILE\)\)/);
- assert.match(html,/oy\+=\(targetOy-oy\)\*Math\.min\(1,Math\.max\(0,dt\)\*12\)/);
+test("a câmera fica fixa na arena e troca de posição rapidamente ao atravessar a passagem",()=>{
+ assert.match(html,/forestCameraLowerOy=8-14\*TILE/);
+ assert.match(html,/forestCameraUpperOy=8/);
+ assert.match(html,/forestCameraTransition=\{from:oy,to:forestCameraTargetOy,elapsed:0,duration:\.20\}/);
+ assert.match(html,/const nextArea=player\.y<13\.5\?"upper":"lower"/);
+ assert.match(html,/forestMoveCameraToArena\(nextArea\)/);
+ assert.match(html,/const eased=1-Math\.pow\(1-progress,3\)/);
+ assert.match(html,/oy=forestCameraTargetOy/);
+ assert.doesNotMatch(html,/80-player\.y\*TILE/);
  assert.match(html,/ctx\.drawImage\(staticFloorCanvas,0,oy\)/);
 });
 test("somente os inimigos da arena atual recebem atualização, preservando os da outra arena",()=>{
@@ -25,7 +31,7 @@ test("somente os inimigos da arena atual recebem atualização, preservando os d
  assert.match(html,/enemies=forestLowerEnemies/);
  assert.match(html,/forestLowerEnemies\.every\(enemy=>!enemy\.alive\)&&forestUpperEnemies\.every\(enemy=>!enemy\.alive\)/);
 });
-test("a restauração após morte retorna ao ponto inicial da arena principal",()=>{
+test("a restauração após morte retorna à câmera fixa da arena principal",()=>{
  assert.match(html,/player\.x=1\.5;player\.y=15\.5/);
- assert.match(html,/oy=8-14\*TILE/);
+ assert.match(html,/forestCameraTargetOy=forestCameraLowerOy;forestCameraTransition=null;oy=forestCameraLowerOy/);
 });
