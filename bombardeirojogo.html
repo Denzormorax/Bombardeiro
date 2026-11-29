@@ -16462,9 +16462,18 @@ function getBombDangerCells(bomb){
  }
  return danger;
 }
+let bombDangerCacheSignature="",bombDangerCache=new Set();
 function getAllBombDangerCells(){
+ // O mapa e o estado relevante das bombas formam a chave. Várias IAs consultam
+ // as mesmas células no mesmo quadro; reutilizar o Set evita recriar raios e Sets.
+ let signature="";
+ for(const row of map||[])signature+=row.join("")+"/";
+ signature+="|";
+ for(const bomb of bombs)signature+=bomb.x+","+bomb.y+","+bomb.range+","+(bomb.freezing?1:0)+","+(bomb.frozen?1:0)+","+(bomb.extinguished?1:0)+";";
+ if(signature===bombDangerCacheSignature)return bombDangerCache;
  const danger=new Set();
  for(const bomb of bombs)for(const key of getBombDangerCells(bomb))danger.add(key);
+ bombDangerCacheSignature=signature;bombDangerCache=danger;
  return danger;
 }
 function findGridPath(sx,sy,tx,ty,blockedDanger=null){
@@ -22679,11 +22688,16 @@ function drawTempleGrassTufts(){
   drawTempleGrassFire(tuft,px,py);
  }
 }
+let templeGrassLookupSource=null,templeGrassLookup=new Map();
 function drawTempleForegroundGrass(x,y,phase=0){
  if(currentWorld!=="temples"||!templeGrassTufts.length)return;
  const tx=Math.floor(x),ty=Math.floor(y);
- let tuft=null;
- for(const item of templeGrassTufts){if(item.x===tx&&item.y===ty){tuft=item;break}}
+ if(templeGrassLookupSource!==templeGrassTufts){
+  templeGrassLookup.clear();
+  for(const item of templeGrassTufts)templeGrassLookup.set(item.y*COLS+item.x,item);
+  templeGrassLookupSource=templeGrassTufts;
+ }
+ const tuft=templeGrassLookup.get(ty*COLS+tx);
  if(!tuft)return;
  const cx=ox+(tx+.5)*TILE,baseY=oy+(ty+.5)*TILE+13;
  const sway=gameClock*3.1+(tuft.phase||phase)*.37;
@@ -22777,23 +22791,34 @@ function buildForestRockDecorations(){
   }
   forestGrassFrameCache[themeIndex]=frames;return frames;
  }
- function drawForestRockGrass(tile,themeIndex){
+ function drawForestRockGrass(tile,themeIndex,target=ctx){
   const frames=buildForestGrassFrames(themeIndex);if(!frames)return;
   const variant=((tile.x*13+tile.y*7+themeIndex*3)%FOREST_GRASS_VARIANTS+FOREST_GRASS_VARIANTS)%FOREST_GRASS_VARIANTS;
   const phase=(tile.x*3+tile.y*5)%FOREST_GRASS_FRAME_COUNT;
   const frame=(Math.floor(gameClock*12)+phase)%FOREST_GRASS_FRAME_COUNT;
   const sprite=frames[variant][frame];if(!sprite)return;
   const px=ox+tile.x*TILE-FOREST_GRASS_BLEED,py=oy+tile.y*TILE-FOREST_GRASS_BLEED;
-  ctx.drawImage(sprite,px,py,TILE+FOREST_GRASS_BLEED*2,TILE+FOREST_GRASS_BLEED*2);
+  target.drawImage(sprite,px,py,TILE+FOREST_GRASS_BLEED*2,TILE+FOREST_GRASS_BLEED*2);
  }
+const forestDecorationLayerCanvas=document.createElement("canvas");
+forestDecorationLayerCanvas.width=W;forestDecorationLayerCanvas.height=H;
+const forestDecorationLayerCtx=forestDecorationLayerCanvas.getContext("2d");
+let forestDecorationLayerFrame=-1,forestDecorationLayerTheme=-1,forestDecorationLayerMap=null,forestDecorationLayerTileCount=-1,forestDecorationLayerOx=0,forestDecorationLayerOy=0;
 function drawForestIndestructibleDecorations(){
  if(currentWorld!=="forest"||!indestructibleTilePositions.length)return;
  buildForestRockDecorations();
- const index=Math.max(0,Math.min(forestThemes.length-1,level-1));
- for(const tile of indestructibleTilePositions){
-  drawForestRockGrass(tile,index);
-  const rocks=forestRockPairCache[index];if(rocks)ctx.drawImage(rocks,ox+tile.x*TILE,oy+tile.y*TILE,TILE,TILE);
+ const index=Math.max(0,Math.min(forestThemes.length-1,level-1)),frame=Math.floor(gameClock*12);
+ const stale=forestDecorationLayerFrame!==frame||forestDecorationLayerTheme!==index||forestDecorationLayerMap!==map||forestDecorationLayerTileCount!==indestructibleTilePositions.length||forestDecorationLayerOx!==ox||forestDecorationLayerOy!==oy;
+ if(stale){
+  const layer=forestDecorationLayerCtx;layer.clearRect(0,0,W,H);
+  for(const tile of indestructibleTilePositions){
+   drawForestRockGrass(tile,index,layer);
+   const rocks=forestRockPairCache[index];if(rocks)layer.drawImage(rocks,ox+tile.x*TILE,oy+tile.y*TILE,TILE,TILE);
+  }
+  forestDecorationLayerFrame=frame;forestDecorationLayerTheme=index;forestDecorationLayerMap=map;
+  forestDecorationLayerTileCount=indestructibleTilePositions.length;forestDecorationLayerOx=ox;forestDecorationLayerOy=oy;
  }
+ ctx.drawImage(forestDecorationLayerCanvas,0,0);
 }
 /* FIM DO MUNDO 7 — os mundos anteriores e suas regras permanecem intactos. */
 
