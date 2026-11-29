@@ -16257,7 +16257,7 @@ function createForestPuddles(){
  waterPuddles=[];waterPuddleCells.clear();
  const candidates=[];
  for(let y=1;y<ROWS-1;y++)for(let x=1;x<COLS-1;x++){
-  if(map[y][x]!==0||isStartSafeCell(x,y))continue;
+  if(map[y][x]!==0||isStartSafeCell(x,y)||isForestPassageSpawnBuffer(x,y))continue;
   if(x<=3&&y<=3)continue;
   candidates.push({x,y});
  }
@@ -16305,6 +16305,11 @@ function updateShopButtons(){
  $("pushCount").textContent=pushBombOwned?"Já comprado nesta vida":"Disponível: sim";
 }
 function resetPowerUps(){bombPowerUps=0;firePowerUps=0;speedPowerUps=0;pushBombOwned=false;maxBombs=1;firePower=1;if(player)player.speed=basePlayerSpeed;updateHUD()}
+function isForestPassageSpawnBuffer(x,y){
+ // Na fase 1 da Floresta, reserva três fileiras e cinco colunas
+ // ao redor das duas entradas do corredor entre as arenas.
+ return currentWorld==="forest"&&level===1&&Math.abs(x-9)<=2&&(y<=2||y>=ROWS-3);
+}
 function createEnemySpawnPositions(count){
  // Inimigos distribuídos pelo mapa inteiro, depois de a geração dos blocos
  // terminar. Bolsões pequenos são permitidos, mas não surgem colados ao jogador.
@@ -16358,7 +16363,7 @@ function createEnemySpawnPositions(count){
  if(selected.length<count){
   const fallback=[];
   for(let y=1;y<ROWS-1;y++)for(let x=1;x<COLS-1;x++){
-   if(map[y][x]!==0||isStartSafeCell(x,y))continue;
+   if(map[y][x]!==0||isStartSafeCell(x,y)||isForestPassageSpawnBuffer(x,y))continue;
    if(distance(x+.5,y+.5,player.x,player.y)<3.5)continue;
    fallback.push({x,y,index:Math.min(5,Math.floor((y-1)/((ROWS-2)/2))*3+Math.floor((x-1)/((COLS-2)/3)))});
   }
