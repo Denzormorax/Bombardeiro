@@ -23221,7 +23221,6 @@ function drawOceanFloorBubbles(){
   layer.globalAlpha=1;oceanFloorBubbleCacheTime=gameClock;
  }
  ctx.drawImage(oceanFloorBubbleCanvas,0,0);
- }
 }
 
 /* Algas densas em textura quadrada, com sangria de 5 px e animação pré-renderizada.
@@ -23339,7 +23338,7 @@ drawBurningCrate=function(crate){
  const progress=1-crate.t/crate.total,fade=crate.t/crate.total,px=ox+crate.x*TILE,py=oy+crate.y*TILE;
  ctx.save();ctx.globalAlpha=Math.max(0,fade);ctx.translate(px+TILE/2,py+TILE/2+Math.sin(gameClock*2.1+crate.phase)*1.1);
  const scale=1.02+Math.sin(gameClock*2.8+crate.phase)*.025;ctx.scale(scale,scale);
- const bubble=oceanSoapBubbleImages[oceanThemeIndex()];if(bubble&&bubble.complete&&bubble.naturalWidth)ctx.drawImage(bubble,-TILE*.48,-TILE*.48,TILE*.96,TILE*.96);
+ const bubble=loadOceanSoapBubbleImage(oceanThemeIndex());if(bubble&&bubble.complete&&bubble.naturalWidth)ctx.drawImage(bubble,-TILE*.48,-TILE*.48,TILE*.96,TILE*.96);
  else{ctx.strokeStyle="rgba(226,255,255,.9)";ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,TILE*.34,0,Math.PI*2);ctx.stroke()}
  ctx.restore();
 };
