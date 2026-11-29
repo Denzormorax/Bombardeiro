@@ -17,7 +17,7 @@ test("efeitos e animações mantêm a quantidade e frequência do perfil visual 
  assert.match(html,/gameClock\*\(false\?3\.6:7\.2\)/);
 });
 test("simulação e desenho continuam acompanhando requestAnimationFrame sem limite artificial de 30 FPS",()=>{
- assert.match(html,/requestAnimationFrame\(function loop\(t\)\{\s*const dt=Math\.min\(\.035,\(t-lastTime\)\/1000\|\|0\);lastTime=t;[\s\S]{0,260}update\(dt\);\s*draw\(\);\s*requestAnimationFrame\(loop\)/);
+ assert.match(html,/requestAnimationFrame\(function loop\(t\)\{\s*const dt=Math\.min\(\.035,\(t-lastTime\)\/1000\|\|0\);lastTime=t;[\s\S]{0,260}update\(dt\);\s*draw\(\);\s*(?:updateFpsCounter\(t\);\s*)?requestAnimationFrame\(loop\)/);
  assert.doesNotMatch(html,/mediumSimulationAccumulator|now-lastGraphicsRender<1000\/30/);
 });
 test("perigo das bombas reutiliza o cálculo quando mapa e bombas não mudam",()=>{
@@ -32,4 +32,13 @@ test("grama de primeiro plano do templo usa busca indexada por célula",()=>{
  assert.match(html,/templeGrassLookupSource!==templeGrassTufts/);
  assert.match(html,/templeGrassLookup\.set\(item\.y\*COLS\+item\.x,item\)/);
  assert.match(html,/templeGrassLookup\.get\(ty\*COLS\+tx\)/);
+});
+
+test("contador de FPS é opcional, fica desligado inicialmente e mede o loop real",()=>{
+ assert.match(html,/<div id="fpsCounter" class="hidden" aria-live="off">FPS: --<\/div>/);
+ assert.match(html,/id="toggleFpsCounter"[^>]*CONTADOR DE FPS: DESLIGADO/);
+ assert.match(html,/function setFpsCounterEnabled\(enabled\)/);
+ assert.match(html,/function updateFpsCounter\(timestamp\)/);
+ assert.match(html,/counter\.textContent="FPS: "\+fps/);
+ assert.match(html,/updateFpsCounter\(t\)/);
 });
