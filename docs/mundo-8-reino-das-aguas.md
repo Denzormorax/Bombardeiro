@@ -1,10 +1,34 @@
-# Mundo 8 — Reino das Águas (revisão 3D)
+# Mundo 8 — Reino das Águas
 
-Pacote visual renovado para inspeção e aprovação.
+O oitavo mundo do Bombardeiro leva o jogador a dez ambientes submarinos, com recifes, areia, corais, conchas, naufrágios e vegetação marinha.
 
-- Atlas: `game-assets/sprites/ocean_reef_themes.svg`.
-- Algas indestrutíveis animadas: `game-assets/sprites/ocean_seaweed_indestructible_animated.png`.
-- Bolhas animadas transparentes: `game-assets/sprites/ocean_bubbles_animated.png`.
-- Guia: `game-assets/sprites/ocean_reef_README.md`.
+## Identidade visual
+- Cenários oceânicos em profundidade, com feixes de luz, sombras subaquáticas e vida marinha.
+- Paletas multicoloridas por fase, misturando turquesa, azul, rosa-coral, violeta, verde-mar e âmbar.
+- Pisos de areia e recife com detalhes ornamentais, conchas e formações de coral.
+- Blocos indestrutíveis cobertos por algas marinhas animadas.
+- Blocos destrutíveis representados por bolhas peroladas com transparência e flutuação.
+- Pequenas bolhas brancas e translúcidas sobem pelo chão como efeito ambiental.
 
-Dez temas de recife oceânico com paletas multicoloridas. Os dois PNGs são APNGs RGBA com oito quadros cada. Nenhuma integração no gameplay foi feita; aguarda aprovação visual.
+## Dez fases
+1. **Jardim das Anêmonas** — Jardins de anêmonas e corais ramificados sob feixes de luz turquesa, areia clara e pequenas pérolas.
+2. **Atol das Pérolas** — Atol de águas translúcidas, conchas nacaradas, recifes em tons de rosa e âmbar.
+3. **Floresta Abissal** — Floresta abissal com algas altas, rochas profundas e bioluminescência violeta e azul.
+4. **Baía das Conchas** — Baía de conchas gigantes, corais macios e jardins de algas verde-água.
+5. **Recife das Flores** — Recife floral com corais em forma de flores, esponjas coloridas e cardumes.
+6. **Naufrágio Encantado** — Naufrágio antigo coberto de corais, esponjas e vegetação marinha luminosa.
+7. **Reino das Águas-Vivas** — Jardins de águas-vivas translúcidas e luzes azuladas, rosas e violetas.
+8. **Jardins dos Cavalos-Marinhos** — Pradarias marinhas com cavalos-marinhos, algas ondulantes e corais alaranjados.
+9. **Catedral de Coral** — Catedral submarina de coral, arcos naturais e jardins de recife multicoloridos.
+10. **Trono do Oceano** — Trono oceânico monumental, corais raros, pérolas e brilho majestoso nas profundezas.
+
+## Seleção e progressão
+A tela de seleção utiliza a mesma estrutura visual de referência do Mundo 7: caminho curvo, dez fases numeradas, indicador de posição e progresso. A identidade visual é própria do oceano; o Mundo 7 permanece intacto.
+
+O progresso do Reino das Águas é independente. O mundo é adicionado após o Reino dos Templos, sem alterar regras de física, colisões, IA, bombas, dano ou comportamento dos blocos existentes.
+
+## Recursos
+- [Atlas de pisos e blocos](../game-assets/sprites/ocean_reef_themes.svg)
+- [Algas indestrutíveis animadas](../game-assets/sprites/ocean_seaweed_indestructible_animated.png)
+- [Bolhas animadas e transparentes](../game-assets/sprites/ocean_bubbles_animated.png)
+- [Guia técnico das texturas](../game-assets/sprites/ocean_reef_README.md)

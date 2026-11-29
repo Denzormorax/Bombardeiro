@@ -1,0 +1,174 @@
+{
+  "world": 8,
+  "id": "ocean",
+  "name": "Reino das Águas",
+  "phaseCount": 10,
+  "tileAtlas": "game-assets/sprites/ocean_reef_themes.svg",
+  "columns": [
+    "ground",
+    "ornamentalFloor",
+    "indestructibleBlock",
+    "destructibleBlock"
+  ],
+  "rendering": "Desenhar o piso e os efeitos de bolhas ascendentes primeiro; algas e blocos de cenário em seguida; personagens, inimigos, bombas e demais entidades sempre em primeiro plano.",
+  "performance": "Carregar o atlas SVG e os PNGs APNG uma única vez; preparar dez spritesheets em cache; criar posições de bolhas somente ao montar o mapa; não gerar partículas ou gradientes pesados por quadro.",
+  "ambientEffects": {
+    "floorBubbles": {
+      "asset": "game-assets/sprites/ocean_bubbles_animated.png",
+      "description": "Pequenas bolhas brancas translúcidas sobem continuamente por todo o piso, com posições e velocidades distribuídas pelo mapa."
+    }
+  },
+  "indestructibleBlock": {
+    "type": "animated_seaweed_reef",
+    "asset": "game-assets/sprites/ocean_seaweed_indestructible_animated.png",
+    "description": "Bloco de recife coberto por algas marinhas volumosas e bioluminescentes que balançam suavemente com a correnteza."
+  },
+  "destructibleBlock": {
+    "type": "animated_soap_bubble",
+    "asset": "game-assets/sprites/ocean_bubbles_animated.png",
+    "sameGameplayAsExistingDestructibleBlocks": true,
+    "description": "Conjunto de bolhas peroladas recortadas com transparência, reflexos iridescentes e leve flutuação. Mantém integralmente o comportamento dos blocos destrutíveis atuais."
+  },
+  "phases": [
+    {
+      "number": 1,
+      "name": "Jardim das Anêmonas",
+      "subtitle": "Jardim Luminoso",
+      "environment": "Jardins de anêmonas e corais ramificados sob feixes de luz turquesa, areia clara e pequenas pérolas.",
+      "palette": {
+        "light": "#13d8c3",
+        "highlight": "#ff648e",
+        "primary": "#ffd45e",
+        "shadow": "#9b75ff",
+        "spark": "#52e89c"
+      },
+      "bossPhase": false
+    },
+    {
+      "number": 2,
+      "name": "Atol das Pérolas",
+      "subtitle": "Atol Cristalino",
+      "environment": "Atol de águas translúcidas, conchas nacaradas, recifes em tons de rosa e âmbar.",
+      "palette": {
+        "light": "#31b9ff",
+        "highlight": "#ff9a59",
+        "primary": "#ee65c8",
+        "shadow": "#78e9c7",
+        "spark": "#ffe07a"
+      },
+      "bossPhase": false
+    },
+    {
+      "number": 3,
+      "name": "Floresta Abissal",
+      "subtitle": "Profundezas Azuis",
+      "environment": "Floresta abissal com algas altas, rochas profundas e bioluminescência violeta e azul.",
+      "palette": {
+        "light": "#1c579e",
+        "highlight": "#24d9e6",
+        "primary": "#a67aff",
+        "shadow": "#b8e65c",
+        "spark": "#ff7d72"
+      },
+      "bossPhase": false
+    },
+    {
+      "number": 4,
+      "name": "Baía das Conchas",
+      "subtitle": "Baía das Conchas",
+      "environment": "Baía de conchas gigantes, corais macios e jardins de algas verde-água.",
+      "palette": {
+        "light": "#5be1d0",
+        "highlight": "#c4a0ff",
+        "primary": "#ff987f",
+        "shadow": "#ffe079",
+        "spark": "#188fa2"
+      },
+      "bossPhase": false
+    },
+    {
+      "number": 5,
+      "name": "Recife das Flores",
+      "subtitle": "Jardim Coralino",
+      "environment": "Recife floral com corais em forma de flores, esponjas coloridas e cardumes.",
+      "palette": {
+        "light": "#16bd8a",
+        "highlight": "#ff76b9",
+        "primary": "#ffe45e",
+        "shadow": "#40caff",
+        "spark": "#a17bfa"
+      },
+      "bossPhase": false
+    },
+    {
+      "number": 6,
+      "name": "Naufrágio Encantado",
+      "subtitle": "Relíquias Submersas",
+      "environment": "Naufrágio antigo coberto de corais, esponjas e vegetação marinha luminosa.",
+      "palette": {
+        "light": "#213e69",
+        "highlight": "#25d3cf",
+        "primary": "#c18a58",
+        "shadow": "#ff7e91",
+        "spark": "#a17ce8"
+      },
+      "bossPhase": false
+    },
+    {
+      "number": 7,
+      "name": "Reino das Águas-Vivas",
+      "subtitle": "Luzes Abissais",
+      "environment": "Jardins de águas-vivas translúcidas e luzes azuladas, rosas e violetas.",
+      "palette": {
+        "light": "#5545d8",
+        "highlight": "#35b9ff",
+        "primary": "#f05bc5",
+        "shadow": "#78f2de",
+        "spark": "#ffd05a"
+      },
+      "bossPhase": false
+    },
+    {
+      "number": 8,
+      "name": "Jardins dos Cavalos-Marinhos",
+      "subtitle": "Pradaria Marinha",
+      "environment": "Pradarias marinhas com cavalos-marinhos, algas ondulantes e corais alaranjados.",
+      "palette": {
+        "light": "#159c98",
+        "highlight": "#ffad4c",
+        "primary": "#ff75b9",
+        "shadow": "#c4a6ff",
+        "spark": "#f5e56a"
+      },
+      "bossPhase": false
+    },
+    {
+      "number": 9,
+      "name": "Catedral de Coral",
+      "subtitle": "Santuário de Coral",
+      "environment": "Catedral submarina de coral, arcos naturais e jardins de recife multicoloridos.",
+      "palette": {
+        "light": "#3475e9",
+        "highlight": "#f45ec1",
+        "primary": "#6fe29a",
+        "shadow": "#ffb94e",
+        "spark": "#52dfe5"
+      },
+      "bossPhase": false
+    },
+    {
+      "number": 10,
+      "name": "Trono do Oceano",
+      "subtitle": "Palácio do Oceano",
+      "environment": "Trono oceânico monumental, corais raros, pérolas e brilho majestoso nas profundezas.",
+      "palette": {
+        "light": "#236bdc",
+        "highlight": "#ff659f",
+        "primary": "#51e3c0",
+        "shadow": "#ffdb58",
+        "spark": "#ac83ff"
+      },
+      "bossPhase": true
+    }
+  ]
+}

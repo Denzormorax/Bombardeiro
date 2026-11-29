@@ -18341,6 +18341,8 @@ function draw(){
  // Primeiro compõe todas as linhas estáticas do chão; depois aplica a água por cima do piso.
  // As poças ficam inteiramente atrás de todos os elementos móveis, sem cortes por ordenação de linhas.
  for(let y=0;y<ROWS;y++)ctx.drawImage(staticRowCanvases[y],0,oy+y*TILE);
+ if(currentWorld==="ocean")drawOceanFloorBubbles();
+ if(currentWorld==="ocean")drawOceanSeaweedBlocks();
  if(currentWorld==="temples")drawTempleIndestructibleShadows();
  for(const puddle of waterPuddles)drawWaterPuddle(puddle);
  if(currentWorld==="temples")drawTempleGrassTufts();
@@ -23071,6 +23073,221 @@ update=function(dt){
  if(running&&!paused&&!playerDeathAnimation)updateDesertWhirlwindBombs(dt);
  return specialEnemyUpdateBase(dt);
 };
+
+
+
+
+/* MUNDO 8 — REINO DAS ÁGUAS: integração temática independente. */
+const oceanWorldProgressKey="bomberquest-ocean-unlocked";
+const oceanThemes=[
+ {name:"Jardim das Anêmonas",sky:["#073c66","#087f91","#031c38"],floor:"rgba(12,91,105,.96)",floor2:"rgba(89,225,210,.22)",wall:["#126c78","#38c9bd","#073a55"],far:"#167e8a",near:"#06364b",glow:"#9ffff0",accent:"#ff789e",style:"anemones"},
+ {name:"Atol das Pérolas",sky:["#06416d","#087caa","#06233f"],floor:"rgba(17,112,139,.96)",floor2:"rgba(255,221,157,.2)",wall:["#147d9a","#54d6d1","#06435c"],far:"#2c9eb0",near:"#073e56",glow:"#a9f7ff",accent:"#ffad68",style:"pearls"},
+ {name:"Floresta Abissal",sky:["#041b45","#063e69","#020d28"],floor:"rgba(7,49,79,.97)",floor2:"rgba(84,178,213,.18)",wall:["#123e77","#327ab0","#041b43"],far:"#124d75",near:"#03152e",glow:"#8ceeff",accent:"#a98aff",style:"abyss"},
+ {name:"Baía das Conchas",sky:["#07516b","#0c9a9a","#052a42"],floor:"rgba(20,119,128,.96)",floor2:"rgba(255,222,190,.2)",wall:["#268d91","#70d9ca","#07505d"],far:"#3ba6a2",near:"#06404b",glow:"#bafff1",accent:"#ff9b83",style:"shells"},
+ {name:"Recife das Flores",sky:["#063d68","#087c88","#031e3d"],floor:"rgba(12,103,98,.96)",floor2:"rgba(255,143,197,.18)",wall:["#138b77","#45cda7","#06483f"],far:"#209b8c",near:"#043b3b",glow:"#a6ffe1",accent:"#ff77b7",style:"flowers"},
+ {name:"Naufrágio Encantado",sky:["#061b3b","#084b68","#020f27"],floor:"rgba(43,83,89,.97)",floor2:"rgba(255,190,122,.16)",wall:["#3e6d70","#7ca7a0","#18384a"],far:"#315e70",near:"#102a3a",glow:"#8ff3ed",accent:"#d59a68",style:"wreck"},
+ {name:"Reino das Águas-Vivas",sky:["#111b60","#173d87","#080d38"],floor:"rgba(35,57,119,.96)",floor2:"rgba(213,157,255,.2)",wall:["#3e4f9a","#7a8bdb","#151d58"],far:"#495ca5",near:"#121c4c",glow:"#c2ffff",accent:"#f27be2",style:"jelly"},
+ {name:"Jardins dos Cavalos-Marinhos",sky:["#064b5c","#087d83","#032c3b"],floor:"rgba(22,108,107,.96)",floor2:"rgba(255,188,123,.18)",wall:["#237d7a","#65c7b1","#06484c"],far:"#348f87",near:"#063b40",glow:"#b7ffe2",accent:"#ffad59",style:"seahorses"},
+ {name:"Catedral de Coral",sky:["#082d65","#155a91","#04183d"],floor:"rgba(22,75,112,.97)",floor2:"rgba(255,127,194,.2)",wall:["#345e9e","#759bd0","#122d61"],far:"#386b9e",near:"#0a244d",glow:"#a9efff",accent:"#ff79c7",style:"cathedral"},
+ {name:"Trono do Oceano",sky:["#041c55","#075c87","#020e2d"],floor:"rgba(12,69,108,.97)",floor2:"rgba(255,220,115,.2)",wall:["#1d5e98","#58b7c2","#082c59"],far:"#24749b",near:"#031b3b",glow:"#c7fff5",accent:"#ffd15b",style:"throne"}
+];
+const oceanSpriteImage=new Image(),oceanThemedSpriteSheets=Array(10).fill(null);
+const oceanSeaweedImage=new Image(),oceanBubbleImage=new Image(),oceanFloorBubbles=[];
+function oceanThemeIndex(){return Math.max(0,Math.min(9,(Number(level)||1)-1))}
+function buildOceanSpriteSheets(){
+ if(!oceanSpriteImage.complete||!oceanSpriteImage.naturalWidth)return;
+ for(let i=0;i<10;i++){
+  const canvas=document.createElement("canvas");canvas.width=512;canvas.height=128;
+  const q=canvas.getContext("2d");q.imageSmoothingEnabled=true;q.imageSmoothingQuality="high";
+  q.drawImage(oceanSpriteImage,0,i*128,512,128,0,0,512,128);
+  oceanThemedSpriteSheets[i]=canvas;
+ }
+ if(currentWorld==="ocean")rebuildStaticMapCache();
+}
+oceanSpriteImage.onload=buildOceanSpriteSheets;
+oceanSpriteImage.src="game-assets/sprites/ocean_reef_themes.svg";
+oceanSeaweedImage.onload=()=>{if(currentWorld==="ocean")rebuildStaticMapCache()};
+oceanSeaweedImage.src="game-assets/sprites/ocean_seaweed_indestructible_animated.png";
+oceanBubbleImage.src="game-assets/sprites/ocean_bubbles_animated.png";
+const themeBeforeOcean=currentForestTheme,loadBeforeOcean=loadProgress,saveBeforeOcean=saveProgress;
+const numberBeforeOcean=worldLevelNumber,backgroundBeforeOcean=drawForestBackground;
+const tileBeforeOcean=drawTileTo,crateBeforeOcean=buildBurningCrateSprite,drawCrateBeforeOcean=drawBurningCrate;
+const mapBeforeOcean=buildForestMap,selectBeforeOcean=selectMapLevel,menuBeforeOcean=showMenuScreen,startBeforeOcean=startGame;
+const hudBeforeOcean=updateHUD,overBeforeOcean=gameOver,backBeforeOcean=window.handleAndroidBack;
+const puddlesBeforeOcean=createForestPuddles,syncBeforeOcean=syncThemedBackdrop;
+currentForestTheme=function(){return currentWorld==="ocean"?oceanThemes[oceanThemeIndex()]:themeBeforeOcean()};
+loadProgress=function(){
+ if(currentWorld==="ocean"){try{const n=Number(localStorage.getItem(oceanWorldProgressKey)||1);unlockedLevel=Math.max(1,Math.min(TOTAL_LEVELS,n||1))}catch(e){unlockedLevel=1}}
+ else loadBeforeOcean();
+};
+saveProgress=function(){if(currentWorld==="ocean"){try{localStorage.setItem(oceanWorldProgressKey,String(unlockedLevel))}catch(e){}}else saveBeforeOcean()};
+worldLevelNumber=function(){return currentWorld==="ocean"?level+70:numberBeforeOcean()};
+drawForestBackground=function(target){
+ if(currentWorld!=="ocean")return backgroundBeforeOcean(target);
+ const c=target||ctx,t=oceanThemes[oceanThemeIndex()],g=c.createLinearGradient(0,0,0,H);
+ syncThemedBackdrop();
+ const gameElement=$("game");
+ if(gameElement.dataset.theme!==t.name){gameElement.style.background="linear-gradient(180deg,"+t.sky[0]+","+t.sky[1]+" 52%,"+t.sky[2]+")";gameElement.dataset.theme=t.name}
+ g.addColorStop(0,t.sky[0]);g.addColorStop(.48,t.sky[1]);g.addColorStop(1,t.sky[2]);c.fillStyle=g;c.fillRect(0,0,W,H);
+ const light=c.createRadialGradient(W*.48,H*.08,3,W*.48,H*.08,Math.max(W,H)*.82);light.addColorStop(0,"rgba(186,255,250,.3)");light.addColorStop(.42,"rgba(54,192,207,.12)");light.addColorStop(1,"rgba(0,12,38,0)");c.fillStyle=light;c.fillRect(0,0,W,H);
+ c.save();c.globalAlpha=.16;
+ for(let i=0;i<8;i++){const x=i*W/7-W*.12;c.fillStyle=i%2?t.glow:"#d8ffff";c.beginPath();c.moveTo(x,0);c.lineTo(x+W*.07,0);c.lineTo(x+W*.22,H*.68);c.lineTo(x+W*.12,H*.68);c.closePath();c.fill()}
+ c.restore();
+ c.save();c.globalAlpha=.34;c.fillStyle=t.far;
+ for(let i=0;i<7;i++){const x=i*W/6-W*.08,base=H*.78,w=W*.16;c.fillRect(x+w*.42,H*.43,w*.16,base-H*.43);c.beginPath();c.moveTo(x,H*.46);c.lineTo(x+w*.5,H*.28+(i%3)*7);c.lineTo(x+w,H*.46);c.closePath();c.fill();c.fillStyle=t.sky[0];c.fillRect(x+w*.39,H*.51,w*.22,H*.25);c.fillStyle=t.far}
+ c.restore();
+ c.fillStyle=t.near;c.fillRect(0,H*.78,W,H*.22);
+ c.save();c.globalAlpha=.42;c.strokeStyle=t.accent;c.lineWidth=2.5;c.lineCap="round";
+ for(let i=0;i<12;i++){const x=(i*83+19)%W,y=H*.8-(i%4)*9;c.beginPath();c.moveTo(x,y+22);c.bezierCurveTo(x-9,y+7,x+12,y-4,x+2,y-24);c.stroke();c.beginPath();c.moveTo(x+2,y-10);c.lineTo(x-10,y-17);c.moveTo(x+1,y-4);c.lineTo(x+13,y-14);c.stroke()}
+ c.restore();
+ // Silhuetas de peixes distantes e cardumes, sem criar objetos por quadro.
+ c.save();c.globalAlpha=.18;c.fillStyle="#d5ffff";
+ for(let i=0;i<6;i++){const x=(i*91+Math.sin(gameClock*.25+i)*8)%W,y=H*(.24+(i%4)*.105);c.beginPath();c.ellipse(x,y,7,3,0,0,Math.PI*2);c.fill();c.beginPath();c.moveTo(x-6,y);c.lineTo(x-11,y-4);c.lineTo(x-11,y+4);c.closePath();c.fill()}
+ c.restore();
+};
+drawTileTo=function(target,x,y,type,offsetY=0){
+ if(currentWorld!=="ocean")return tileBeforeOcean(target,x,y,type,offsetY);
+ const px=ox+x*TILE,py=oy+y*TILE-offsetY,index=oceanThemeIndex(),sheet=oceanThemedSpriteSheets[index];
+ if(type===2)return;
+ if(sheet){
+  const column=type===1?2:(((x*7+y*11+level)%4===0)?1:0);
+  target.drawImage(sheet,column*128,0,128,128,px,py,TILE,TILE);
+ }else{
+  const t=oceanThemes[index];target.fillStyle=type===1?t.wall[0]:t.floor;target.fillRect(px,py,TILE,TILE);
+  target.strokeStyle=t.accent;target.globalAlpha=.34;target.lineWidth=1.5;target.strokeRect(px+2,py+2,TILE-4,TILE-4);target.globalAlpha=1;
+ }
+};
+function createOceanFloorBubbles(){
+ oceanFloorBubbles.length=0;
+ const cells=[];
+ for(let y=1;y<ROWS-1;y++)for(let x=1;x<COLS-1;x++){
+  if(map[y][x]!==0||isStartSafeCell(x,y))continue;
+  cells.push({x,y});
+ }
+ shuffleArray(cells);
+ if(!cells.length)return;
+ const amount=Math.min(150,Math.max(70,cells.length*2));
+ for(let i=0;i<amount;i++){
+  const p=cells[i%cells.length];
+  oceanFloorBubbles.push({x:p.x+Math.random()*.94+.03,y:p.y+Math.random()*.94+.03,phase:Math.random()*1.8,speed:.11+Math.random()*.24,size:.045+Math.random()*.065,drift:.008+Math.random()*.018});
+ }
+}
+function drawOceanFloorBubbles(){
+ if(currentWorld!=="ocean"||!oceanFloorBubbles.length)return;
+ ctx.save();
+ for(const p of oceanFloorBubbles){
+  const rise=(gameClock*p.speed+p.phase)%1,px=ox+(p.x+Math.sin(gameClock*1.25+p.phase)*p.drift)*TILE,py=oy+(((p.y-rise+ROWS)%ROWS))*TILE,size=p.size*TILE;
+  ctx.globalAlpha=.18+.22*(.5+.5*Math.sin(gameClock*2.1+p.phase));
+  if(oceanBubbleImage.complete&&oceanBubbleImage.naturalWidth)ctx.drawImage(oceanBubbleImage,px-size*.5,py-size*.5,size,size);
+  else{
+   ctx.strokeStyle="rgba(238,255,255,.78)";ctx.lineWidth=.8;ctx.beginPath();ctx.arc(px,py,size*.42,0,Math.PI*2);ctx.stroke();
+   ctx.fillStyle="rgba(255,255,255,.48)";ctx.beginPath();ctx.arc(px-size*.12,py-size*.14,size*.1,0,Math.PI*2);ctx.fill();
+  }
+ }
+ ctx.restore();
+}
+function drawOceanSeaweedBlocks(){
+ if(currentWorld!=="ocean"||!indestructibleTilePositions.length||!oceanSeaweedImage.complete||!oceanSeaweedImage.naturalWidth)return;
+ ctx.save();
+ for(const tile of indestructibleTilePositions){
+  const px=ox+tile.x*TILE,py=oy+tile.y*TILE;
+  ctx.drawImage(oceanSeaweedImage,px-1,py-1,TILE+2,TILE+2);
+ }
+ ctx.restore();
+}
+createForestPuddles=function(){
+ if(currentWorld!=="ocean")return puddlesBeforeOcean();
+ waterPuddles=[];waterPuddleCells.clear();createOceanFloorBubbles();
+};
+buildBurningCrateSprite=function(){
+ if(currentWorld==="ocean"){burningCrateReady=true;return}
+ return crateBeforeOcean();
+};
+drawBurningCrate=function(crate){
+ if(currentWorld!=="ocean")return drawCrateBeforeOcean(crate);
+ const progress=1-crate.t/crate.total,fade=crate.t/crate.total,px=ox+crate.x*TILE,py=oy+crate.y*TILE;
+ ctx.save();ctx.globalAlpha=Math.max(0,fade);ctx.translate(px+TILE/2,py+TILE/2+Math.sin(gameClock*2.1+crate.phase)*1.1);
+ const scale=1.02+Math.sin(gameClock*2.8+crate.phase)*.025;ctx.scale(scale,scale);
+ if(oceanBubbleImage.complete&&oceanBubbleImage.naturalWidth)ctx.drawImage(oceanBubbleImage,-TILE*.48,-TILE*.48,TILE*.96,TILE*.96);
+ else{ctx.strokeStyle="rgba(226,255,255,.9)";ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,TILE*.34,0,Math.PI*2);ctx.stroke()}
+ ctx.restore();
+};
+function buildOceanMap(){
+ const nodes=$("oceanLevelNodes");nodes.innerHTML="";
+ for(let i=1;i<=TOTAL_LEVELS;i++){
+  const p=mapPoint(i),n=document.createElement("button");n.type="button";n.className="mapNode";n.dataset.level=String(i);n.style.left=p.x+"%";n.style.top=p.y+"%";n.style.pointerEvents="auto";n.style.touchAction="manipulation";n.textContent=i;
+  if(i<unlockedLevel){n.classList.add("completed");n.innerHTML="✓"}else if(i===unlockedLevel)n.classList.add("available");else{n.classList.add("locked");n.innerHTML=i+'<span style="position:absolute;font-size:10px;right:-2px;top:-5px">🔒</span>';n.disabled=true}
+  n.addEventListener("click",()=>selectMapLevel(i));nodes.appendChild(n);
+ }
+ const p=mapPoint(Math.min(Math.max(1,selectedMapLevel),unlockedLevel)),m=$("oceanMapMascot");m.style.left=p.x+"%";m.style.top=p.y+"%";
+ $("oceanProgressText").textContent="FASES CONCLUÍDAS: "+(unlockedLevel-1)+"/10";
+}
+function addOceanWorldUI(){
+ if(!$("oceanBtn")){
+  const card=$("templesBtn").cloneNode(true);card.id="oceanBtn";card.className="worldCard oceanWorldCard";
+  card.querySelector(".worldName").textContent="🌊 REINO DAS ÁGUAS";
+  const art=card.querySelector(".templeArt")||card.querySelector("span");
+  if(art){art.className="oceanArt";art.style.cssText="position:absolute;inset:0;overflow:hidden;background:radial-gradient(ellipse at 50% 20%,#5ce7dc 0%,#087e9a 42%,#031d43 100%)";art.innerHTML='<svg viewBox="0 0 240 150" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="oceanCardWater" x2="0" y2="1"><stop stop-color="#8ffff0"/><stop offset=".48" stop-color="#087e9a"/><stop offset="1" stop-color="#031b3b"/></linearGradient><linearGradient id="oceanCardCoral" x2="0" y2="1"><stop stop-color="#fff1a8"/><stop offset=".45" stop-color="#ff6c9e"/><stop offset="1" stop-color="#9b62db"/></linearGradient></defs><rect width="240" height="150" fill="url(#oceanCardWater)"/><path d="M0 112Q42 92 80 111T160 107T240 110V150H0Z" fill="#073c50"/><path d="M30 122Q18 82 42 65Q53 94 47 122M55 125Q72 80 87 68Q93 105 68 126M173 124Q158 81 180 56Q198 96 185 125" fill="none" stroke="#55e5b7" stroke-width="9" stroke-linecap="round"/><path d="M112 130Q96 95 112 79M112 105Q132 82 132 68M112 118Q91 104 87 91M112 95Q127 90 142 80" fill="none" stroke="url(#oceanCardCoral)" stroke-width="9" stroke-linecap="round"/><g fill="none" stroke="#e9ffff" stroke-width="2" opacity=".8"><circle cx="70" cy="36" r="5"/><circle cx="151" cy="48" r="3"/><circle cx="190" cy="25" r="4"/></g><text x="120" y="145" text-anchor="middle" font-size="11" font-weight="900" letter-spacing="1" fill="#eaffff" stroke="#06324b" stroke-width="2" paint-order="stroke">REINO DAS ÁGUAS</text></svg>'}
+  card.style.cssText="border:2px solid #9ff8ef;border-radius:18px;background:linear-gradient(180deg,#4ce0d3 0%,#087c98 55%,#03284a 100%);box-shadow:0 7px 0 #06334b,0 12px 18px #0008;overflow:hidden";
+  $("templesBtn").parentNode.appendChild(card);card.addEventListener("click",()=>showMenuScreen("ocean"));
+ }
+ if(!$("oceanPanel")){
+  const panel=$("templePanel").cloneNode(true);panel.id="oceanPanel";
+  const ids={"templeBackArrowBtn":"oceanBackArrowBtn","templeMap":"oceanMap","templePath":"oceanPath","templeLevelNodes":"oceanLevelNodes","templeMapMascot":"oceanMapMascot","templeProgressText":"oceanProgressText"};
+  panel.querySelectorAll("[id]").forEach(el=>{if(ids[el.id])el.id=ids[el.id]});
+  panel.querySelector(".menuTitle").textContent="🌊 REINO DAS ÁGUAS";
+  panel.querySelector("#oceanProgressText").textContent="FASES CONCLUÍDAS: 0/10";
+  const mascot=panel.querySelector("#oceanMapMascot");if(mascot)mascot.innerHTML='<svg viewBox="0 0 64 64" width="100%" height="100%" aria-hidden="true"><path d="M8 34Q8 13 31 12Q54 13 56 34Q52 52 32 54Q12 52 8 34Z" fill="#39cdb8" stroke="#064b61" stroke-width="3"/><path d="M18 31Q31 18 46 31Q42 46 31 47Q20 45 18 31Z" fill="#ffe08a" stroke="#fff4cb" stroke-width="2"/><path d="M12 22L3 15M52 22L61 15M13 43L4 49M51 43L60 49" stroke="#ff83b3" stroke-width="6" stroke-linecap="round"/><circle cx="25" cy="29" r="2" fill="#06334b"/><circle cx="39" cy="29" r="2" fill="#06334b"/></svg>';
+  panel.style.cssText="display:none";
+  $("templePanel").parentNode.appendChild(panel);
+  $("oceanBackArrowBtn").onclick=()=>showMenuScreen("worlds");
+ }
+ const style=document.createElement("style");
+ style.textContent="#worldsPanel #oceanBtn{border:2px solid #9ff8ef!important;border-radius:18px!important;background:linear-gradient(180deg,#4ce0d3 0%,#087c98 55%,#03284a 100%)!important;box-shadow:0 7px 0 #06334b,0 12px 18px #0008!important;overflow:hidden!important}#oceanPanel{position:fixed;inset:0;z-index:12;width:100%;height:100dvh;margin:0;padding:clamp(12px,2vh,18px) clamp(12px,3vw,35px);border:0;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow:hidden;background:radial-gradient(ellipse at 50% 78%,#0e8194 0%,#07516f 48%,#031a3b 100%)}#oceanPanel:before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.2;background:radial-gradient(ellipse at 18% 12%,#9ffff0 0 2px,transparent 3px),radial-gradient(ellipse at 73% 28%,#eaffff 0 2px,transparent 3px),repeating-linear-gradient(115deg,transparent 0 13%,#9ffff0 13.2% 13.5%,transparent 14% 27%)}#oceanPanel>*{position:relative;z-index:1}#oceanPanel .menuTitle{margin:3px 0 8px;color:#e4ffff;text-shadow:0 2px 5px #001b35,0 0 16px #58e5df}#oceanBackArrowBtn{position:absolute;top:12px;left:12px;z-index:10;width:43px;height:43px;border:2px solid #a9fff0;border-radius:12px;background:linear-gradient(145deg,#bafff4,#087e99);color:#06374d;font-size:29px;box-shadow:0 4px 12px #001b3588}#oceanMap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100%,1100px);height:min(48vh,290px);min-height:170px;overflow:hidden}#oceanPath{position:absolute;inset:0;width:100%;height:100%}#oceanPath .pathShadow{fill:none;stroke:#012d4d;stroke-width:24;stroke-linecap:round}#oceanPath .pathBase{fill:none;stroke:#20b8b7;stroke-width:15;stroke-linecap:round}#oceanPath .pathCenter{fill:none;stroke:#d5ffff;stroke-width:3;stroke-dasharray:5 10}#oceanLevelNodes{position:absolute;inset:0}#oceanMapMascot{position:absolute;width:clamp(43px,7vw,65px);height:clamp(43px,7vw,65px);left:0;top:0;transform:translate(-50%,-112%);z-index:8;pointer-events:none;transition:left .38s,top .38s;filter:drop-shadow(0 5px 3px #001c32)}#oceanLevelNodes .mapNode{border-color:#b5fff4;background:radial-gradient(circle at 30% 22%,#f3ffff,#47cfc9 58%,#08748a);box-shadow:0 4px 0 #064b65,0 0 13px #8bfff0;color:#06374d}#oceanLevelNodes .mapNode.available{animation:oceanPulse 1.8s ease-in-out infinite}#oceanLevelNodes .mapNode.completed{background:linear-gradient(145deg,#e4ffff,#38c5ba);color:#06374d}#oceanLevelNodes .mapNode.locked{background:linear-gradient(145deg,#476c7b,#1a3e58);color:#dffcff}#oceanLevelNodes .mapNode.selected{outline:3px solid #d9ffff;outline-offset:3px;transform:translate(-50%,-50%) scale(1.12)}#oceanProgressText{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);padding:8px 16px;border:1px solid #a9fff0;border-radius:18px;background:#063e5edb;color:#e8ffff;font-weight:900;text-shadow:0 1px #001d34;white-space:nowrap}@keyframes oceanPulse{0%,100%{box-shadow:0 4px 0 #064b65,0 0 10px #8bfff0;filter:brightness(1)}50%{box-shadow:0 4px 0 #064b65,0 0 22px #d4ffff;filter:brightness(1.16)}}";
+ document.head.appendChild(style);
+}
+addOceanWorldUI();
+buildForestMap=function(){if(currentWorld==="ocean")buildOceanMap();else mapBeforeOcean()};
+selectMapLevel=function(i){
+ if(currentWorld!=="ocean")return selectBeforeOcean(i);
+ if(i>unlockedLevel||i<1)return;
+ if(mapMoveTimer)clearTimeout(mapMoveTimer);selectedMapLevel=i;
+ document.querySelectorAll("#oceanLevelNodes .mapNode").forEach(n=>n.classList.toggle("selected",Number(n.dataset.level)===i));
+ const p=mapPoint(i),m=$("oceanMapMascot");m.style.left=p.x+"%";m.style.top=p.y+"%";
+ mapMoveTimer=setTimeout(()=>{mapMoveTimer=null;startGame(i)},430);
+};
+showMenuScreen=function(which){
+ if(which==="ocean"){
+  $("overlay").style.display="none";$("worldsPanel").classList.add("hidden");
+  ["forestPanel","desertPanel","volcanoPanel","icePanel","swampPanel","diamondPanel","templePanel"].forEach(id=>{const el=$(id);if(el)el.classList.add("hidden")});
+  $("oceanPanel").classList.remove("hidden");$("oceanPanel").style.display="flex";
+  $("menuContent").classList.add("hidden");$("menuHud").classList.add("hidden");$("menuBackdrop").classList.add("hidden");
+  $("hud").style.display="none";$("controls").style.display="none";
+  currentWorld="ocean";loadProgress();selectedMapLevel=Math.min(Math.max(1,selectedMapLevel),unlockedLevel);buildOceanMap();menuReturn="ocean";return;
+ }
+ $("oceanPanel").style.display="none";$("oceanPanel").classList.add("hidden");
+ return menuBeforeOcean(which);
+};
+startGame=function(n=1){
+ $("oceanPanel").style.display="none";$("oceanPanel").classList.add("hidden");
+ if(currentWorld!=="ocean")return startBeforeOcean(n);
+ const beginOceanLevel=()=>{if(currentWorld!=="ocean")return;buildBurningCrateSprite();startBeforeOcean(n)};
+ if(oceanSpriteImage.complete&&oceanSpriteImage.naturalWidth){beginOceanLevel();return}
+ oceanSpriteImage.addEventListener("load",beginOceanLevel,{once:true});
+ oceanSpriteImage.addEventListener("error",beginOceanLevel,{once:true});
+};
+updateHUD=function(){hudBeforeOcean();if(currentWorld==="ocean")$("level").textContent=worldLevelNumber()};
+gameOver=function(win){overBeforeOcean(win);if(currentWorld==="ocean")$("endText").textContent=win?"Parabéns! Você completou as 10 fases do Reino das Águas! Pontuação: "+score+" -- Moedas: "+coins:"Pontuação: "+score+" -- Fase: "+worldLevelNumber()+" -- Moedas: "+coins};
+window.handleAndroidBack=function(){if($("oceanPanel")&&!$("oceanPanel").classList.contains("hidden")){showMenuScreen("worlds");return true}return backBeforeOcean()};
+syncThemedBackdrop=function(){
+ syncBeforeOcean();
+ const el=$("game"),controls=$("controls");if(el)el.dataset.world=currentWorld;
+ if(currentWorld==="ocean"){
+  const t=oceanThemes[oceanThemeIndex()];
+  if(controls){controls.style.setProperty("--control-main",t.wall[0]+"dd");controls.style.setProperty("--control-border",t.accent);controls.style.setProperty("--control-knob",t.glow+"cc");controls.style.setProperty("--control-knob-border","#eaffff");controls.style.setProperty("--control-glow",t.glow);controls.style.setProperty("--control-pad",t.wall[0]+"dd");controls.style.setProperty("--control-pad-border",t.accent);controls.style.setProperty("--control-pause",t.wall[0]+"ee");controls.style.setProperty("--control-pause-border",t.accent)}
+ }
+};
+if(!worldOrder.includes("ocean"))worldOrder.push("ocean");
 
 
 })();
