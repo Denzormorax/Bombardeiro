@@ -368,6 +368,18 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+      - name: Disponibilizar fontes para auditoria de desempenho
+        uses: actions/upload-artifact@v4
+        with:
+          name: Bombardeiro-Source-Audit
+          path: |
+            bombardeirojogo.html
+            tests/
+            game-assets/worlds/
+            android/app/src/main/java/com/bombardeiro/game/MainActivity.java
+          if-no-files-found: error
+          retention-days: 2
+
       - name: Publicar versão para download
         uses: softprops/action-gh-release@v2
         with:
