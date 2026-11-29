@@ -15639,7 +15639,7 @@ h/uVzzRXSyjbIQuAM9ABRRdsv2sj/9k=
 const canvas=document.getElementById("canvas"),ctx=canvas.getContext("2d");
 const W=960,H=640,TILE=48,COLS=19,ROWS=13,ox=(W-COLS*TILE)/2,oy=(H-ROWS*TILE)/2;
 const GRAPHICS_QUALITY_KEY="bomberquest-graphics-quality";
-let lastGraphicsRender=0,mediumSimulationAccumulator=0;
+
 function detectDefaultGraphicsQuality(){
  try{
   const ramGB=window.BombardeiroAndroid&&typeof window.BombardeiroAndroid.getTotalRamGB==="function"?Number(window.BombardeiroAndroid.getTotalRamGB()):0;
@@ -15668,7 +15668,7 @@ function updateGraphicsQualityUI(){
 }
 function setGraphicsQuality(value){
  if(value!=="medium"&&value!=="high")return;
- graphicsQuality=value;lastGraphicsRender=0;
+ graphicsQuality=value;
  try{localStorage.setItem(GRAPHICS_QUALITY_KEY,value)}catch(error){}
  updateGraphicsQualityUI();
  if(currentWorld==="ice"&&typeof buildSnowballParticleSpecs==="function")buildSnowballParticleSpecs();
@@ -18422,11 +18422,7 @@ function drawDiamondDestructibleShimmer(){
 }
 function draw(){
  if(!running)return;
- if(isMediumGraphics()){
-  const now=performance.now();
-  if(now-lastGraphicsRender<1000/30)return;
-  lastGraphicsRender=now;
- }else lastGraphicsRender=performance.now();
+
  // A seleção de fases usa sua própria interface; não desenhe o jogo oculto.
  if(currentWorld==="ocean"&&!running)return;
  if(cachedTileThemeIndex!==Math.max(0,Math.min(9,level-1))&&map&&map.length)rebuildStaticMapCache();
@@ -18833,11 +18829,11 @@ loadControls();loadProgress();buildPortalVisualCache();selectedMapLevel=1;newLev
 running=false;paused=true;$("hud").style.display="none";$("controls").style.display="none";startIntroSplash();
 requestAnimationFrame(function loop(t){
  const dt=Math.min(.035,(t-lastTime)/1000||0);lastTime=t;
- if(isMediumGraphics()){
-  mediumSimulationAccumulator=Math.min(mediumSimulationAccumulator+dt,2/30);
-  while(mediumSimulationAccumulator>=1/30){update(1/30);mediumSimulationAccumulator-=1/30}
- }else{mediumSimulationAccumulator=0;update(dt)}
- draw();requestAnimationFrame(loop)
+ // Ambos os perfis acompanham a frequência real do requestAnimationFrame.
+ // O perfil Médio mantém os efeitos visuais leves, sem limitar a 30 FPS.
+ update(dt);
+ draw();
+ requestAnimationFrame(loop)
 });
 
 /* MUNDO 2 — DESERTO: mantém as mesmas regras e IA da Floresta. */
