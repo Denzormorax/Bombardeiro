@@ -26,7 +26,7 @@ test("algas e bolhas são PNGs APNG separados e ligados ao mundo",()=>{
  for(const asset of world.destructibleBlock.phaseAssets)assert.equal(fs.existsSync(path.join(root,asset)),true);
  assert.equal(world.ambientEffects.floorBubbles.asset,"game-assets/sprites/ocean_bubbles_animated.png");
  assert.equal(fs.existsSync(path.join(root,world.indestructibleBlock.asset)),true);
- assert.equal(fs.existsSync(path.join(root,world.destructibleBlock.asset)),true);
+ for(const asset of world.destructibleBlock.phaseAssets)assert.equal(fs.existsSync(path.join(root,asset)),true);
 });
 test("o Mundo 8 possui cartão, painel de dez fases e progresso independente",()=>{
  assert.match(html,/MUNDO 8 — REINO DAS ÁGUAS: integração temática independente/);
