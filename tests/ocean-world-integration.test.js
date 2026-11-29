@@ -84,24 +84,3 @@ test("partículas pequenas dos blocos destrutíveis são maiores, mais brancas e
  assert.match(html,/ctx\.drawImage\(oceanSmallBubbleSprite,bx-radius,by-radius,radius\*2,radius\*2\)/);
  assert.doesNotMatch(html,/createRadialGradient\(bx-radius/);
 });
-
-test("as dez texturas solares são aplicadas como piso contínuo por fase",()=>{
- assert.equal(world.floorAssets.length,10);
- for(const asset of world.floorAssets)assert.equal(fs.existsSync(path.join(root,asset)),true);
- assert.equal(world.groundTexture.type,"phase_specific_solar_caustics");
- assert.match(html,/oceanFloorImages=Array\.from\(\{length:10\}/);
- assert.match(html,/function buildOceanFloorMapCache\(stage\)/);
- assert.match(html,/target\.drawImage\(floor,x\*TILE,y\*TILE,TILE,TILE,px,py,TILE,TILE\)/);
-});
-test("o cache de algas é gerado somente para a fase atual",()=>{
- assert.match(html,/function buildOceanSeaweedTileCache\(stage=oceanThemeIndex\(\)\)/);
- assert.match(html,/if\(oceanSeaweedTileCache\[stage\]\)return/);
- assert.match(html,/buildOceanSeaweedTileCache\(stage\)/);
-});
-test("partículas pequenas dos blocos destrutíveis são maiores, mais brancas e pré-renderizadas",()=>{
- assert.match(html,/const oceanSmallBubbleSprite=\(\(\)=>/);
- assert.match(html,/TILE\*\(\.036\+\(i%2\)\*\.012\)/);
- assert.match(html,/const alpha=\(\.74\*\(1-rise\*\.72\)\)/);
- assert.match(html,/ctx\.drawImage\(oceanSmallBubbleSprite,bx-radius,by-radius,radius\*2,radius\*2\)/);
- assert.doesNotMatch(html,/createRadialGradient\(bx-radius/);
-});
