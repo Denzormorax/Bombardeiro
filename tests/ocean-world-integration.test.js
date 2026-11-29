@@ -138,7 +138,7 @@ test("efeitos de bolhas reaproveitam camada e sprites carregados sob demanda",()
  assert.match(html,/ctx\.drawImage\(oceanFloorBubbleCanvas,0,0\)/);
  assert.match(html,/function loadOceanSoapBubbleImage\(stage=oceanThemeIndex\(\)\)/);
  assert.equal((html.match(/oceanSoapBubbleImages\[oceanThemeIndex\(\)\]/g)||[]).length,0);
- assert.match(html,/const frameBase=Math\\.floor\\(gameClock\\*\\(isMediumGraphics\\(\\)\\?10:18\\)\\)%OCEAN_BUBBLE_BLOCK_FRAME_COUNT,burningCrateCells=burningCrates\\.length\\?new Set\\(burningCrates\\.map\\(crate=>crate\\.y\\*COLS\\+crate\\.x\\)\\):null/);
+ assert.ok(html.includes("const frameBase=Math.floor(gameClock*(isMediumGraphics()?10:18))%OCEAN_BUBBLE_BLOCK_FRAME_COUNT,burningCrateCells=burningCrates.length?new Set(burningCrates.map(crate=>crate.y*COLS+crate.x)):null"));
 });
 
 test("bolhas de sabão recebem filete branco animado pré-renderizado no contorno",()=>{
