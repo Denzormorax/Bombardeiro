@@ -58,9 +58,9 @@ test("o atlas mantém os blocos indestrutíveis e os destrutíveis separados no 
  assert.match(html,/const column=type===1\?2:/);
  assert.match(html,/if\(type===2\)return/);
  assert.match(html,/function drawBurningCrate\(crate\)[\s\S]*?if\(currentWorld!=="ocean"\)return drawCrateBeforeOcean\(crate\)/);
- assert.match(html,/oceanSoapBubbleImages=Array\.from\(\{length:10\}/);
+ assert.match(html,/oceanSoapBubbleImages=Array\(10\)\.fill\(null\)/);
  assert.match(html,/oceanBubbleShadowImage\.src="game-assets\/sprites\/ocean_bubble_pixel_ground_shadow\.svg"/);
- assert.match(html,/function drawOceanDestructibleBlocks\(\)[\s\S]*?oceanSoapBubbleImages\[oceanThemeIndex\(\)\]/);
+ assert.match(html,/function drawOceanDestructibleBlocks\(\)[\s\S]*?loadOceanSoapBubbleImage\(oceanThemeIndex\(\)\)/);
  assert.match(html,/const bob=Math\.sin\(gameClock\*2\.15\+phase\)\*TILE\*\.055/);
 });
 
@@ -85,13 +85,13 @@ test("as pontas das algas ultrapassam esquerda, direita e topo como a grama do M
  assert.match(html,/direction=edge===0\?-1:edge===1\?1/);
  assert.match(html,/tipX=Math\.max\(0,Math\.min\(W,rootX\+lean\+sway\)\),tipY=Math\.max\(1,rootY-height\)/);
  assert.match(html,/Primeiro recompõe o fundo de todos os blocos; depois sobrepõe as algas transparentes/);
- assert.match(html,/if\(background\)for\(const tile of indestructibleTilePositions\)ctx\.drawImage\(background/);
+ assert.match(html,/if\(background\)for\(const tile of indestructibleTilePositions\)backgroundMapCtx\.drawImage\(background/);
  assert.match(html,/ctx\.drawImage\(frame,ox\+tile\.x\*TILE-B,oy\+tile\.y\*TILE-B\)/);
  assert.doesNotMatch(html,/q\.fillStyle=theme\.near;q\.fillRect\(0,0,W,H\)/);
 });
 test("o cache de algas é gerado somente para a fase atual",()=>{
  assert.match(html,/function buildOceanSeaweedTileCache\(stage=oceanThemeIndex\(\)\)/);
- assert.match(html,/if\(oceanSeaweedTileCache\[stage\]\)return/);
+ assert.match(html,/if\(oceanSeaweedTileCache\[stage\]\)return Promise\.resolve\(oceanSeaweedTileCache\[stage\]\)/);
  assert.match(html,/buildOceanSeaweedTileCache\(stage\)/);
 });
 test("partículas pequenas dos blocos destrutíveis são maiores, mais brancas e pré-renderizadas",()=>{
@@ -100,4 +100,23 @@ test("partículas pequenas dos blocos destrutíveis são maiores, mais brancas e
  assert.match(html,/const alpha=\(\.74\*\(1-rise\*\.72\)\)/);
  assert.match(html,/ctx\.drawImage\(oceanSmallBubbleSprite,bx-radius,by-radius,radius\*2,radius\*2\)/);
  assert.doesNotMatch(html,/createRadialGradient\(bx-radius/);
+});
+
+test("o Mundo 8 prepara texturas em etapas sem travar a abertura do mapa ou a entrada na fase",()=>{
+ assert.match(html,/const oceanSeaweedBuildPromises=Array\(10\)\.fill\(null\)/);
+ assert.match(html,/if\(oceanSeaweedBuildPromises\[stage\]\)return oceanSeaweedBuildPromises\[stage\]/);
+ assert.match(html,/requestAnimationFrame\(buildNextFrame\)/);
+ assert.match(html,/buildOceanSeaweedTileCache\(selectedMapLevel-1\)/);
+ assert.match(html,/buildOceanSeaweedTileCache\(i-1\)/);
+ assert.match(html,/buildOceanSeaweedTileCache\(n-1\)\.then\(/);
+ assert.match(html,/if\(currentWorld==="ocean"&&!running\)return/);
+ assert.match(html,/oceanSeaweedMapBackgroundCache\.mapRef!==map/);
+ assert.doesNotMatch(html,/indestructibleTilePositions\.map\(tile=>tile\.x\+":"\+tile\.y\)/);
+});
+test("efeitos de bolhas reaproveitam camada e sprites carregados sob demanda",()=>{
+ assert.match(html,/oceanFloorBubbleCacheTime>=1\/30/);
+ assert.match(html,/ctx\.drawImage\(oceanFloorBubbleCanvas,0,0\)/);
+ assert.match(html,/function loadOceanSoapBubbleImage\(stage=oceanThemeIndex\(\)\)/);
+ assert.equal((html.match(/oceanSoapBubbleImages\[oceanThemeIndex\(\)\]/g)||[]).length,0);
+ assert.match(html,/const burningCrateCells=burningCrates\.length\?new Set\(/);
 });
