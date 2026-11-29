@@ -19,6 +19,7 @@ on:
       - "botões.mp3"
       - "tela floresta.jpg"
       - "android/**"
+      - "tools/optimize_runtime_performance.py"
       - ".github/workflows/gerar-apk.yml"
 
 permissions:
