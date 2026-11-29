@@ -15639,7 +15639,7 @@ h/uVzzRXSyjbIQuAM9ABRRdsv2sj/9k=
 const canvas=document.getElementById("canvas"),ctx=canvas.getContext("2d");
 const W=960,H=640,TILE=48,COLS=19,ROWS=13,ox=(W-COLS*TILE)/2,oy=(H-ROWS*TILE)/2;
 const GRAPHICS_QUALITY_KEY="bomberquest-graphics-quality";
-let lastGraphicsRender=0;
+let lastGraphicsRender=0,mediumSimulationAccumulator=0;
 function detectDefaultGraphicsQuality(){
  try{
   const ramGB=window.BombardeiroAndroid&&typeof window.BombardeiroAndroid.getTotalRamGB==="function"?Number(window.BombardeiroAndroid.getTotalRamGB()):0;
@@ -15676,7 +15676,11 @@ function setGraphicsQuality(value){
 }
 const backgroundCanvas=document.createElement("canvas");backgroundCanvas.width=W;backgroundCanvas.height=H;const backgroundCtx=backgroundCanvas.getContext("2d");let backgroundTheme=null;
 const staticFloorCanvas=document.createElement("canvas");staticFloorCanvas.width=W;staticFloorCanvas.height=H;const staticFloorCtx=staticFloorCanvas.getContext("2d");
-const staticRowCanvases=Array.from({length:ROWS},()=>{const c=document.createElement("canvas");c.width=W;c.height=TILE;return c});const staticRowCtx=staticRowCanvases.map(c=>c.getContext("2d"));const indestructibleTilePositions=[],destructibleTilePositions=[];const enemyDrawRows=Array.from({length:ROWS},()=>[]);
+const staticRowCanvases=Array.from({length:ROWS},()=>{const c=document.createElement("canvas");c.width=W;c.height=TILE;return c});const staticRowCtx=staticRowCanvases.map(c=>c.getContext("2d"));const indestructibleTilePositions=[],destructibleTilePositions=[];
+const enemyDrawRows=Array.from({length:ROWS},()=>[]);
+const drawRowBuckets={crates:Array.from({length:ROWS},()=>[]),coins:Array.from({length:ROWS},()=>[]),spiders:Array.from({length:ROWS},()=>[]),chests:Array.from({length:ROWS},()=>[]),bombs:Array.from({length:ROWS},()=>[]),flames:Array.from({length:ROWS},()=>[]),templeWaves:Array.from({length:ROWS},()=>[]),enemies:enemyDrawRows};
+function clearDrawRowBuckets(){for(const rows of Object.values(drawRowBuckets))for(const row of rows)row.length=0}
+function addDrawRowItem(rows,item,y){const row=Math.floor(y);if(row>=0&&row<ROWS)rows[row].push(item)}
 // Sprite de caixa em chamas pré-renderizado uma única vez.
 const BURNING_CRATE_FRAMES=8;const burningCrateCanvases=Array.from({length:10},()=>Array.from({length:BURNING_CRATE_FRAMES},()=>{const c=document.createElement("canvas");c.width=64;c.height=64;return c}));let burningCrateReady=false;const burningCrates=[];const themedSpriteSheets=Array(10).fill(null);let cachedTileThemeIndex=-1;
 // Camadas do portal pré-renderizadas: gradientes e brilhos pesados não são recriados a cada quadro.
@@ -16847,7 +16851,7 @@ function drawTempleBruteSmokeCell(cell){
  const px=ox+(cell.x+.5)*TILE,py=oy+(cell.y+.5)*TILE,age=cell.age||0,life=cell.life||.72,progress=Math.max(0,Math.min(1,age/life)),phase=cell.phase||0;
  const scale=cell.isTempleElite?.56+progress*1.02+Math.sin(phase+gameClock*3)*.025:.42+progress*.92+Math.sin(phase+gameClock*3)*.025,fade=Math.pow(Math.sin(Math.PI*progress),.72)*(cell.isTempleElite?.96:.82);
  const sprite=cache[(Math.floor(phase*7)+cell.x+cell.y+3)%3],size=TILE*(cell.isTempleElite?1.85:1.55)*scale;
- ctx.save();if(cell.isTempleElite){ctx.globalCompositeOperation="lighter";ctx.shadowColor="#ffd700";ctx.shadowBlur=18}ctx.globalAlpha=fade;ctx.drawImage(sprite,px-size/2,py-size/2,size,size);ctx.restore();
+ ctx.save();if(cell.isTempleElite&&!isMediumGraphics()){ctx.globalCompositeOperation="lighter";ctx.shadowColor="#ffd700";ctx.shadowBlur=18}ctx.globalAlpha=fade;ctx.drawImage(sprite,px-size/2,py-size/2,size,size);ctx.restore();
 }
 function updateEnemies(dt){
  const danger=getAllBombDangerCells();
@@ -17884,7 +17888,7 @@ function drawEnemyFace(e,color,helmetColor,deathProgress=0){
  ctx.save();ctx.globalAlpha=.34*deathAlpha;ctx.fillStyle="#000";ctx.beginPath();ctx.ellipse(px,groundY+14,15*(1-bob*.025)*deathScale,6*(1-bob*.025)*deathScale,0,0,Math.PI*2);ctx.fill();ctx.restore();
  const tilt=hurt?Math.sin(gameClock*38)*.045:Math.sin(gameClock*2.8+e.x)*.018;ctx.save();ctx.globalAlpha=deathAlpha;ctx.translate(px,bodyY);ctx.rotate(tilt);ctx.scale((e.isTempleElite?1.38:1.22)*deathScale,(e.isTempleElite?1.38:1.22)*deathScale);
  // Galhos e folhas dos inimigos usam quadros pré-renderizados.
- if(currentWorld==="swamp"&&!e.isSnowman){
+ if(currentWorld==="swamp"&&!e.isSnowman&&!isMediumGraphics()){
   if(!swampEnemyBranchFrames.length)buildSwampSecondaryFrames();
   const vinePhase=gameClock*1.05+(e.x||0)*1.7+(e.y||0)*.9,tau=Math.PI*2;
   const normalized=((vinePhase%tau)+tau)%tau,branchFrame=Math.floor(normalized*SWAMP_TENDRIL_FRAMES/tau);
@@ -17944,8 +17948,8 @@ function drawEnemyFace(e,color,helmetColor,deathProgress=0){
   ctx.fillStyle="#eea044";ctx.beginPath();ctx.moveTo(0,-16);ctx.lineTo(9,-14);ctx.lineTo(0,-12.5);ctx.closePath();ctx.fill();
  }else if(e.isMushroom){const mp=currentWorld==="temples"&&level>=1&&level<=9?TEMPLE_MUSHROOM_ENEMY_PALETTE:null;ctx.fillStyle=mp?mp.body:currentWorld==="volcano"?"#8f351d":currentWorld==="desert"?"#8b7b38":currentWorld==="ice"?"#7cc9df":currentWorld==="forest"?"#315d37":currentWorld==="swamp"?"#596b32":"#167c39";ctx.strokeStyle=mp?mp.bodyEdge:"transparent";ctx.lineWidth=1.2;ctx.beginPath();ctx.ellipse(0,5,8,11,0,0,Math.PI*2);ctx.fill();if(mp)ctx.stroke();ctx.fillStyle=mp?mp.cap:currentWorld==="volcano"?"#e87927":currentWorld==="desert"?"#b4a34e":currentWorld==="ice"?"#b8f5ff":currentWorld==="forest"?"#4e8a45":currentWorld==="swamp"?"#9eaa45":"#27c957";ctx.beginPath();ctx.moveTo(-17,-3);ctx.quadraticCurveTo(-15,-17,0,-18);ctx.quadraticCurveTo(15,-17,17,-3);ctx.quadraticCurveTo(0,3,-17,-3);ctx.fill();if(mp){ctx.strokeStyle=mp.capEdge;ctx.lineWidth=1.35;ctx.stroke()}ctx.fillStyle=mp?mp.spot:currentWorld==="forest"?"#b7cc79":"#9affaa";ctx.beginPath();ctx.ellipse(-6,-12,4,2,-.35,0,Math.PI*2);ctx.fill();if(mp){ctx.fillStyle=mp.highlight;ctx.beginPath();ctx.ellipse(5,-9,2.5,1.35,.3,0,Math.PI*2);ctx.fill()}}
  else{if(hasTempleArmor){const bodyGradient=ctx.createRadialGradient(-5,-8,2,0,1,19);bodyGradient.addColorStop(0,templePalette.light);bodyGradient.addColorStop(.48,templePalette.body);bodyGradient.addColorStop(.82,templePalette.crown);bodyGradient.addColorStop(1,templePalette.shadow);ctx.fillStyle=bodyGradient}else ctx.fillStyle=color;ctx.beginPath();ctx.arc(0,0,15,0,Math.PI*2);ctx.fill();if(hasTempleArmor){ctx.strokeStyle=templePalette.shadow;ctx.lineWidth=1.15;ctx.stroke();ctx.strokeStyle=templePalette.light;ctx.lineWidth=1.05;ctx.beginPath();ctx.arc(-2,-3,10.5,Math.PI*1.05,Math.PI*1.85);ctx.stroke()}if(e.isBuilder){ctx.fillStyle="#000000";for(const pebble of [[-10,4,2.1],[-6,11,1.7],[8,5,2.2],[10,-3,1.6],[1,12,1.8],[-12,-4,1.5]]){ctx.beginPath();ctx.arc(pebble[0],pebble[1],pebble[2],0,Math.PI*2);ctx.fill()}ctx.fillStyle=helmetColor;ctx.beginPath();ctx.moveTo(-14,-5);ctx.lineTo(-11,-13);ctx.quadraticCurveTo(0,-20,11,-13);ctx.lineTo(14,-5);ctx.closePath();ctx.fill();ctx.fillRect(-16,-5,32,3);ctx.fillStyle="#ffe39a";ctx.fillRect(-5,-13,10,2)}else if(hasTempleArmor){const crownGradient=ctx.createLinearGradient(0,-18,0,-2);crownGradient.addColorStop(0,templePalette.light);crownGradient.addColorStop(.38,templePalette.crown);crownGradient.addColorStop(1,templePalette.shadow);ctx.fillStyle=crownGradient;ctx.beginPath();ctx.arc(0,-5,12,Math.PI,0);ctx.lineTo(12,-4);ctx.quadraticCurveTo(0,1,-12,-4);ctx.closePath();ctx.fill();ctx.strokeStyle=templePalette.deep;ctx.lineWidth=.85;ctx.stroke();ctx.strokeStyle=templePalette.light;ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(-4.5,-9,4,1.8,-.4,0,Math.PI*2);ctx.stroke()}else if(!e.isHorned){ctx.fillStyle=helmetColor;ctx.beginPath();ctx.arc(0,-5,12,Math.PI,0);ctx.lineTo(12,-4);ctx.quadraticCurveTo(0,1,-12,-4);ctx.closePath();ctx.fill();ctx.fillStyle="#ffffff55";ctx.beginPath();ctx.ellipse(-5,-9,4,2,-.4,0,Math.PI*2);ctx.fill()}}
- if(hasTempleArmor)drawTempleCommonEnemyDetails(e,templePalette);
- if(currentWorld==="forest")drawForestEnemyDetails(e);
+ if(hasTempleArmor&&!isMediumGraphics())drawTempleCommonEnemyDetails(e,templePalette);
+ if(currentWorld==="forest"&&!isMediumGraphics())drawForestEnemyDetails(e);
  if(hurt){ctx.strokeStyle="#24101b";ctx.lineWidth=2.4;ctx.lineCap="round";for(const eyeX of [-5.5,5.5]){ctx.beginPath();ctx.moveTo(eyeX-2.2,-2.5+faceYOffset);ctx.lineTo(eyeX+2.2,1.8+faceYOffset);ctx.moveTo(eyeX+2.2,-2.5+faceYOffset);ctx.lineTo(eyeX-2.2,1.8+faceYOffset);ctx.stroke()}}
  else{const eyeShiftX=facingX*2,eyeShiftY=facingY*2;ctx.fillStyle="#fff";ctx.beginPath();ctx.ellipse(-5.5+eyeShiftX,-1+eyeShiftY+faceYOffset,3.3,4.1,0,0,Math.PI*2);ctx.ellipse(5.5+eyeShiftX,-1+eyeShiftY+faceYOffset,3.3,4.1,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#24101b";ctx.beginPath();ctx.arc(-5.5+eyeShiftX+facingX*.8,-1+eyeShiftY+facingY*.8+faceYOffset,1.9,0,Math.PI*2);ctx.arc(5.5+eyeShiftX+facingX*.8,-1+eyeShiftY+facingY*.8+faceYOffset,1.9,0,Math.PI*2);ctx.fill()}
  ctx.strokeStyle="#24101b";ctx.lineWidth=2.5;ctx.lineCap="round";
@@ -17965,7 +17969,7 @@ function drawSnowmanBreath(e){
  if(!ux&&!uy)return;
  const px=-uy,py=ux,phase=gameClock*8;
  ctx.save();ctx.globalCompositeOperation="lighter";
- for(let i=0;i<11;i++){
+ for(let i=0;i<(isMediumGraphics()?4:11);i++){
   const travel=((gameClock*1.9+i*.091)%1),spread=Math.sin(gameClock*5+i*2.17)*3.8;
   const x=sx+ux*(10+travel*35)+px*spread,y=sy+uy*(10+travel*35)+py*spread;
   const size=1.8+(i%3)*.48,angle=Math.atan2(uy,ux)+Math.sin(phase+i*1.7)*.55;
@@ -17985,7 +17989,7 @@ function drawEnemy(e){
  if(currentWorld==="temples"&&level>=1&&level<=9){const p=e.isBrute?(e.isTempleElite?TEMPLE_ELITE_ENEMY_PALETTE:TEMPLE_BRUTE_ENEMY_PALETTE):e.isHunter?templeHunterEnemyPalette(e):e.isHorned?templeHornedEnemyPalette(e):(!e.isSnowman&&!e.isBuilder&&!e.isMushroom?templeCommonEnemyPalette():null);if(p){bodyColor=p.body;helmetColor=p.crown}}
  if(currentWorld==="ocean"){const t=oceanThemes[oceanThemeIndex()];bodyColor=e.isSnowman?"#eaffff":e.isBuilder?"#d7b77b":e.isMushroom?"#9cdb91":e.isBrute?"#f0a0c5":e.isHorned?t.accent:e.isHunter?"#75e1dc":t.wall[1];helmetColor=e.isSnowman?"#73d8ef":e.isBuilder?t.near:e.isMushroom?t.far:e.isBrute?t.near:e.isHorned?t.near:e.isHunter?t.accent:t.far}
  if(e.hitFlash>0&&Math.sin(gameClock*65)>.25){bodyColor=e.isHorned&&e.isEnraged?"#ff6262":"#ef7777";helmetColor="#a92727"}
- if((e.isSnowman||e.isHunter||e.isHorned||e.isBuilder)&&!isDying){ctx.save();ctx.globalAlpha=e.isSnowman?.38+.16*Math.sin(gameClock*9):e.isBuilder?.42+.16*Math.sin(gameClock*9):e.isHorned?.32+.12*Math.sin(gameClock*8):.45+.2*Math.sin(gameClock*9);ctx.strokeStyle=e.isSnowman?"#8deaff":e.isBuilder?"#ffd36a":currentWorld==="temples"&&e.isHunter?(e.mode==="chase"||e.alert>0?"#ffe09a":"#5de0d0"):currentWorld==="temples"&&e.isHorned?(e.isEnraged?"#f3bd79":"#d8b5ee"):currentWorld==="volcano"?(e.isHorned?"#ff8b48":"#ff9d5b"):e.isHorned?(e.isEnraged?"#ff6b55":"#65baff"):currentWorld==="diamonds"?currentForestTheme().glow:currentWorld==="forest"?"#8cc77b":"#d78aff";ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(px,py-(e.isSnowman?5:0),e.isSnowman?28:20,0,Math.PI*2);ctx.stroke();ctx.restore()}
+ if(!isMediumGraphics()&&(e.isSnowman||e.isHunter||e.isHorned||e.isBuilder)&&!isDying){ctx.save();ctx.globalAlpha=e.isSnowman?.38+.16*Math.sin(gameClock*9):e.isBuilder?.42+.16*Math.sin(gameClock*9):e.isHorned?.32+.12*Math.sin(gameClock*8):.45+.2*Math.sin(gameClock*9);ctx.strokeStyle=e.isSnowman?"#8deaff":e.isBuilder?"#ffd36a":currentWorld==="temples"&&e.isHunter?(e.mode==="chase"||e.alert>0?"#ffe09a":"#5de0d0"):currentWorld==="temples"&&e.isHorned?(e.isEnraged?"#f3bd79":"#d8b5ee"):currentWorld==="volcano"?(e.isHorned?"#ff8b48":"#ff9d5b"):e.isHorned?(e.isEnraged?"#ff6b55":"#65baff"):currentWorld==="diamonds"?currentForestTheme().glow:currentWorld==="forest"?"#8cc77b":"#d78aff";ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(px,py-(e.isSnowman?5:0),e.isSnowman?28:20,0,Math.PI*2);ctx.stroke();ctx.restore()}
  drawEnemyFace(e,bodyColor,helmetColor,deathProgress);
  if(e.isSnowman&&!isDying)drawSnowmanBreath(e);
  if((e.isSnowman||e.isHunter||e.isHorned||e.isBuilder||e.isBrute)&&!isDying){const barWidth=34,barHeight=5,barX=px-barWidth/2,barY=py-(e.isSnowman?43:e.isBrute?36:31);ctx.fillStyle="#160d20";ctx.fillRect(barX-1,barY-1,barWidth+2,barHeight+2);ctx.fillStyle="#57252c";ctx.fillRect(barX,barY,barWidth,barHeight);const ratio=Math.max(0,e.hp/e.maxHp);ctx.fillStyle=e.isSnowman?(ratio>.66?"#a5edff":ratio>.33?"#64c9f2":"#3c8dbf"):e.isBrute?(ratio>.5?"#b9f5e8":ratio>.25?"#7ed7c8":"#4b9e9c"):e.isBuilder?(ratio>.66?"#f5d36c":ratio>.33?"#e6a83e":"#ff6555"):ratio>.5?"#65ed78":"#ff5555";ctx.fillRect(barX,barY,barWidth*ratio,barHeight);ctx.strokeStyle="#ffffffaa";ctx.lineWidth=1;ctx.strokeRect(barX-.5,barY-.5,barWidth+1,barHeight+1)}
@@ -18033,7 +18037,7 @@ function buildTreasureVisualCache(){
  treasureChestBodyCanvas=body;treasureChestLidCanvas=lid;treasureAuraCanvas=aura;treasureGoldSparkCanvas=spark;treasureBlueFlameCanvas=flame;treasureBlueCoinCanvas=coin;treasureRedCoinCanvas=redCoin;treasureVisualsReady=true;
 }
 function spawnTreasureEffect(x,y,kind){
- const count=kind==="reveal"?24:kind==="burst"?30:7,particles=[];
+ const count=isMediumGraphics()?(kind==="reveal"?9:kind==="burst"?11:4):(kind==="reveal"?24:kind==="burst"?30:7),particles=[];
  for(let i=0;i<count;i++){
   const angle=(Math.PI*2*i/count)+(Math.random()-.5)*.28,speed=kind==="reveal"?.8+Math.random()*1.5:kind==="burst"?.7+Math.random()*2.1:.45+Math.random()*1.05;
   particles.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed-(kind==="reveal"?.55:kind==="burst"?.25:.35),size:kind==="hit"?1.5+Math.random()*1.2:2+Math.random()*2.8,life:kind==="reveal"?.85+Math.random()*.55:kind==="burst"?.75+Math.random()*.5:.28+Math.random()*.18,t:0});
@@ -18043,7 +18047,7 @@ function spawnTreasureEffect(x,y,kind){
 function updateTreasureEffects(dt){
  for(const chest of treasureChests){
   chest.sparkTimer=(chest.sparkTimer||0)+dt;
-  while(chest.sparkTimer>=.055&&chest.ambientParticles.length<18){chest.sparkTimer-=.055;const a=Math.random()*Math.PI*2,r=17+Math.random()*17;chest.ambientParticles.push({x:Math.cos(a)*r,y:Math.sin(a)*r-3,vx:(Math.random()-.5)*12,vy:-16-Math.random()*24,size:2.2+Math.random()*3.2,life:.7+Math.random()*.65,t:0,white:Math.random()<.48})}
+  while(chest.sparkTimer>=.055&&chest.ambientParticles.length<(isMediumGraphics()?6:18)){chest.sparkTimer-=.055;const a=Math.random()*Math.PI*2,r=17+Math.random()*17;chest.ambientParticles.push({x:Math.cos(a)*r,y:Math.sin(a)*r-3,vx:(Math.random()-.5)*12,vy:-16-Math.random()*24,size:2.2+Math.random()*3.2,life:.7+Math.random()*.65,t:0,white:Math.random()<.48})}
   for(let i=chest.ambientParticles.length-1;i>=0;i--){const p=chest.ambientParticles[i];p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy-=3*dt;p.vx*=Math.max(0,1-.7*dt);if(p.t>=p.life)chest.ambientParticles.splice(i,1)}
  }
  for(let i=treasureEffects.length-1;i>=0;i--){
@@ -18425,10 +18429,15 @@ function draw(){
  // A seleção de fases usa sua própria interface; não desenhe o jogo oculto.
  if(currentWorld==="ocean"&&!running)return;
  if(cachedTileThemeIndex!==Math.max(0,Math.min(9,level-1))&&map&&map.length)rebuildStaticMapCache();
- if(currentWorld==="volcano"){
-  for(const row of enemyDrawRows)row.length=0;
-  for(const enemy of enemies){const row=Math.floor(enemy.y);if(row>=0&&row<ROWS&&((enemy.alive)||(enemy.deathTimer||0)>0))enemyDrawRows[row].push(enemy)}
- }
+ clearDrawRowBuckets();
+ for(const crate of burningCrates)if(currentWorld!=="desert"&&currentWorld!=="volcano")addDrawRowItem(drawRowBuckets.crates,crate,crate.y);
+ for(const coin of coinsOnMap)addDrawRowItem(drawRowBuckets.coins,coin,coin.y);
+ for(const disguise of spiderDisguises)addDrawRowItem(drawRowBuckets.spiders,disguise,disguise.renderY??disguise.y);
+ for(const chest of treasureChests)addDrawRowItem(drawRowBuckets.chests,chest,chest.y);
+ for(const bomb of bombs)addDrawRowItem(drawRowBuckets.bombs,bomb,bomb.y);
+ for(const flame of flames)addDrawRowItem(drawRowBuckets.flames,flame,flame.y);
+ for(const enemy of enemies)if(enemy.alive||(enemy.deathTimer||0)>0)addDrawRowItem(enemyDrawRows,enemy,enemy.y);
+ if(currentWorld==="temples")for(const wave of templeBruteFireWaves)for(const cell of wave.cells)addDrawRowItem(drawRowBuckets.templeWaves,cell,cell.y);
  ctx.clearRect(0,0,W,H);
  if(backgroundTheme!==currentForestTheme()){drawForestBackground(backgroundCtx);backgroundTheme=currentForestTheme()}
  ctx.drawImage(backgroundCanvas,0,0);
@@ -18460,10 +18469,15 @@ function draw(){
  drawTreasureEffects();
  drawDiamondChargerParticles();
  for(let y=0;y<ROWS;y++){
-  for(const crate of burningCrates)if(crate.y===y&&currentWorld!=="desert"&&currentWorld!=="volcano")drawBurningCrate(crate);
-  if(exit.y===y)drawExit();for(const c of coinsOnMap)if(Math.floor(c.y)===y)drawCoin(c);for(const d of spiderDisguises)if(Math.floor(d.renderY??d.y)===y)drawSpiderDisguise(d);for(const chest of treasureChests)if(chest.y===y)drawTreasureChest(chest);for(const b of bombs)if(Math.floor(b.y)===y){drawBomb(b);drawTempleForegroundGrass(b.x+.5,b.y+.5,b.animTime||0)}for(const f of flames)if(f.y===y)drawFlame(f);if(currentWorld==="temples")for(const wave of templeBruteFireWaves)for(const cell of wave.cells)if(cell.y===y)drawTempleBruteSmokeCell(cell);
-  if(currentWorld==="volcano"){for(const e of enemyDrawRows[y]){drawEnemy(e);if(!e.isBuilder&&!e.isHunter&&!e.isHorned&&!e.isMushroom&&!e.isSnowman)drawTempleForegroundGrass(e.x,e.y,e.x*17+e.y)}}
-  else{for(const e of enemies){if(Math.floor(e.y)!==y)continue;if(!e.alive&&(e.deathTimer||0)<=0)continue;drawEnemy(e);if(!e.isBuilder&&!e.isHunter&&!e.isHorned&&!e.isMushroom&&!e.isSnowman)drawTempleForegroundGrass(e.x,e.y,e.x*17+e.y)}}
+  for(const crate of drawRowBuckets.crates[y])drawBurningCrate(crate);
+  if(exit.y===y)drawExit();
+  for(const coin of drawRowBuckets.coins[y])drawCoin(coin);
+  for(const disguise of drawRowBuckets.spiders[y])drawSpiderDisguise(disguise);
+  for(const chest of drawRowBuckets.chests[y])drawTreasureChest(chest);
+  for(const bomb of drawRowBuckets.bombs[y]){drawBomb(bomb);drawTempleForegroundGrass(bomb.x+.5,bomb.y+.5,bomb.animTime||0)}
+  for(const flame of drawRowBuckets.flames[y])drawFlame(flame);
+  for(const cell of drawRowBuckets.templeWaves[y])drawTempleBruteSmokeCell(cell);
+  for(const enemy of enemyDrawRows[y]){drawEnemy(enemy);if(!enemy.isBuilder&&!enemy.isHunter&&!enemy.isHorned&&!enemy.isMushroom&&!enemy.isSnowman)drawTempleForegroundGrass(enemy.x,enemy.y,enemy.x*17+enemy.y)}
   if(Math.floor(player.y)===y&&(player.inv<=0||Math.floor(gameClock*12)%2===0||player.hurtTimer>0)){drawPlayer();drawTempleForegroundGrass(player.x,player.y,player.x*13+player.y)}
  }
  drawDirtParticles();drawWaterParticles();drawOceanBubbleBurstParticles();
@@ -18816,7 +18830,14 @@ allEnemiesDefeated=function(){return swampLogAllEnemiesBase()};
 /* INICIALIZAÇÃO */
 loadControls();loadProgress();buildPortalVisualCache();selectedMapLevel=1;newLevel();
 running=false;paused=true;$("hud").style.display="none";$("controls").style.display="none";startIntroSplash();
-requestAnimationFrame(function loop(t){const dt=Math.min(.035,(t-lastTime)/1000||0);lastTime=t;update(dt);draw();requestAnimationFrame(loop)});
+requestAnimationFrame(function loop(t){
+ const dt=Math.min(.035,(t-lastTime)/1000||0);lastTime=t;
+ if(isMediumGraphics()){
+  mediumSimulationAccumulator=Math.min(mediumSimulationAccumulator+dt,2/30);
+  while(mediumSimulationAccumulator>=1/30){update(1/30);mediumSimulationAccumulator-=1/30}
+ }else{mediumSimulationAccumulator=0;update(dt)}
+ draw();requestAnimationFrame(loop)
+});
 
 /* MUNDO 2 — DESERTO: mantém as mesmas regras e IA da Floresta. */
 
