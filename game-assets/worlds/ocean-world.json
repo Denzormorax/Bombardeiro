@@ -10,8 +10,8 @@
     "indestructibleBlock",
     "destructibleBlock"
   ],
-  "rendering": "Desenhar o piso e os efeitos de bolhas ascendentes primeiro; os blocos indestrutíveis são preenchidos por texturas quadradas de algas animadas com sangria de 5 px no topo e nas laterais; bolhas destrutíveis e demais elementos de cenário em seguida; personagens, inimigos, bombas e entidades sempre em primeiro plano.",
-  "performance": "Carregar o atlas SVG e os PNGs APNG uma única vez; preparar os dez sprites de bolha em cache; criar posições de bolhas somente ao montar o mapa; atualizar apenas o deslocamento vertical da bolha, sem animar a sombra; não gerar partículas ou gradientes pesados por quadro. As spritesheets PNG das algas são carregadas uma única vez e reutilizadas em cache; posições decorativas são criadas somente ao montar o mapa. As texturas de algas são pré-renderizadas em cache uma única vez: dez paletas, quatro variantes e doze quadros por variante. Cada bloco seleciona um quadro já pronto, sem gerar gradientes ou partículas durante a animação.",
+  "rendering": "Desenhar primeiro o piso com a textura exclusiva da fase e os reflexos solares subaquáticos; depois os efeitos de bolhas ascendentes, blocos indestrutíveis e bolhas destrutíveis; personagens, inimigos, bombas e entidades sempre em primeiro plano.",
+  "performance": "Carregar os dez SVGs de piso uma única vez e rasterizar em cache um canvas contínuo por fase, evitando emendas e trabalho repetido por quadro. Construir somente o cache de algas da fase atual (4 variantes x 12 quadros), em vez de gerar as dez fases na primeira entrada; reutilizar quadros prontos. Partículas pequenas dos blocos usam um sprite branco pré-renderizado, sem criar gradientes radiais por quadro. Posições das bolhas do piso são criadas somente ao montar o mapa. Manter qualidade, animações e efeitos visuais.",
   "ambientEffects": {
     "floorBubbles": {
       "asset": "game-assets/sprites/ocean_bubbles_animated.png",
@@ -210,5 +210,34 @@
       },
       "bossPhase": true
     }
-  ]
+  ],
+  "floorAssets": [
+    "game-assets/sprites/ocean_floor_phase_01.svg",
+    "game-assets/sprites/ocean_floor_phase_02.svg",
+    "game-assets/sprites/ocean_floor_phase_03.svg",
+    "game-assets/sprites/ocean_floor_phase_04.svg",
+    "game-assets/sprites/ocean_floor_phase_05.svg",
+    "game-assets/sprites/ocean_floor_phase_06.svg",
+    "game-assets/sprites/ocean_floor_phase_07.svg",
+    "game-assets/sprites/ocean_floor_phase_08.svg",
+    "game-assets/sprites/ocean_floor_phase_09.svg",
+    "game-assets/sprites/ocean_floor_phase_10.svg"
+  ],
+  "groundTexture": {
+    "type": "phase_specific_solar_caustics",
+    "assets": [
+      "game-assets/sprites/ocean_floor_phase_01.svg",
+      "game-assets/sprites/ocean_floor_phase_02.svg",
+      "game-assets/sprites/ocean_floor_phase_03.svg",
+      "game-assets/sprites/ocean_floor_phase_04.svg",
+      "game-assets/sprites/ocean_floor_phase_05.svg",
+      "game-assets/sprites/ocean_floor_phase_06.svg",
+      "game-assets/sprites/ocean_floor_phase_07.svg",
+      "game-assets/sprites/ocean_floor_phase_08.svg",
+      "game-assets/sprites/ocean_floor_phase_09.svg",
+      "game-assets/sprites/ocean_floor_phase_10.svg"
+    ],
+    "rendering": "Textura contínua em escala do mapa por fase; cada bloco de chão recorta sua região do mesmo canvas para evitar emendas entre tiles. Inclui água, leito marinho e reflexos ondulados de luz solar.",
+    "cache": "Um canvas por fase, preparado uma única vez e reutilizado até a fase ou dimensões do mapa mudarem."
+  }
 }
