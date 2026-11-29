@@ -15639,7 +15639,8 @@ const staticFloorCanvas=document.createElement("canvas");staticFloorCanvas.width
 const staticRowCanvases=Array.from({length:ROWS},()=>{const c=document.createElement("canvas");c.width=W;c.height=TILE;return c});const staticRowCtx=staticRowCanvases.map(c=>c.getContext("2d"));const indestructibleTilePositions=[],destructibleTilePositions=[];
 const enemyDrawRows=Array.from({length:ROWS},()=>[]);
 const drawRowBuckets={crates:Array.from({length:ROWS},()=>[]),coins:Array.from({length:ROWS},()=>[]),spiders:Array.from({length:ROWS},()=>[]),chests:Array.from({length:ROWS},()=>[]),bombs:Array.from({length:ROWS},()=>[]),flames:Array.from({length:ROWS},()=>[]),templeWaves:Array.from({length:ROWS},()=>[]),enemies:enemyDrawRows};
-function clearDrawRowBuckets(){for(const rows of Object.values(drawRowBuckets))for(const row of rows)row.length=0}
+const drawRowBucketGroups=Object.values(drawRowBuckets);
+function clearDrawRowBuckets(){for(const rows of drawRowBucketGroups)for(const row of rows)row.length=0}
 function addDrawRowItem(rows,item,y){const row=Math.floor(y);if(row>=0&&row<ROWS)rows[row].push(item)}
 // Sprite de caixa em chamas pré-renderizado uma única vez.
 const BURNING_CRATE_FRAMES=8;const burningCrateCanvases=Array.from({length:10},()=>Array.from({length:BURNING_CRATE_FRAMES},()=>{const c=document.createElement("canvas");c.width=64;c.height=64;return c}));let burningCrateReady=false;const burningCrates=[];const themedSpriteSheets=Array(10).fill(null);let cachedTileThemeIndex=-1;
@@ -15919,6 +15920,7 @@ let playerDeathAnimation=null,screenFadeAlpha=0;
 let basePlayerSpeed=3.6,maxBombs=1,firePower=1,activeBombs=0,bombCooldown=0;
 let bombPowerUps=0,firePowerUps=0,speedPowerUps=0,pushBombOwned=false,heartPurchases=0;
 let gameClock=0,lastTime=0,exit={x:-1,y:-1,found:false,spawnTime:0};
+const expiredBombScratch=[];
 let move={x:0,y:0},keys={},pointerMove=null,levelTransition=false,portalEnterStart=0,shopReturnPaused=false,menuReturn="main";
 let selectedMapLevel=1,mapMoveTimer=null;
 const controlSettings={moveType:"stick",moveSize:145,bombSize:82,pauseSize:48,positions:{},layoutVersion:2};
@@ -16823,6 +16825,7 @@ function drawTempleBruteSmokeCell(cell){
 function updateEnemies(dt){
  const danger=getAllBombDangerCells();
  for(const enemy of enemies){
+  if(!enemy||enemy.isSwampLog||enemy.isBlueFlame||enemy.isSwampGhost||enemy.isSpider||enemy.isForestWorm||enemy.isDesertWhirlwind||enemy.isDiamondCharger||enemy.isCrystalBomb||enemy._diamondPortalTransit)continue;
   if(!enemy.alive){enemy.deathTimer=Math.max(0,(enemy.deathTimer||0)-dt);continue}
   enemy.hitFlash=Math.max(0,enemy.hitFlash-dt);
   enemy.hurtTimer=Math.max(0,(enemy.hurtTimer||0)-dt);
@@ -17205,7 +17208,7 @@ function updatePlayer(dt){
  updatePlayerBlink(dt,playerMoving);
  if(pushBombOwned&&tryPushBomb(dx,dy)){collectCoins();checkWin();return}
  moveEntity(player,dx*player.speed*dt,dy*player.speed*dt,PLAYER_RADIUS,"player");applyTempleGrassFireContact(player,PLAYER_RADIUS,true);collectCoins();
- for(const e of enemies)if(e.alive&&!e.burrowing&&!(e.isDiamondCharger&&(e.diamondState==="stunned"||e.diamondState==="impact"))&&distance(e.x,e.y,player.x,player.y)<.43&&player.inv<=0){hurtPlayer();break}checkWin();
+ for(const e of enemies)if(e.alive&&!e.burrowing&&!e.isSwampLog&&!e.isSpider&&!(e.isDiamondCharger&&(e.diamondState==="stunned"||e.diamondState==="impact"))&&distance(e.x,e.y,player.x,player.y)<.43&&player.inv<=0){hurtPlayer();break}checkWin();
 }
 function updateWaterWalker(entity,dt,active){
  const previousX=entity._previousX,previousY=entity._previousY;
@@ -17385,8 +17388,22 @@ function update(dt){
   }
   if(b.whirlwind){const w=b.whirlwind;w.t+=dt;if(!w.moved&&w.t>=w.duration*.5){b.x=w.toX;b.y=w.toY;w.moved=true}if(w.t>=w.duration)delete b.whirlwind}else b.t-=dt;
  }
- const exploding=bombs.filter(b=>b.t<=0);bombs=bombs.filter(b=>b.t>0);for(const b of exploding)explode(b);if(playerDeathAnimation)return;
- for(const f of flames){f.t-=dt;f.age=(f.age||0)+dt}flames=flames.filter(f=>f.t>0);
+ expiredBombScratch.length=0;
+ let activeBombWrite=0;
+ for(let i=0;i<bombs.length;i++){
+  const bomb=bombs[i];
+  if(bomb.t<=0)expiredBombScratch.push(bomb);
+  else bombs[activeBombWrite++]=bomb;
+ }
+ bombs.length=activeBombWrite;
+ for(let i=0;i<expiredBombScratch.length;i++)explode(expiredBombScratch[i]);
+ if(playerDeathAnimation)return;
+ let activeFlameWrite=0;
+ for(let i=0;i<flames.length;i++){
+  const flame=flames[i];flame.t-=dt;flame.age=(flame.age||0)+dt;
+  if(flame.t>0)flames[activeFlameWrite++]=flame;
+ }
+ flames.length=activeFlameWrite;
  if(currentWorld==="temples")updateTempleGrassFire(dt);
   for(const c of burningCrates)c.t-=dt;for(let i=burningCrates.length-1;i>=0;i--)if(burningCrates[i].t<=0)burningCrates.splice(i,1);
  flameBuckets.clear();
@@ -18723,11 +18740,9 @@ const swampLogNewLevelBase=newLevel;
 newLevel=function(preservePowerUps=false){swampLogNewLevelBase(preservePowerUps);swampLogSpawn()};
 const swampLogUpdateEnemiesBase=updateEnemies;
 updateEnemies=function(dt){
- const all=enemies;enemies=all.filter(e=>!e.isSwampLog);
- try{swampLogUpdateEnemiesBase(dt)}finally{enemies=all}
- if(currentWorld==="swamp"){
-  for(const log of all)if(log&&log.isSwampLog)updateSwampLog(log,dt);
- }
+ const all=enemies;
+ swampLogUpdateEnemiesBase(dt);
+ if(currentWorld==="swamp")for(const log of all)if(log&&log.isSwampLog)updateSwampLog(log,dt);
 };
 const swampLogDrawEnemyBase=drawEnemy;
 drawEnemy=function(e){if(e&&e.isSwampLog){drawSwampLog(e);return}swampLogDrawEnemyBase(e)};
@@ -18743,10 +18758,9 @@ damageEnemy=function(enemy){
 };
 const swampLogUpdatePlayerBase=updatePlayer;
 updatePlayer=function(dt){
- const all=enemies;enemies=all.filter(e=>!e.isSwampLog);
- try{swampLogUpdatePlayerBase(dt)}finally{enemies=all}
+ swampLogUpdatePlayerBase(dt);
  if(currentWorld!=="swamp"||player.inv>0)return;
- for(const log of all)if(log&&log.isSwampLog&&log.alive&&!log.burrowing&&log.phase==="surface"&&distance(log.x,log.y,player.x,player.y)<.43){hurtPlayer();break}
+ for(const log of enemies)if(log&&log.isSwampLog&&log.alive&&!log.burrowing&&log.phase==="surface"&&distance(log.x,log.y,player.x,player.y)<.43){hurtPlayer();break}
 };
 const swampLogAllEnemiesBase=allEnemiesDefeated;
 allEnemiesDefeated=function(){return swampLogAllEnemiesBase()};
@@ -19336,11 +19350,8 @@ newLevel=function(preservePowerUps=false){
 };
 const updateEnemiesBeforeBlueFlame=updateEnemies;
 updateEnemies=function(dt){
- const all=enemies,regular=all.filter(e=>!e.isBlueFlame);
- enemies=regular;
  updateEnemiesBeforeBlueFlame(dt);
- enemies=all;
- updateBlueFlameEnemies(dt);
+ if(currentWorld==="ice"&&enemies.some(e=>e&&e.isBlueFlame))updateBlueFlameEnemies(dt);
 };
 function updateBlueFlameEnemies(dt){
  const danger=getAllBombDangerCells();
@@ -20430,9 +20441,10 @@ function updateSwampGhost(g,dt,danger){
  if(g.path.length)swampGhostMove(g,dt);else{g.patrolWait-=dt;if(g.patrolWait<=0)swampGhostPath(g,danger)}
 }
 function swampGhostResolveTouchCollisions(danger){
- const active=enemies.filter(g=>g.isSwampGhost&&g.alive&&g.teleporting<=0);
- for(let i=0;i<active.length;i++)for(let j=i+1;j<active.length;j++){
-  const a=active[i],b=active[j];
+ for(let i=0;i<enemies.length;i++){
+  const a=enemies[i];if(!a||!a.isSwampGhost||!a.alive||a.teleporting>0)continue;
+  for(let j=i+1;j<enemies.length;j++){
+  const b=enemies[j];if(!b||!b.isSwampGhost||!b.alive||b.teleporting>0)continue;
   if(Math.hypot(a.x-b.x,a.y-b.y)>.48)continue;
   const destinationA=swampGhostRandomDestination(a,danger);
   if(!destinationA)continue;
@@ -20440,6 +20452,7 @@ function swampGhostResolveTouchCollisions(danger){
   if(!destinationB)continue;
   swampGhostStartTeleport(a,destinationA,true,true,true);
   swampGhostStartTeleport(b,destinationB,true,true,true);
+  }
  }
 }
 function drawSwampGhost(g){
@@ -20492,7 +20505,14 @@ damageEnemy=function(enemy){
 const swampNewLevelBase=newLevel;
 newLevel=function(preservePowerUps=false){swampNewLevelBase(preservePowerUps);if(currentWorld==="swamp"&&level>=2&&level<=9)spawnSwampGhosts()};
 const swampUpdateEnemiesBase=updateEnemies;
-updateEnemies=function(dt){const all=enemies;enemies=all.filter(e=>!e.isSwampGhost);try{swampUpdateEnemiesBase(dt)}finally{enemies=all}if(currentWorld==="swamp"){const danger=getAllBombDangerCells();for(const g of all)if(g.isSwampGhost)updateSwampGhost(g,dt,danger);swampGhostResolveTouchCollisions(danger)}};
+updateEnemies=function(dt){
+ const all=enemies;swampUpdateEnemiesBase(dt);
+ if(currentWorld==="swamp"){
+  const danger=getAllBombDangerCells();
+  for(const g of all)if(g&&g.isSwampGhost)updateSwampGhost(g,dt,danger);
+  swampGhostResolveTouchCollisions(danger);
+ }
+};
 const swampDrawEnemyBase=drawEnemy;
 drawEnemy=function(e){if(e.isSwampGhost){drawSwampGhost(e);return}if(currentWorld==="swamp"&&e.alive&&waterPuddleCells.has(cellKey(Math.floor(e.x),Math.floor(e.y)))){const y=e.y;e.y+=.045;try{swampDrawEnemyBase(e)}finally{e.y=y}return}swampDrawEnemyBase(e)};
 const swampDrawPlayerBase=drawPlayer;
@@ -20726,19 +20746,9 @@ damageEnemy=function(enemy){
 };
 const spiderUpdatePlayerBase=updatePlayer;
 updatePlayer=function(dt){
- const originalHurt=hurtPlayer;
- const allEnemies= enemies;
- // A rotina genérica não calcula dano para a aranha: isso é tratado abaixo
- // por uma única distância curta, evitando o gatilho antigo de tile adjacente.
- enemies=allEnemies.filter(enemy=>!enemy||!enemy.isSpider);
- try{
-  spiderUpdatePlayerBase(dt);
- }finally{
-  enemies=allEnemies;
-  hurtPlayer=originalHurt;
- }
- if(player.inv>0)return;
- for(const spider of allEnemies){
+ spiderUpdatePlayerBase(dt);
+ if(player.inv>0||(currentWorld!=="forest"&&currentWorld!=="swamp"))return;
+ for(const spider of enemies){
   if(!spider||!spider.isSpider||!spider.alive||spider.burrowing)continue;
   // Dano apenas no contato muito próximo entre os centros dos personagens.
   // Mantém o bote/revelação original; reduz somente a área de dano contínuo.
@@ -20775,11 +20785,11 @@ reactToNewBomb=function(newBomb=null){
 };
 const spiderUpdateEnemiesBase=updateEnemies;
 updateEnemies=function(dt){
- const all=enemies;enemies=all.filter(e=>!e.isSpider);
- try{spiderUpdateEnemiesBase(dt)}finally{enemies=all}
+ const all=enemies;spiderUpdateEnemiesBase(dt);
+ if(currentWorld!=="forest"&&currentWorld!=="swamp")return;
  spiderUpdateDisguises(dt);
- const activeSpiders=all.filter(e=>e.isSpider);
- if(activeSpiders.length){const spiderDanger=getAllBombDangerCells();for(const e of activeSpiders)spiderUpdateEnemy(e,dt,spiderDanger)}
+ let spiderDanger=null;
+ for(const e of all)if(e&&e.isSpider){if(!spiderDanger)spiderDanger=getAllBombDangerCells();spiderUpdateEnemy(e,dt,spiderDanger)}
 };
 const spiderDrawEnemyBase=drawEnemy;
 drawEnemy=function(e){if(e&&e.isSpider){drawSpider(e);return}spiderDrawEnemyBase(e)};
@@ -21290,14 +21300,11 @@ updatePlayer=function(dt){
 };
 const updateEnemiesBeforeDiamondPortals=updateEnemies;
 updateEnemies=function(dt){
- if(currentWorld!=="diamonds"){updateEnemiesBeforeDiamondPortals(dt);return;}
- const allEnemies=enemies,transiting=allEnemies.filter(e=>e&&e._diamondPortalTransit);
- if(transiting.length){
-  enemies=allEnemies.filter(e=>!e._diamondPortalTransit);
-  try{updateEnemiesBeforeDiamondPortals(dt)}finally{enemies=allEnemies;}
-  for(const enemy of transiting){const transit=enemy._diamondPortalTransit;if(transit){transit.elapsed+=dt;if(transit.elapsed>=transit.duration)enemy._diamondPortalTransit=null;}}
- }else updateEnemiesBeforeDiamondPortals(dt);
- for(const enemy of enemies){
+ updateEnemiesBeforeDiamondPortals(dt);
+ if(currentWorld!=="diamonds")return;
+ const allEnemies=enemies;
+ for(const enemy of allEnemies)if(enemy&&enemy._diamondPortalTransit){const transit=enemy._diamondPortalTransit;transit.elapsed+=dt;if(transit.elapsed>=transit.duration)enemy._diamondPortalTransit=null;}
+ for(const enemy of allEnemies){
   if(!enemy.alive||enemy.burrowing||enemy.isSwampGhost||enemy.isBlueFlame||enemy.isFlying||enemy.isFloating||enemy.isAirborne||enemy.isHovering||enemy.flying||enemy.floating||enemy.airborne||enemy.movementType==="flying"||enemy.moveType==="fly")continue;
   if(enemy._diamondPortalTransit)continue;
   checkDiamondPortal(enemy,.25,false,dt);
@@ -21505,9 +21512,8 @@ function updateDiamondCharger(enemy,dt,danger){
 const diamondChargerUpdateEnemiesBase=updateEnemies;
 updateEnemies=function(dt){
  const all=enemies;
- if(!all.some(enemy=>enemy&&enemy.isDiamondCharger)){diamondChargerUpdateEnemiesBase(dt);return}
- enemies=all.filter(enemy=>!enemy.isDiamondCharger);
- try{diamondChargerUpdateEnemiesBase(dt)}finally{enemies=all}
+ diamondChargerUpdateEnemiesBase(dt);
+ if(currentWorld!=="diamonds")return;
  let danger=null,dangerReady=false;
  for(const enemy of all)if(enemy&&enemy.isDiamondCharger){
   if(!dangerReady&&enemy.alive&&enemy.diamondState==="patrol"&&(!enemy.path||!enemy.path.length)&&enemy.patrolWait<=dt){danger=getAllBombDangerCells();dangerReady=true}
@@ -21733,9 +21739,8 @@ function checkCrystalBombDiamondPortal(enemy,dt){
 const crystalBombUpdateEnemiesBase=updateEnemies;
 updateEnemies=function(dt){
  const all=enemies;
- if(!all.some(enemy=>enemy&&enemy.isCrystalBomb)){crystalBombUpdateEnemiesBase(dt);return}
- enemies=all.filter(enemy=>!enemy.isCrystalBomb);
- try{crystalBombUpdateEnemiesBase(dt)}finally{enemies=all}
+ crystalBombUpdateEnemiesBase(dt);
+ if(currentWorld!=="diamonds")return;
  for(const enemy of all)if(enemy&&enemy.isCrystalBomb){
   if(enemy._diamondPortalTransit){const transit=enemy._diamondPortalTransit;transit.elapsed+=dt;if(transit.elapsed>=transit.duration)enemy._diamondPortalTransit=null;continue;}
   if(!enemy.alive){enemy.deathTimer=Math.max(0,(enemy.deathTimer||0)-dt);continue}
@@ -21951,8 +21956,8 @@ function resolveEnemyContactRoutes(){
   for(let j=i+1;j<all.length;j++){
    const b=all[j];
    if(!b||!b.alive||b.burrowing||b._diamondPortalTransit||b.isSwampGhost||b.isBlueFlame||b.isFlying||b.isFloating||b.isAirborne||b.isHovering||b.flying||b.floating||b.airborne)continue;
-   const minDistance=enemyCollisionRadius(a)+enemyCollisionRadius(b)+.10;
-   if(distance(a.x,a.y,b.x,b.y)>=minDistance)continue;
+   const minDistance=enemyCollisionRadius(a)+enemyCollisionRadius(b)+.10,dx=a.x-b.x,dy=a.y-b.y;
+   if(dx*dx+dy*dy>=minDistance*minDistance)continue;
    rerouteEnemyAwayFromContact(a,b,danger,all);
    if(enemyCanRerouteAfterContact(b))rerouteEnemyAwayFromContact(b,a,danger,all);
    break;
@@ -23148,9 +23153,8 @@ const specialEnemyNewLevelBase=newLevel;
 newLevel=function(preservePowerUps=false){specialEnemyNewLevelBase(preservePowerUps);specialEnemySpawn()};
 const specialEnemyUpdateEnemiesBase=updateEnemies;
 updateEnemies=function(dt){
- const all=enemies;enemies=all.filter(e=>!e.isForestWorm&&!e.isDesertWhirlwind);
- try{specialEnemyUpdateEnemiesBase(dt)}finally{enemies=all}
- updateSpecialEnemies(dt);
+ specialEnemyUpdateEnemiesBase(dt);
+ if(currentWorld==="forest"||currentWorld==="desert")updateSpecialEnemies(dt);
 };
 const specialEnemyDrawBase=drawEnemyFace;
 drawEnemyFace=function(e,color,helmetColor,deathProgress=0){
