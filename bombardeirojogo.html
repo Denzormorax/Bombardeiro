@@ -23097,7 +23097,7 @@ const oceanThemes=[
 const oceanSpriteImage=new Image(),oceanThemedSpriteSheets=Array(10).fill(null);
 const oceanSeaweedTileCache=Array(10).fill(null);
 const oceanSeaweedBackgroundCache=Array(10).fill(null);
-const oceanSeaweedMapBackgroundCache={key:"",canvas:null};
+const oceanSeaweedMapBackgroundCache={stage:-1,width:0,height:0,ox:0,oy:0,mapRef:null,tilesRef:null,canvas:null};
 const oceanFloorImages=Array(10).fill(null),oceanFloorTileCache=Array(10).fill(null);
 function loadOceanFloorImage(stage){
  let image=oceanFloorImages[stage];if(image)return image;
@@ -23220,52 +23220,51 @@ function drawOceanFloorBubbles(){
   layer.globalAlpha=1;oceanFloorBubbleCacheTime=gameClock;
  }
  ctx.drawImage(oceanFloorBubbleCanvas,0,0);
- } ctx.restore();
+ }
 }
 
 /* Algas densas em textura quadrada, com sangria de 5 px e animação pré-renderizada.
    Mesmo princípio da grama do Mundo 7: 4 variantes x 12 quadros para cada uma das 10 fases. */
 const OCEAN_SEAWEED_VARIANTS=4,OCEAN_SEAWEED_FRAMES=12,OCEAN_SEAWEED_BLEED=5;
 function buildOceanSeaweedTileCache(stage=oceanThemeIndex()){
- if(oceanSeaweedTileCache[stage])return;
+ stage=Math.max(0,Math.min(9,Number(stage)||0));
+ if(oceanSeaweedTileCache[stage])return Promise.resolve(oceanSeaweedTileCache[stage]);
+ if(oceanSeaweedBuildPromises[stage])return oceanSeaweedBuildPromises[stage];
+ let resolveBuild;const pending=new Promise(resolve=>{resolveBuild=resolve});oceanSeaweedBuildPromises[stage]=pending;
  const mix=(a,b,k)=>{const n=v=>parseInt(v.slice(1),16),x=n(a),y=n(b),c=[16,8,0].map(s=>Math.round(((x>>s)&255)*(1-k)+((y>>s)&255)*k));return "#"+c.map(v=>v.toString(16).padStart(2,"0")).join("")};
- const theme=oceanThemes[stage],palette=[mix(theme.near,theme.far,.32),theme.far,theme.wall[0],mix(theme.far,theme.glow,.32),theme.glow,theme.accent,theme.wall[1],theme.sky[1]],variants=[];
+ const theme=oceanThemes[stage],palette=[mix(theme.near,theme.far,.32),theme.far,theme.wall[0],mix(theme.far,theme.glow,.32),theme.glow,theme.accent,theme.wall[1],theme.sky[1]],variants=Array(OCEAN_SEAWEED_VARIANTS);
  const background=document.createElement("canvas");background.width=TILE;background.height=TILE;
  const bctx=background.getContext("2d");bctx.fillStyle=theme.near;bctx.fillRect(0,0,TILE,TILE);
  const bg=bctx.createLinearGradient(-OCEAN_SEAWEED_BLEED,-OCEAN_SEAWEED_BLEED,TILE+OCEAN_SEAWEED_BLEED,TILE+OCEAN_SEAWEED_BLEED);
  bg.addColorStop(0,"rgba(255,255,255,.08)");bg.addColorStop(.5,"rgba(0,0,0,.04)");bg.addColorStop(1,"rgba(0,0,0,.34)");
  bctx.fillStyle=bg;bctx.fillRect(0,0,TILE,TILE);oceanSeaweedBackgroundCache[stage]=background;
- for(let variant=0;variant<OCEAN_SEAWEED_VARIANTS;variant++){
-  const frames=[],seedBase=0x6a91d3+stage*104729+variant*7919;
-  for(let frame=0;frame<OCEAN_SEAWEED_FRAMES;frame++){
-   const B=OCEAN_SEAWEED_BLEED,W=TILE+B*2,H=TILE+B*2,canvas=document.createElement("canvas");canvas.width=W;canvas.height=H;
-   const q=canvas.getContext("2d");q.imageSmoothingEnabled=false;
-   let seed=seedBase;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
-   const wind=Math.sin(frame/OCEAN_SEAWEED_FRAMES*Math.PI*2);
-   q.clearRect(0,0,W,H);
-   q.lineJoin="round";q.lineCap="round";
-   for(let blade=0;blade<92;blade++){
-    const edge=blade%4,rootX=edge===0?B+rand()*10:edge===1?B+TILE-rand()*10:B+rand()*TILE;
-    const rootY=blade%5===0?B+rand()*12:B+TILE*(.38+rand()*.72),height=TILE*(.42+rand()*.78),width=Math.max(2,Math.round(TILE*(.035+rand()*.065)));
-    const direction=edge===0?-1:edge===1?1:(rand()>.5?1:-1),lean=direction*TILE*(.08+rand()*.25),sway=wind*TILE*(.055+rand()*.075)*(variant%2===0?1:-1);
-    const tipX=Math.max(0,Math.min(W,rootX+lean+sway)),tipY=Math.max(1,rootY-height),bendX=rootX+lean*.42+sway*.38;
-    const color=palette[Math.floor(rand()*palette.length)],dark=mix(color,theme.near,.62),light=mix(color,theme.glow,.58);
-    q.fillStyle=dark;q.strokeStyle=mix(dark,"#031522",.35);q.lineWidth=1;
-    q.beginPath();q.moveTo(rootX-width*.5,rootY);q.quadraticCurveTo(rootX+lean*.08-width*.48,rootY-height*.42,bendX-width*.28,rootY-height*.72);
-    q.quadraticCurveTo(tipX-width*.18,tipY+height*.08,tipX,tipY);q.quadraticCurveTo(tipX+width*.28,tipY+height*.17,bendX+width*.42,rootY-height*.62);
-    q.quadraticCurveTo(rootX+lean*.12+width*.52,rootY-height*.32,rootX+width*.5,rootY);q.closePath();q.fill();q.stroke();
-    q.strokeStyle=light;q.globalAlpha=.82;q.lineWidth=Math.max(1,width*.22);q.beginPath();q.moveTo(rootX-width*.12,rootY-2);
-    q.quadraticCurveTo(bendX-width*.08,rootY-height*.55,tipX-width*.05,tipY+height*.12);q.stroke();
-    q.globalAlpha=.48;q.strokeStyle=theme.near;q.lineWidth=Math.max(1,width*.18);q.beginPath();q.moveTo(rootX+width*.28,rootY-1);
-    q.quadraticCurveTo(bendX+width*.28,rootY-height*.45,tipX+width*.12,tipY+height*.2);q.stroke();q.globalAlpha=1;
-    for(let mark=0;mark<2;mark++){const t=.28+rand()*.48,mx=rootX+(tipX-rootX)*t+(rand()-.5)*width*.3,my=rootY-height*t;q.fillStyle=light;q.globalAlpha=.72;q.fillRect(Math.round(mx),Math.round(my),Math.max(1,Math.round(width*.16)),Math.max(1,Math.round(width*.13)))}q.globalAlpha=1;
-   }
-   for(let n=0;n<24;n++){const x=Math.round(B+rand()*TILE),y=Math.round(B+TILE*(.55+rand()*.48)),c=palette[Math.floor(rand()*palette.length)];q.fillStyle=mix(c,theme.near,.35);q.fillRect(x-2,y-1,5,3);q.fillStyle=mix(c,theme.glow,.55);q.fillRect(x-1,y-2,2,1)}
-   frames.push(canvas);
+ let variant=0,frame=0;
+ function buildNextFrame(){
+  const B=OCEAN_SEAWEED_BLEED,canvas=document.createElement("canvas");canvas.width=TILE+B*2;canvas.height=TILE+B*2;
+  const q=canvas.getContext("2d");q.imageSmoothingEnabled=false;
+  let seed=0x6a91d3+stage*104729+variant*7919;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+  const wind=Math.sin(frame/OCEAN_SEAWEED_FRAMES*Math.PI*2);q.clearRect(0,0,canvas.width,canvas.height);q.lineJoin="round";q.lineCap="round";
+  for(let blade=0;blade<92;blade++){
+   const edge=blade%4,rootX=edge===0?B+rand()*10:edge===1?B+TILE-rand()*10:B+rand()*TILE;
+   const rootY=blade%5===0?B+rand()*12:B+TILE*(.38+rand()*.72),height=TILE*(.42+rand()*.78),width=Math.max(2,Math.round(TILE*(.035+rand()*.065)));
+   const direction=edge===0?-1:edge===1?1:(rand()>.5?1:-1),lean=direction*TILE*(.08+rand()*.25),sway=wind*TILE*(.055+rand()*.075)*(variant%2===0?1:-1);
+   const tipX=Math.max(0,Math.min(canvas.width,rootX+lean+sway)),tipY=Math.max(1,rootY-height),bendX=rootX+lean*.42+sway*.38;
+   const color=palette[Math.floor(rand()*palette.length)],dark=mix(color,theme.near,.62),light=mix(color,theme.glow,.58);
+   q.fillStyle=dark;q.strokeStyle=mix(dark,"#031522",.35);q.lineWidth=1;
+   q.beginPath();q.moveTo(rootX-width*.5,rootY);q.quadraticCurveTo(rootX+lean*.08-width*.48,rootY-height*.42,bendX-width*.28,rootY-height*.72);
+   q.quadraticCurveTo(tipX-width*.18,tipY+height*.08,tipX,tipY);q.quadraticCurveTo(tipX+width*.28,tipY+height*.17,bendX+width*.42,rootY-height*.62);
+   q.quadraticCurveTo(rootX+lean*.12+width*.52,rootY-height*.32,rootX+width*.5,rootY);q.closePath();q.fill();q.stroke();
+   q.strokeStyle=light;q.globalAlpha=.82;q.lineWidth=Math.max(1,width*.22);q.beginPath();q.moveTo(rootX-width*.12,rootY-2);q.quadraticCurveTo(bendX-width*.08,rootY-height*.55,tipX-width*.05,tipY+height*.12);q.stroke();
+   q.globalAlpha=.48;q.strokeStyle=theme.near;q.lineWidth=Math.max(1,width*.18);q.beginPath();q.moveTo(rootX+width*.28,rootY-1);q.quadraticCurveTo(bendX+width*.28,rootY-height*.45,tipX+width*.12,tipY+height*.2);q.stroke();q.globalAlpha=1;
+   for(let mark=0;mark<2;mark++){const t=.28+rand()*.48,mx=rootX+(tipX-rootX)*t+(rand()-.5)*width*.3,my=rootY-height*t;q.fillStyle=light;q.globalAlpha=.72;q.fillRect(Math.round(mx),Math.round(my),Math.max(1,Math.round(width*.16)),Math.max(1,Math.round(width*.13)))}q.globalAlpha=1;
   }
-  variants.push(frames);
+  for(let n=0;n<24;n++){const x=Math.round(B+rand()*TILE),y=Math.round(B+TILE*(.55+rand()*.48)),c=palette[Math.floor(rand()*palette.length)];q.fillStyle=mix(c,theme.near,.35);q.fillRect(x-2,y-1,5,3);q.fillStyle=mix(c,theme.glow,.55);q.fillRect(x-1,y-2,2,1)}
+  if(!variants[variant])variants[variant]=[];variants[variant][frame]=canvas;frame++;
+  if(frame>=OCEAN_SEAWEED_FRAMES){frame=0;variant++}
+  if(variant<OCEAN_SEAWEED_VARIANTS){requestAnimationFrame(buildNextFrame);return}
+  oceanSeaweedTileCache[stage]=variants;oceanSeaweedBuildPromises[stage]=null;resolveBuild(variants);
  }
- oceanSeaweedTileCache[stage]=variants;
+ requestAnimationFrame(buildNextFrame);return pending;
 }
 function drawOceanSeaweedBlocks(){
  if(currentWorld!=="ocean"||!indestructibleTilePositions.length)return;
@@ -23275,13 +23274,12 @@ function drawOceanSeaweedBlocks(){
  // Primeiro recompõe o fundo de todos os blocos; depois sobrepõe as algas transparentes.
  // Assim, as pontas que sangram pelas bordas não são cobertas pelo bloco vizinho.
  // Fundo estático dos blocos composto uma única vez por mapa.
- const mapKey=stage+"|"+W+"x"+H+"|"+ox+"|"+oy+"|"+indestructibleTilePositions.map(tile=>tile.x+":"+tile.y).join(",");
  let backgroundMap=oceanSeaweedMapBackgroundCache.canvas;
- if(!backgroundMap||oceanSeaweedMapBackgroundCache.key!==mapKey){
+ if(!backgroundMap||oceanSeaweedMapBackgroundCache.stage!==stage||oceanSeaweedMapBackgroundCache.width!==W||oceanSeaweedMapBackgroundCache.height!==H||oceanSeaweedMapBackgroundCache.ox!==ox||oceanSeaweedMapBackgroundCache.oy!==oy||oceanSeaweedMapBackgroundCache.mapRef!==map||oceanSeaweedMapBackgroundCache.tilesRef!==indestructibleTilePositions){
   backgroundMap=document.createElement("canvas");backgroundMap.width=W;backgroundMap.height=H;
   const backgroundMapCtx=backgroundMap.getContext("2d");
   if(background)for(const tile of indestructibleTilePositions)backgroundMapCtx.drawImage(background,ox+tile.x*TILE,oy+tile.y*TILE,TILE,TILE);
-  oceanSeaweedMapBackgroundCache.key=mapKey;oceanSeaweedMapBackgroundCache.canvas=backgroundMap;
+  oceanSeaweedMapBackgroundCache.stage=stage;oceanSeaweedMapBackgroundCache.width=W;oceanSeaweedMapBackgroundCache.height=H;oceanSeaweedMapBackgroundCache.ox=ox;oceanSeaweedMapBackgroundCache.oy=oy;oceanSeaweedMapBackgroundCache.mapRef=map;oceanSeaweedMapBackgroundCache.tilesRef=indestructibleTilePositions;oceanSeaweedMapBackgroundCache.canvas=backgroundMap;
  }
  if(backgroundMap)ctx.drawImage(backgroundMap,0,0);
  for(const tile of indestructibleTilePositions){
@@ -23293,13 +23291,13 @@ function drawOceanSeaweedBlocks(){
 }
 function drawOceanDestructibleBlocks(){
  if(currentWorld!=="ocean"||!destructibleTilePositions.length)return;
- const bubble=oceanSoapBubbleImages[oceanThemeIndex()];
+ const bubble=loadOceanSoapBubbleImage(oceanThemeIndex());
  const bubbleReady=bubble&&bubble.complete&&bubble.naturalWidth;
  const shadowReady=oceanBubbleShadowImage.complete&&oceanBubbleShadowImage.naturalWidth;
- const burningCrateCells=new Set();for(const crate of burningCrates)burningCrateCells.add(crate.x+","+crate.y);
+ const burningCrateCells=burningCrates.length?new Set(burningCrates.map(crate=>crate.x+","+crate.y)):null;
  ctx.save();
  for(const tile of destructibleTilePositions){
-  if(burningCrateCells.has(tile.x+","+tile.y))continue;
+  if(burningCrateCells&&burningCrateCells.has(tile.x+","+tile.y))continue;
   const px=ox+tile.x*TILE,py=oy+tile.y*TILE,phase=tile.x*1.7+tile.y*2.3;
   const bob=Math.sin(gameClock*2.15+phase)*TILE*.055;
   // A sombra permanece presa ao chão; a bolha maior e suas partículas acompanham o mesmo balanço.
@@ -23386,6 +23384,7 @@ selectMapLevel=function(i){
  if(mapMoveTimer)clearTimeout(mapMoveTimer);selectedMapLevel=i;
  document.querySelectorAll("#oceanLevelNodes .mapNode").forEach(n=>n.classList.toggle("selected",Number(n.dataset.level)===i));
  const p=mapPoint(i),m=$("oceanMapMascot");m.style.left=p.x+"%";m.style.top=p.y+"%";
+ buildOceanSeaweedTileCache(i-1);
  mapMoveTimer=setTimeout(()=>{mapMoveTimer=null;startGame(i)},430);
 };
 showMenuScreen=function(which){
@@ -23395,7 +23394,7 @@ showMenuScreen=function(which){
   $("oceanPanel").classList.remove("hidden");$("oceanPanel").style.display="flex";
   $("menuContent").classList.add("hidden");$("menuHud").classList.add("hidden");$("menuBackdrop").classList.add("hidden");
   $("hud").style.display="none";$("controls").style.display="none";
-  currentWorld="ocean";loadProgress();selectedMapLevel=Math.min(Math.max(1,selectedMapLevel),unlockedLevel);buildOceanMap();menuReturn="ocean";return;
+  currentWorld="ocean";loadProgress();selectedMapLevel=Math.min(Math.max(1,selectedMapLevel),unlockedLevel);buildOceanMap();buildOceanSeaweedTileCache(selectedMapLevel-1);menuReturn="ocean";return;
  }
  $("oceanPanel").style.display="none";$("oceanPanel").classList.add("hidden");
  return menuBeforeOcean(which);
@@ -23403,7 +23402,7 @@ showMenuScreen=function(which){
 startGame=function(n=1){
  $("oceanPanel").style.display="none";$("oceanPanel").classList.add("hidden");
  if(currentWorld!=="ocean")return startBeforeOcean(n);
- const beginOceanLevel=()=>{if(currentWorld!=="ocean")return;buildBurningCrateSprite();startBeforeOcean(n)};
+ const beginOceanLevel=()=>{if(currentWorld!=="ocean")return;buildBurningCrateSprite();buildOceanSeaweedTileCache(n-1).then(()=>{if(currentWorld!=="ocean")return;startBeforeOcean(n)})};
  if(oceanSpriteImage.complete&&oceanSpriteImage.naturalWidth){beginOceanLevel();return}
  oceanSpriteImage.addEventListener("load",beginOceanLevel,{once:true});
  oceanSpriteImage.addEventListener("error",beginOceanLevel,{once:true});
