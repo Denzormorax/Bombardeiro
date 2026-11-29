@@ -36,8 +36,8 @@ test("o visual do Mundo 7 é reutilizado como referência sem alterar o painel o
  assert.match(html,/REINO DAS ÁGUAS/);
 });
 test("algas animadas e bolhas ascendentes são desenhadas atrás das entidades",()=>{
- assert.match(html,/function drawOceanSeaweedBlocks\(\)/);
- assert.match(html,/function drawOceanFloorBubbles\(\)/);
+ assert.match(html,/function drawOceanSeaweedBlocks\(\)/);\n assert.match(html,/function drawOceanDestructibleBlocks\(\)/);
+ assert.match(html,/function drawOceanFloorBubbles\(\)/);\n assert.match(html,/if\(currentWorld==="ocean"\)drawOceanDestructibleBlocks\(\)/);
  assert.match(html,/oceanSeaweedImage\.src="game-assets\/sprites\/ocean_seaweed_indestructible_animated\.png"/);
  assert.match(html,/oceanBubbleImage\.src="game-assets\/sprites\/ocean_bubbles_animated\.png"/);
  const bubbles=html.indexOf('if(currentWorld==="ocean")drawOceanFloorBubbles();');

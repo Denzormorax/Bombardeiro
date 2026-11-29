@@ -18343,6 +18343,7 @@ function draw(){
  for(let y=0;y<ROWS;y++)ctx.drawImage(staticRowCanvases[y],0,oy+y*TILE);
  if(currentWorld==="ocean")drawOceanFloorBubbles();
  if(currentWorld==="ocean")drawOceanSeaweedBlocks();
+ if(currentWorld==="ocean")drawOceanDestructibleBlocks();
  if(currentWorld==="temples")drawTempleIndestructibleShadows();
  for(const puddle of waterPuddles)drawWaterPuddle(puddle);
  if(currentWorld==="temples")drawTempleGrassTufts();
@@ -23161,7 +23162,7 @@ function createOceanFloorBubbles(){
  oceanFloorBubbles.length=0;
  const cells=[];
  for(let y=1;y<ROWS-1;y++)for(let x=1;x<COLS-1;x++){
-  if(map[y][x]!==0||isStartSafeCell(x,y))continue;
+  if(map[y][x]!==0)continue;
   cells.push({x,y});
  }
  shuffleArray(cells);
@@ -23192,6 +23193,24 @@ function drawOceanSeaweedBlocks(){
  for(const tile of indestructibleTilePositions){
   const px=ox+tile.x*TILE,py=oy+tile.y*TILE;
   ctx.drawImage(oceanSeaweedImage,px-1,py-1,TILE+2,TILE+2);
+ }
+ ctx.restore();
+}
+function drawOceanDestructibleBlocks(){
+ if(currentWorld!=="ocean"||!destructibleTilePositions.length)return;
+ ctx.save();
+ for(const tile of destructibleTilePositions){
+  if(burningCrates.some(crate=>crate.x===tile.x&&crate.y===tile.y))continue;
+  const px=ox+tile.x*TILE,py=oy+tile.y*TILE,phase=tile.x*1.7+tile.y*2.3;
+  const bob=Math.sin(gameClock*2.15+phase)*1.05,scale=1+Math.sin(gameClock*2.7+phase)*.018;
+  ctx.fillStyle="rgba(0,17,38,.32)";ctx.beginPath();ctx.ellipse(px+TILE*.5,py+TILE*.91,TILE*.34,TILE*.075,0,0,Math.PI*2);ctx.fill();
+  ctx.save();ctx.translate(px+TILE*.5,py+TILE*.5+bob);ctx.scale(scale,scale);
+  if(oceanBubbleImage.complete&&oceanBubbleImage.naturalWidth)ctx.drawImage(oceanBubbleImage,-TILE*.49,-TILE*.49,TILE*.98,TILE*.98);
+  else{
+   const sheet=oceanThemedSpriteSheets[oceanThemeIndex()];
+   if(sheet)ctx.drawImage(sheet,384,0,128,128,-TILE*.5,-TILE*.5,TILE,TILE);
+  }
+  ctx.restore();
  }
  ctx.restore();
 }
