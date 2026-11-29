@@ -110,11 +110,12 @@ test("inimigos do Reino das Águas recebem paleta marinha e variantes de crustá
  assert.match(html,/pinças arredondadas dos dois lados/);
 });
 
-test("partículas pequenas dos blocos destrutíveis são maiores, mais brancas e pré-renderizadas",()=>{
+test("partículas pequenas e detalhes das bolhas são pré-compostos em atlas animado",()=>{
  assert.match(html,/const oceanSmallBubbleSprite=\(\(\)=>/);
- assert.match(html,/TILE\*\(\.036\+\(i%2\)\*\.012\)/);
- assert.match(html,/alpha=\(\.74\*\(1-rise\*\.72\)\)/);
- assert.match(html,/layer\.drawImage\(oceanSmallBubbleSprite,bx-radius,by-radius,radius\*2,radius\*2\)/);
+ assert.match(html,/function buildOceanBubbleBlockSpriteAtlas\(stage\)/);
+ assert.match(html,/q\.drawImage\(oceanSmallBubbleSprite,bx-radius,by-radius,radius\*2,radius\*2\)/);
+ assert.match(html,/const OCEAN_BUBBLE_BLOCK_FRAME_WIDTH=112,OCEAN_BUBBLE_BLOCK_FRAME_HEIGHT=144,OCEAN_BUBBLE_BLOCK_FRAME_COUNT=48/);
+ assert.doesNotMatch(html,/layer\.drawImage\(oceanSmallBubbleSprite/);
  assert.doesNotMatch(html,/createRadialGradient\(bx-radius/);
 });
 
@@ -141,15 +142,16 @@ test("bolhas de sabão recebem filete branco animado pré-renderizado no contorn
  assert.match(html,/const OCEAN_BUBBLE_LIGHT_FRAME_SIZE=96,OCEAN_BUBBLE_LIGHT_FRAME_COUNT=24/);
  assert.match(html,/function oceanBubbleLightAtlas\(stage\)/);
  assert.match(html,/grad\.addColorStop\(\.5,"rgba\(255,255,255,1\)"\)/);
- assert.match(html,/layer\.drawImage\(lightAtlas,lightX,lightY,OCEAN_BUBBLE_LIGHT_FRAME_SIZE,OCEAN_BUBBLE_LIGHT_FRAME_SIZE,drawX,drawY,drawSize,drawSize\)/);
+ assert.match(html,/q\.drawImage\(lightAtlas,lightX,lightY,OCEAN_BUBBLE_LIGHT_FRAME_SIZE,OCEAN_BUBBLE_LIGHT_FRAME_SIZE,drawX,drawY,drawSize,drawSize\)/);
 });
-test("camadas animadas do oceano são compostas em cache a 30 Hz",()=>{
+test("camadas animadas do oceano usam cache e as bolhas são compostas em atlas a 18 Hz",()=>{
  assert.match(html,/gameClock-oceanSeaweedLayerCacheTime>=1\/30/);
  assert.match(html,/ctx\.drawImage\(oceanSeaweedFrameCanvas,0,0\)/);
- assert.match(html,/gameClock-oceanBubbleBlockCacheTime>=1\/30/);
+ assert.match(html,/gameClock-oceanBubbleBlockCacheTime>=1\/18/);
  assert.match(html,/ctx\.drawImage\(oceanBubbleBlockCanvas,0,0\)/);
- assert.match(html,/gameClock-oceanShimmerLayerCacheTime>=1\/30/);
- assert.match(html,/ctx\.drawImage\(oceanShimmerLayerCanvas,0,0\)/);
+ assert.match(html,/function buildOceanBubbleBlockSpriteAtlas\(stage\)/);
+ assert.match(html,/layer\.drawImage\(atlas,sx,sy,OCEAN_BUBBLE_BLOCK_FRAME_WIDTH,OCEAN_BUBBLE_BLOCK_FRAME_HEIGHT,drawX,drawY,drawWidth,drawHeight\)/);
+ assert.match(html,/new Set\(burningCrates\.map\(crate=>crate\.y\*COLS\+crate\.x\)\)/);
 });
 
 test("crustáceos usam sprites pré-renderizados por fase e variante para reduzir desenho por quadro",()=>{
@@ -162,16 +164,34 @@ test("crustáceos usam sprites pré-renderizados por fase e variante para reduzi
 });
 test("o filete de luz fica alinhado ao contorno externo real da bolha",()=>{
  assert.match(html,/const cx=size\/2,cy=size\/2,radius=35\.1/);
- assert.match(html,/drawX=px-TILE\*\.045,drawY=py-TILE\*\.045\+bob,drawSize=TILE\*1\.09/);
+ assert.match(html,/const drawX=originX-tileSize\*\.045,drawY=originY-tileSize\*\.045\+bob/);
+ assert.match(html,/drawSize=tileSize\*1\.09/);
 });
 test("texturas e efeitos da fase oceânica são carregados antes de iniciar e o quadro é pré-composto",()=>{
  assert.match(html,/function waitForOceanImage\(image\)/);
  assert.match(html,/function prepareOceanPhaseAssets\(stage\)/);
  assert.match(html,/waitForOceanImage\(floor\),waitForOceanImage\(soap\)/);
  assert.match(html,/waitForOceanImage\(oceanBubbleImage\),waitForOceanImage\(oceanBubbleShadowImage\)/);
- assert.match(html,/buildOceanFloorTileCache\(stage\);oceanBubbleLightAtlas\(stage\);buildOceanCrabSpriteSet\(stage\)/);
+ assert.match(html,/buildOceanFloorTileCache\(stage\);oceanBubbleLightAtlas\(stage\);buildOceanBubbleBlockSpriteAtlas\(stage\);buildOceanCrabSpriteSet\(stage\)/);
  assert.match(html,/prepareOceanPhaseAssets\(n-1\)\.then\(/);
  assert.match(html,/prepareOceanPhaseAssets\(level\)/);
  assert.match(html,/if\(currentWorld==="ocean"\)draw\(\);beginPhaseIntro\(\)/);
  assert.match(html,/prepareOceanPhaseAssets\(oceanThemeIndex\(\)\)\.then\(/);
+});
+
+test("atlas das bolhas limita memória às fases atual e anterior",()=>{
+ assert.match(html,/const oceanBubbleBlockSpriteAtlases=Array\(10\)\.fill\(null\)/);
+ assert.match(html,/i!==stage&&i!==stage-1\)oceanBubbleBlockSpriteAtlases\[i\]=null/);
+});
+test("texturas antigas do Mundo 8 que não participam das fases foram removidas",()=>{
+ const obsolete=[
+  "ocean_bubble_ground_shadow.svg",
+  "ocean_soap_bubbles_10_variants.svg",
+  "ocean_soap_bubbles_pixel_3d_10_variants.svg",
+  "ocean_seaweed_indestructible_animated.png",
+  ...Array.from({length:10},(_,i)=>"ocean_algae_phase_"+String(i+1).padStart(2,"0")+".png")
+ ];
+ for(const file of obsolete)assert.equal(fs.existsSync(path.join(root,"game-assets/sprites",file)),false,file);
+ assert.equal(fs.existsSync(path.join(root,"game-assets/sprites/ocean_bubble_pixel_ground_shadow.svg")),true);
+ assert.equal(fs.existsSync(path.join(root,"game-assets/sprites/ocean_bubbles_animated.png")),true);
 });
