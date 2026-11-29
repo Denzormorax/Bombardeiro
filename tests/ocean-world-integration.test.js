@@ -117,7 +117,7 @@ test("partículas pequenas e detalhes das bolhas são pré-compostos em atlas an
  assert.match(html,/const oceanSmallBubbleSprite=\(\(\)=>/);
  assert.match(html,/function buildOceanBubbleBlockSpriteAtlas\(stage\)/);
  assert.match(html,/q\.drawImage\(oceanSmallBubbleSprite,bx-radius,by-radius,radius\*2,radius\*2\)/);
- assert.match(html,/const OCEAN_BUBBLE_BLOCK_FRAME_WIDTH=112,OCEAN_BUBBLE_BLOCK_FRAME_HEIGHT=144,OCEAN_BUBBLE_BLOCK_FRAME_COUNT=48/);
+ assert.match(html,/const OCEAN_BUBBLE_BLOCK_FRAME_WIDTH=112,OCEAN_BUBBLE_BLOCK_FRAME_HEIGHT=144,OCEAN_BUBBLE_BLOCK_FRAME_COUNT=54/);
  assert.doesNotMatch(html,/layer\.drawImage\(oceanSmallBubbleSprite/);
  assert.doesNotMatch(html,/createRadialGradient\(bx-radius/);
 });
