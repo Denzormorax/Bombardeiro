@@ -23719,9 +23719,29 @@ function forestMoveCameraToArena(area){
  forestCameraTargetOy=area==="upper"?forestCameraUpperOy:forestCameraLowerOy;
  forestCameraTransition={from:oy,to:forestCameraTargetOy,elapsed:0,duration:.20};
 }
+function forestClampEnemyToArena(enemy,area){
+ if(!enemy||!Number.isFinite(enemy.y))return;
+ // Barreira lógica invisível: o jogador atravessa o corredor, mas inimigos não.
+ const limit=area==="lower"?14.5:12.5;
+ const crossed=area==="lower"?enemy.y<limit:enemy.y>limit;
+ if(!crossed)return;
+ const delta=limit-enemy.y;
+ forestShiftEntityY(enemy,delta);
+ enemy.path=[];
+ enemy.repath=0;
+ enemy.patrolTarget=null;
+ enemy.patrolWait=0;
+ enemy.evadeRepath=0;
+}
+function forestClampEnemyArenaBoundaries(){
+ if(!forestDoubleArenaActive)return;
+ for(const enemy of forestLowerEnemies)forestClampEnemyToArena(enemy,"lower");
+ for(const enemy of forestUpperEnemies)forestClampEnemyToArena(enemy,"upper");
+}
 const forestDoubleArenaUpdateBase=update;
 update=function(dt){
  forestDoubleArenaUpdateBase(dt);
+ forestClampEnemyArenaBoundaries();
  if(!forestDoubleArenaActive||!player)return;
  const nextArea=player.y<13.5?"upper":"lower";
  if(nextArea!==forestArenaArea){
