@@ -1,8 +1,10 @@
-# Prévia — 10 texturas novas de chão do Mundo 8
+# Prévia — 10 texturas de chão do Mundo 8 com luz subaquática
 
 **Reino das Águas · somente pré-visualização**
 
-Estas dez propostas foram criadas separadamente das algas dos blocos indestrutíveis. Cada fase tem uma textura própria de piso oceânico, com apenas os gradientes de água e areia/rocha e uma iluminação subaquática suave. Foram removidos todos os objetos e ornamentos: barco, conchas, coroa, corais, formas de algas, linhas decorativas, bolhas e partículas. Nenhuma textura foi integrada ao jogo e nenhum arquivo de gameplay foi alterado.
+As dez texturas mantêm as paletas próprias de cada fase e agora recebem reflexos de luz solar subaquática (caustics): faixas e células onduladas de brilho branco, com transparência, bordas suaves e deformação orgânica para lembrar a luz do Sol atravessando a água rasa e dançando sobre o leito marinho. O efeito fica concentrado no chão e varia de uma fase para outra.
+
+Não foram adicionados objetos, conchas, barcos, corais, algas ou ornamentos. Nenhuma textura foi integrada ao jogo e nenhum arquivo de gameplay foi alterado.
 
 | Fase | Ambiente | Prévia |
 |---:|---|---|
@@ -17,4 +19,4 @@ Estas dez propostas foram criadas separadamente das algas dos blocos indestrutí
 | 9 | Catedral de Coral | ![Fase 9](ocean-floor-phase-09.svg) [Abrir SVG](ocean-floor-phase-09.svg) |
 | 10 | Trono do Oceano | ![Fase 10](ocean-floor-phase-10.svg) [Abrir SVG](ocean-floor-phase-10.svg) |
 
-**Nota:** os arquivos estão em design-previews/, fora das pastas de recursos do jogo. Esta versão contém somente o fundo em gradientes oceânicos e a forma suave do leito marinho, sem desenhos ou ornamentos. Continua sendo apenas uma prévia para avaliação antes de qualquer integração.
+**Nota:** os arquivos continuam em `design-previews/`, fora das pastas de recursos do jogo. Esta atualização é apenas uma prévia para avaliação antes de qualquer integração.
