@@ -32,7 +32,7 @@ test("o Mundo 8 possui cartão, painel de dez fases e progresso independente",()
 });
 test("o visual do Mundo 7 é reutilizado como referência sem alterar o painel original",()=>{
  assert.match(html,/const panel=\$\("templePanel"\)\.cloneNode\(true\);panel\.id="oceanPanel"/);
- assert.match(html,/#oceanPanel \.mapNode/);
+ assert.match(html,/#oceanLevelNodes \.mapNode/);
  assert.match(html,/REINO DAS ÁGUAS/);
 });
 test("algas animadas e bolhas ascendentes são desenhadas atrás das entidades",()=>{
