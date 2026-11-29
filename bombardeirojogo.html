@@ -15638,9 +15638,9 @@ const canvas=document.getElementById("canvas"),ctx=canvas.getContext("2d");
 const W=960,H=640,TILE=48,COLS=19;let ROWS=13,oy=(H-ROWS*TILE)/2;const ox=(W-COLS*TILE)/2;
 const backgroundCanvas=document.createElement("canvas");backgroundCanvas.width=W;backgroundCanvas.height=H;const backgroundCtx=backgroundCanvas.getContext("2d");let backgroundTheme=null;
 const staticFloorCanvas=document.createElement("canvas");staticFloorCanvas.width=W;staticFloorCanvas.height=27*TILE;const staticFloorCtx=staticFloorCanvas.getContext("2d");
-const staticRowCanvases=Array.from({length:27},()=>()=>{const c=document.createElement("canvas");c.width=W;c.height=TILE;return c});const staticRowCtx=staticRowCanvases.map(c=>c.getContext("2d"));const indestructibleTilePositions=[],destructibleTilePositions=[];
-const enemyDrawRows=Array.from({length:27},()=>()=>[]);
-const drawRowBuckets={crates:Array.from({length:27},()=>()=>[]),coins:Array.from({length:27},()=>()=>[]),spiders:Array.from({length:27},()=>()=>[]),chests:Array.from({length:27},()=>()=>[]),bombs:Array.from({length:27},()=>()=>[]),flames:Array.from({length:27},()=>()=>[]),templeWaves:Array.from({length:27},()=>()=>[]),enemies:enemyDrawRows};
+const staticRowCanvases=Array.from({length:ROWS},()=>{const c=document.createElement("canvas");c.width=W;c.height=TILE;return c});const staticRowCtx=staticRowCanvases.map(c=>c.getContext("2d"));const indestructibleTilePositions=[],destructibleTilePositions=[];
+const enemyDrawRows=Array.from({length:ROWS},()=>[]);
+const drawRowBuckets={crates:Array.from({length:ROWS},()=>[]),coins:Array.from({length:ROWS},()=>[]),spiders:Array.from({length:ROWS},()=>[]),chests:Array.from({length:ROWS},()=>[]),bombs:Array.from({length:ROWS},()=>[]),flames:Array.from({length:ROWS},()=>[]),templeWaves:Array.from({length:ROWS},()=>[]),enemies:enemyDrawRows};
 const drawRowBucketGroups=Object.values(drawRowBuckets);
 function clearDrawRowBuckets(){for(const rows of drawRowBucketGroups)for(const row of rows)row.length=0}
 function addDrawRowItem(rows,item,y){const row=Math.floor(y);if(row>=0&&row<ROWS)rows[row].push(item)}
@@ -23670,6 +23670,11 @@ function forestShiftEntityY(entity,delta){
  if(Array.isArray(entity.path))for(const point of entity.path)if(point&&Number.isFinite(point.y))point.y+=delta;
 }
 function forestShiftListY(list,delta){if(Array.isArray(list))for(const item of list)forestShiftEntityY(item,delta)}
+function forestEnsureArenaRows(){
+ while(staticRowCanvases.length<27){const canvas=document.createElement("canvas");canvas.width=W;canvas.height=TILE;staticRowCanvases.push(canvas);staticRowCtx.push(canvas.getContext("2d"))}
+ while(enemyDrawRows.length<27)enemyDrawRows.push([]);
+ for(const rows of drawRowBucketGroups)while(rows.length<27)rows.push([]);
+}
 const forestDoubleArenaNewLevelBase=newLevel;
 newLevel=function(preservePowerUps=false){
  ROWS=13;oy=(H-ROWS*TILE)/2;
@@ -23685,7 +23690,7 @@ newLevel=function(preservePowerUps=false){
  const upperMap=originalMap.map(row=>row.slice()),lowerMap=originalMap.map(row=>row.slice());
  upperMap[ROWS-1][9]=0;lowerMap[0][9]=0;
  const connector=Array.from({length:COLS},(_,x)=>x===9?0:1);
- map=[...upperMap,connector,...lowerMap];ROWS=27;
+ map=[...upperMap,connector,...lowerMap];ROWS=27;forestEnsureArenaRows();
  for(const list of [enemies,coinsOnMap,waterPuddles,treasureChests,burningCrates,bombs,flames,dirtParticles,waterParticles,builderBuildAnimations,treasureEffects,destroyedBlockEffects,diamondChargerParticles])forestShiftListY(list,14);
  if(typeof spiderDisguises!=="undefined")forestShiftListY(spiderDisguises,14);
  if(typeof forestWorms!=="undefined")forestShiftListY(forestWorms,14);
