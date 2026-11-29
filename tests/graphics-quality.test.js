@@ -8,7 +8,7 @@ test("Médio evita gradientes dinâmicos no jogador e nos inimigos do templo",()
  assert.match(html,/hasTempleArmor&&!isMediumGraphics\(\)/);
 });
 test("Médio reduz a frequência dos efeitos animados dos mundos",()=>{
- assert.match(html,/gameClock\*\(isMediumGraphics\(\)\?6:12\)/);
+ assert.match(html,/let frameBase=Math\.floor\(gameClock\*12\)%TEMPLE_GRASS_FRAMES;if\(isMediumGraphics\(\)\)frameBase=Math\.floor\(gameClock\*6\)%TEMPLE_GRASS_FRAMES/);
  assert.match(html,/gameClock\*\(isMediumGraphics\(\)\?3\.6:7\.2\)/);
  assert.match(html,/gameClock\*\(isMediumGraphics\(\)\?4:7\.2\)/);
  assert.match(html,/isMediumGraphics\(\)\?1\/15:1\/30/);
