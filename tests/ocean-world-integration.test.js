@@ -45,7 +45,7 @@ test("o visual do Mundo 7 é reutilizado como referência sem alterar o painel o
 test("algas animadas e bolhas ascendentes são desenhadas atrás das entidades",()=>{
  assert.match(html,/function drawOceanSeaweedBlocks\(\)/);
  assert.match(html,/function drawOceanDestructibleBlocks\(\)/);
- assert.match(html,/function drawOceanFloorBubbles\(\)/);assert.match(html,/function buildOceanSeaweedTileCache\(stage=oceanThemeIndex\(\)\)/);assert.match(html,/OCEAN_SEAWEED_VARIANTS=4,OCEAN_SEAWEED_FRAMES=12,OCEAN_SEAWEED_BLEED=5/);assert.match(html,/oceanSeaweedTileCache\[stage\]=variants/);assert.match(html,/oceanSeaweedBackgroundCache=Array\(10\)\.fill\(null\)/);assert.match(html,/backgroundMapCtx\.drawImage\(background,ox\+tile\.x\*TILE,oy\+tile\.y\*TILE,TILE,TILE\)/);assert.match(html,/layer\.drawImage\\(frame,ox\\+tile\\.x\\*TILE-B,oy\\+tile\\.y\\*TILE-B\\)/);
+ assert.match(html,/function drawOceanFloorBubbles\(\)/);assert.match(html,/function buildOceanSeaweedTileCache\(stage=oceanThemeIndex\(\)\)/);assert.match(html,/OCEAN_SEAWEED_VARIANTS=4,OCEAN_SEAWEED_FRAMES=12,OCEAN_SEAWEED_BLEED=5/);assert.match(html,/oceanSeaweedTileCache\[stage\]=variants/);assert.match(html,/oceanSeaweedBackgroundCache=Array\(10\)\.fill\(null\)/);assert.match(html,/backgroundMapCtx\.drawImage\(background,ox\+tile\.x\*TILE,oy\+tile\.y\*TILE,TILE,TILE\)/);assert.match(html,/layer\\.drawImage\\(frame,ox\\+tile\\.x\\*TILE-B,oy\\+tile\\.y\\*TILE-B\\)/);
  assert.match(html,/const rise=\(gameClock\*p\.speed\+p\.phase\)%\(ROWS\+1\)/);
  assert.match(html,/if\(currentWorld==="ocean"\)drawOceanDestructibleBlocks\(\)/);
  assert.match(html,/function drawOceanSeaweedBlocks\(\)/);
@@ -86,7 +86,7 @@ test("as pontas das algas ultrapassam esquerda, direita e topo como a grama do M
  assert.match(html,/tipX=Math\.max\(0,Math\.min\(canvas\.width,rootX\+lean\+sway\)\),tipY=Math\.max\(1,rootY-height\)/);
  assert.match(html,/Primeiro recompõe o fundo de todos os blocos; depois sobrepõe as algas transparentes/);
  assert.match(html,/if\(background\)for\(const tile of indestructibleTilePositions\)backgroundMapCtx\.drawImage\(background/);
- assert.match(html,/layer\.drawImage\\(frame,ox\\+tile\\.x\\*TILE-B,oy\\+tile\\.y\\*TILE-B\\)/);
+ assert.match(html,/layer\\.drawImage\\(frame,ox\\+tile\\.x\\*TILE-B,oy\\+tile\\.y\\*TILE-B\\)/);
  assert.doesNotMatch(html,/q\.fillStyle=theme\.near;q\.fillRect\(0,0,W,H\)/);
 });
 test("o cache de algas é gerado somente para a fase atual",()=>{
@@ -114,7 +114,7 @@ test("partículas pequenas dos blocos destrutíveis são maiores, mais brancas e
  assert.match(html,/const oceanSmallBubbleSprite=\(\(\)=>/);
  assert.match(html,/TILE\*\(\.036\+\(i%2\)\*\.012\)/);
  assert.match(html,/const alpha=\(\.74\*\(1-rise\*\.72\)\)/);
- assert.match(html,/layer\.drawImage\\(oceanSmallBubbleSprite,bx-radius,by-radius,radius\*2,radius\*2\\)/);
+ assert.match(html,/layer\\.drawImage\\(oceanSmallBubbleSprite,bx-radius,by-radius,radius\\*2,radius\\*2\\)/);
  assert.doesNotMatch(html,/createRadialGradient\(bx-radius/);
 });
 
