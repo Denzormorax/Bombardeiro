@@ -18329,6 +18329,8 @@ function drawDiamondDestructibleShimmer(){
  }
 }
 function draw(){
+ // A seleção de fases usa sua própria interface; não desenhe o jogo oculto.
+ if(currentWorld==="ocean"&&!running)return;
  if(cachedTileThemeIndex!==Math.max(0,Math.min(9,level-1))&&map&&map.length)rebuildStaticMapCache();
  if(currentWorld==="volcano"){
   for(const row of enemyDrawRows)row.length=0;
@@ -23095,6 +23097,7 @@ const oceanThemes=[
 const oceanSpriteImage=new Image(),oceanThemedSpriteSheets=Array(10).fill(null);
 const oceanSeaweedTileCache=Array(10).fill(null);
 const oceanSeaweedBackgroundCache=Array(10).fill(null);
+const oceanSeaweedMapBackgroundCache={key:"",canvas:null};
 const oceanFloorImages=Array(10).fill(null),oceanFloorTileCache=Array(10).fill(null);
 function loadOceanFloorImage(stage){
  let image=oceanFloorImages[stage];if(image)return image;
@@ -23110,9 +23113,16 @@ function buildOceanFloorTileCache(stage){
  const q=canvas.getContext("2d");q.imageSmoothingEnabled=true;q.imageSmoothingQuality="high";
  q.drawImage(image,0,0,size,size);oceanFloorTileCache[stage]=canvas;return canvas;
 }
-const oceanBubbleImage=new Image(),oceanSoapBubbleImages=Array.from({length:10},(_,i)=>{const image=new Image();image.src="game-assets/sprites/ocean_soap_bubble_phase_"+String(i+1).padStart(2,"0")+".svg";return image}),oceanBubbleShadowImage=new Image(),oceanFloorBubbles=[];
+const oceanBubbleImage=new Image(),oceanSoapBubbleImages=Array(10).fill(null),oceanBubbleShadowImage=new Image(),oceanFloorBubbles=[];
+function loadOceanSoapBubbleImage(stage=oceanThemeIndex()){
+ const index=Math.max(0,Math.min(9,stage|0));let image=oceanSoapBubbleImages[index];
+ if(!image){image=new Image();oceanSoapBubbleImages[index]=image;image.src="game-assets/sprites/ocean_soap_bubble_phase_"+String(index+1).padStart(2,"0")+".svg"}
+ return image;
+}
+const oceanFloorBubbleCanvas=document.createElement("canvas");oceanFloorBubbleCanvas.width=W;oceanFloorBubbleCanvas.height=H;
+const oceanFloorBubbleCtx=oceanFloorBubbleCanvas.getContext("2d");let oceanFloorBubbleCacheTime=-1;
 const oceanSmallBubbleSprite=(()=>{const canvas=document.createElement("canvas");canvas.width=canvas.height=48;const q=canvas.getContext("2d");const g=q.createRadialGradient(17,14,1,24,24,21);g.addColorStop(0,"rgba(255,255,255,1)");g.addColorStop(.28,"rgba(255,255,255,.98)");g.addColorStop(.66,"rgba(248,254,255,.82)");g.addColorStop(.9,"rgba(226,247,255,.46)");g.addColorStop(1,"rgba(210,241,255,0)");q.fillStyle=g;q.beginPath();q.arc(24,24,21,0,Math.PI*2);q.fill();q.strokeStyle="rgba(255,255,255,.96)";q.lineWidth=1.8;q.stroke();q.fillStyle="rgba(255,255,255,.98)";q.beginPath();q.ellipse(17,14,6.5,3.2,-.55,0,Math.PI*2);q.fill();q.fillStyle="rgba(255,255,255,.72)";q.beginPath();q.arc(30,32,2.2,0,Math.PI*2);q.fill();return canvas})();
-oceanBubbleShadowImage.src="game-assets/sprites/ocean_bubble_pixel_ground_shadow.svg";
+
 function oceanThemeIndex(){return Math.max(0,Math.min(9,(Number(level)||1)-1))}
 function buildOceanSpriteSheets(){
  if(!oceanSpriteImage.complete||!oceanSpriteImage.naturalWidth)return;
@@ -23126,7 +23136,7 @@ function buildOceanSpriteSheets(){
 }
 oceanSpriteImage.onload=buildOceanSpriteSheets;
 oceanSpriteImage.src="game-assets/sprites/ocean_reef_themes.svg";
-oceanBubbleImage.src="game-assets/sprites/ocean_bubbles_animated.png";
+
 const themeBeforeOcean=currentForestTheme,loadBeforeOcean=loadProgress,saveBeforeOcean=saveProgress;
 const numberBeforeOcean=worldLevelNumber,backgroundBeforeOcean=drawForestBackground;
 const tileBeforeOcean=drawTileTo,crateBeforeOcean=buildBurningCrateSprite,drawCrateBeforeOcean=drawBurningCrate;
@@ -23180,7 +23190,9 @@ drawTileTo=function(target,x,y,type,offsetY=0){
  }
 };
 function createOceanFloorBubbles(){
- oceanFloorBubbles.length=0;
+ oceanFloorBubbles.length=0;oceanFloorBubbleCacheTime=-1;
+ if(!oceanBubbleImage.src)oceanBubbleImage.src="game-assets/sprites/ocean_bubbles_animated.png";
+ if(!oceanBubbleShadowImage.src)oceanBubbleShadowImage.src="game-assets/sprites/ocean_bubble_pixel_ground_shadow.svg";
  const cells=[];
  for(let y=1;y<ROWS-1;y++)for(let x=1;x<COLS-1;x++){
   if(map[y][x]!==0)continue;
@@ -23196,17 +23208,19 @@ function createOceanFloorBubbles(){
 }
 function drawOceanFloorBubbles(){
  if(currentWorld!=="ocean"||!oceanFloorBubbles.length)return;
- ctx.save();
- for(const p of oceanFloorBubbles){
-  const rise=(gameClock*p.speed+p.phase)%(ROWS+1),px=ox+(p.x+Math.sin(gameClock*1.25+p.phase)*p.drift)*TILE,py=oy+(((p.y-rise+ROWS+1)%(ROWS+1)))*TILE,size=p.size*TILE;
-  ctx.globalAlpha=.18+.22*(.5+.5*Math.sin(gameClock*2.1+p.phase));
-  if(oceanBubbleImage.complete&&oceanBubbleImage.naturalWidth)ctx.drawImage(oceanBubbleImage,px-size*.5,py-size*.5,size,size);
-  else{
-   ctx.strokeStyle="rgba(238,255,255,.78)";ctx.lineWidth=.8;ctx.beginPath();ctx.arc(px,py,size*.42,0,Math.PI*2);ctx.stroke();
-   ctx.fillStyle="rgba(255,255,255,.48)";ctx.beginPath();ctx.arc(px-size*.12,py-size*.14,size*.1,0,Math.PI*2);ctx.fill();
+ // A camada de bolhas é atualizada a 30 Hz e reutilizada nos quadros intermediários.
+ if(oceanFloorBubbleCacheTime<0||gameClock-oceanFloorBubbleCacheTime>=1/30){
+  const layer=oceanFloorBubbleCtx;layer.clearRect(0,0,W,H);
+  for(const p of oceanFloorBubbles){
+   const rise=(gameClock*p.speed+p.phase)%(ROWS+1),px=ox+(p.x+Math.sin(gameClock*1.25+p.phase)*p.drift)*TILE,py=oy+(((p.y-rise+ROWS+1)%(ROWS+1)))*TILE,size=p.size*TILE;
+   layer.globalAlpha=.18+.22*(.5+.5*Math.sin(gameClock*2.1+p.phase));
+   if(oceanBubbleImage.complete&&oceanBubbleImage.naturalWidth)layer.drawImage(oceanBubbleImage,px-size*.5,py-size*.5,size,size);
+   else{layer.strokeStyle="rgba(238,255,255,.78)";layer.lineWidth=.8;layer.beginPath();layer.arc(px,py,size*.42,0,Math.PI*2);layer.stroke();layer.fillStyle="rgba(255,255,255,.48)";layer.beginPath();layer.arc(px-size*.12,py-size*.14,size*.1,0,Math.PI*2);layer.fill()}
   }
+  layer.globalAlpha=1;oceanFloorBubbleCacheTime=gameClock;
  }
- ctx.restore();
+ ctx.drawImage(oceanFloorBubbleCanvas,0,0);
+ } ctx.restore();
 }
 
 /* Algas densas em textura quadrada, com sangria de 5 px e animação pré-renderizada.
@@ -23260,7 +23274,16 @@ function drawOceanSeaweedBlocks(){
  const frameBase=Math.floor(gameClock*9)%OCEAN_SEAWEED_FRAMES,B=OCEAN_SEAWEED_BLEED,background=oceanSeaweedBackgroundCache[stage];ctx.save();
  // Primeiro recompõe o fundo de todos os blocos; depois sobrepõe as algas transparentes.
  // Assim, as pontas que sangram pelas bordas não são cobertas pelo bloco vizinho.
- if(background)for(const tile of indestructibleTilePositions)ctx.drawImage(background,ox+tile.x*TILE,oy+tile.y*TILE,TILE,TILE);
+ // Fundo estático dos blocos composto uma única vez por mapa.
+ const mapKey=stage+"|"+W+"x"+H+"|"+ox+"|"+oy+"|"+indestructibleTilePositions.map(tile=>tile.x+":"+tile.y).join(",");
+ let backgroundMap=oceanSeaweedMapBackgroundCache.canvas;
+ if(!backgroundMap||oceanSeaweedMapBackgroundCache.key!==mapKey){
+  backgroundMap=document.createElement("canvas");backgroundMap.width=W;backgroundMap.height=H;
+  const backgroundMapCtx=backgroundMap.getContext("2d");
+  if(background)for(const tile of indestructibleTilePositions)backgroundMapCtx.drawImage(background,ox+tile.x*TILE,oy+tile.y*TILE,TILE,TILE);
+  oceanSeaweedMapBackgroundCache.key=mapKey;oceanSeaweedMapBackgroundCache.canvas=backgroundMap;
+ }
+ if(backgroundMap)ctx.drawImage(backgroundMap,0,0);
  for(const tile of indestructibleTilePositions){
   const variant=Math.abs((tile.x*7+tile.y*11+stage*3)%OCEAN_SEAWEED_VARIANTS),frames=variants[variant];if(!frames)continue;
   const phase=(tile.x*3+tile.y*5)%OCEAN_SEAWEED_FRAMES,frame=frames[(frameBase+phase)%OCEAN_SEAWEED_FRAMES];
