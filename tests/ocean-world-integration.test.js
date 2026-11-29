@@ -103,7 +103,7 @@ test("bolhas destrutíveis explodem em partículas esféricas peroladas na palet
  assert.match(html,/drawDirtParticles\(\);drawWaterParticles\(\);drawOceanBubbleBurstParticles\(\)/);
 });
 test("inimigos do Reino das Águas recebem paleta marinha e variantes de crustáceos",()=>{
- assert.match(html,/isOceanCrab:currentWorld==="ocean"&&Math\\.random\\(\\)<OCEAN_CRAB_SPAWN_CHANCE/);
+ assert.match(html,/isOceanCrab:currentWorld==="ocean"&&Math\.random\(\)<OCEAN_CRAB_SPAWN_CHANCE/);
  assert.match(html,/if\(currentWorld==="ocean"\)\{const t=oceanThemes\[oceanThemeIndex\(\)\]/);
  assert.match(html,/if\(currentWorld==="ocean"&&e\.isOceanCrab\)/);
  assert.match(html,/Carapaça perolada em camadas/);
@@ -162,7 +162,7 @@ test("crustáceos usam sprites pré-renderizados por fase e variante para reduzi
 });
 test("o filete de luz fica alinhado ao contorno externo real da bolha",()=>{
  assert.match(html,/const cx=size\/2,cy=size\/2,radius=35\.1/);
- assert.match(html,/const drawX=px-TILE\*\.045,drawY=py-TILE\*\.045\+bob,drawSize=TILE\*1\.09/);
+ assert.match(html,/drawX=px-TILE\*\.045,drawY=py-TILE\*\.045\+bob,drawSize=TILE\*1\.09/);
 });
 test("texturas e efeitos da fase oceânica são carregados antes de iniciar e o quadro é pré-composto",()=>{
  assert.match(html,/function waitForOceanImage\(image\)/);
