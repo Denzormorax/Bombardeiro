@@ -23094,10 +23094,15 @@ const oceanThemes=[
 ];
 const oceanSpriteImage=new Image(),oceanThemedSpriteSheets=Array(10).fill(null);
 const oceanSeaweedTileCache=Array(10).fill(null);
-const oceanFloorImages=Array.from({length:10},(_,i)=>{const image=new Image();image.onload=()=>{buildOceanFloorMapCache(i);if(currentWorld==="ocean"&&i===oceanThemeIndex()&&oceanFloorMapCache[i])rebuildStaticMapCache()};image.src="game-assets/sprites/ocean_floor_phase_"+String(i+1).padStart(2,"0")+".svg";return image});
-const oceanFloorMapCache=Array(10).fill(null);
+const oceanFloorImages=Array(10).fill(null),oceanFloorMapCache=Array(10).fill(null);
+function loadOceanFloorImage(stage){
+ let image=oceanFloorImages[stage];if(image)return image;
+ image=new Image();oceanFloorImages[stage]=image;
+ image.onload=()=>{if(currentWorld==="ocean"&&stage===oceanThemeIndex()&&buildOceanFloorMapCache(stage))rebuildStaticMapCache()};
+ image.src="game-assets/sprites/ocean_floor_phase_"+String(stage+1).padStart(2,"0")+".svg";return image;
+}
 function buildOceanFloorMapCache(stage){
- const image=oceanFloorImages[stage];if(!image||!image.complete||!image.naturalWidth)return null;
+ const image=loadOceanFloorImage(stage);if(!image.complete||!image.naturalWidth)return null;
  const width=COLS*TILE,height=ROWS*TILE,existing=oceanFloorMapCache[stage];
  if(existing&&existing.width===width&&existing.height===height)return existing;
  const canvas=document.createElement("canvas");canvas.width=width;canvas.height=height;
