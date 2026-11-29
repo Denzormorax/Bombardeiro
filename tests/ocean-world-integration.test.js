@@ -61,7 +61,7 @@ test("o atlas mantém os blocos indestrutíveis e os destrutíveis separados no 
  assert.match(html,/oceanSoapBubbleImages=Array\(10\)\.fill\(null\)/);
  assert.match(html,/oceanBubbleShadowImage\.src="game-assets\/sprites\/ocean_bubble_pixel_ground_shadow\.svg"/);
  assert.match(html,/function drawOceanDestructibleBlocks\(\)[\s\S]*?loadOceanSoapBubbleImage\(oceanThemeIndex\(\)\)/);
- assert.match(html,/const bob=Math\.sin\(gameClock\*2\.15\+phase\)\*TILE\*\.055/);
+ assert.match(html,/phase=tile\.x\*1\.7\+tile\.y\*2\.3,bob=Math\.sin\(gameClock\*2\.15\+phase\)\*TILE\*\.055/);
 });
 
 test("as dez texturas solares são repetidas em tiles quadrados por fase, com cache leve",()=>{
@@ -113,7 +113,7 @@ test("inimigos do Reino das Águas recebem paleta marinha e variantes de crustá
 test("partículas pequenas dos blocos destrutíveis são maiores, mais brancas e pré-renderizadas",()=>{
  assert.match(html,/const oceanSmallBubbleSprite=\(\(\)=>/);
  assert.match(html,/TILE\*\(\.036\+\(i%2\)\*\.012\)/);
- assert.match(html,/const alpha=\(\.74\*\(1-rise\*\.72\)\)/);
+ assert.match(html,/alpha=\(\.74\*\(1-rise\*\.72\)\)/);
  assert.match(html,/layer\.drawImage\(oceanSmallBubbleSprite,bx-radius,by-radius,radius\*2,radius\*2\)/);
  assert.doesNotMatch(html,/createRadialGradient\(bx-radius/);
 });
@@ -144,10 +144,10 @@ test("bolhas de sabão recebem filete branco animado pré-renderizado no contorn
  assert.match(html,/layer\.drawImage\(lightAtlas,lightX,lightY,OCEAN_BUBBLE_LIGHT_FRAME_SIZE,OCEAN_BUBBLE_LIGHT_FRAME_SIZE,drawX,drawY,drawSize,drawSize\)/);
 });
 test("camadas animadas do oceano são compostas em cache a 30 Hz",()=>{
- assert.match(html,/oceanSeaweedLayerCacheTime>=1\/30/);
+ assert.match(html,/gameClock-oceanSeaweedLayerCacheTime>=1\/30/);
  assert.match(html,/ctx\.drawImage\(oceanSeaweedFrameCanvas,0,0\)/);
- assert.match(html,/oceanBubbleBlockCacheTime>=1\/30/);
+ assert.match(html,/gameClock-oceanBubbleBlockCacheTime>=1\/30/);
  assert.match(html,/ctx\.drawImage\(oceanBubbleBlockCanvas,0,0\)/);
- assert.match(html,/oceanShimmerLayerCacheTime>=1\/30/);
+ assert.match(html,/gameClock-oceanShimmerLayerCacheTime>=1\/30/);
  assert.match(html,/ctx\.drawImage\(oceanShimmerLayerCanvas,0,0\)/);
 });
