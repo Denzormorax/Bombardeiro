@@ -198,3 +198,17 @@ test("texturas antigas do Mundo 8 que não participam das fases foram removidas"
  assert.equal(fs.existsSync(path.join(root,"game-assets/sprites/ocean_bubble_pixel_ground_shadow.svg")),true);
  assert.equal(fs.existsSync(path.join(root,"game-assets/sprites/ocean_bubbles_animated.png")),true);
 });
+
+test("as dez bolhas destrutíveis preservam transparência e nunca usam fallback do atlas opaco",()=>{
+ for(const asset of world.destructibleBlock.phaseAssets){
+  const svg=fs.readFileSync(path.join(root,asset),"utf8");
+  assert.match(svg,/<svg\\b/);
+  assert.doesNotMatch(svg,/<rect[^>]*width=["']256["'][^>]*height=["']256["'][^>]*fill=["'](?!none|transparent)/i,asset);
+ }
+ const start=html.indexOf("function buildOceanBubbleBlockSpriteAtlas(stage)");
+ const end=html.indexOf("const oceanBubbleBlockCanvas",start);
+ const builder=html.slice(start,end);
+ assert.match(builder,/if\\(!bubbleReady\\)return null/);
+ assert.match(builder,/q\\.drawImage\\(bubble,drawX,drawY,drawSize,drawSize\\)/);
+ assert.doesNotMatch(builder,/oceanThemedSpriteSheets|q\\.drawImage\\(sheet/);
+});

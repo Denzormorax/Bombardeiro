@@ -23512,9 +23512,10 @@ function buildOceanBubbleBlockSpriteAtlas(stage){
  stage=Math.max(0,Math.min(9,stage|0));
  if(oceanBubbleBlockSpriteAtlases[stage])return oceanBubbleBlockSpriteAtlases[stage];
  const bubble=loadOceanSoapBubbleImage(stage),bubbleReady=bubble&&bubble.complete&&bubble.naturalWidth;
+ // Nunca use o atlas de blocos como substituto: ele tem fundo preenchido.
+ // Aguarda o SVG próprio da fase, que mantém o canal alfa transparente.
+ if(!bubbleReady)return null;
  const shadowReady=oceanBubbleShadowImage.complete&&oceanBubbleShadowImage.naturalWidth;
- const sheet=oceanThemedSpriteSheets[stage];
- if(!bubbleReady&&!sheet)return null;
  const lightAtlas=oceanBubbleLightAtlas(stage),frameWidth=OCEAN_BUBBLE_BLOCK_FRAME_WIDTH,frameHeight=OCEAN_BUBBLE_BLOCK_FRAME_HEIGHT,columns=OCEAN_BUBBLE_BLOCK_COLUMNS,rows=Math.ceil(OCEAN_BUBBLE_BLOCK_FRAME_COUNT/columns);
  const atlas=document.createElement("canvas");atlas.width=frameWidth*columns;atlas.height=frameHeight*rows;
  const q=atlas.getContext("2d");q.imageSmoothingEnabled=true;q.imageSmoothingQuality="high";
@@ -23526,8 +23527,7 @@ function buildOceanBubbleBlockSpriteAtlas(stage){
   if(shadowReady)q.drawImage(oceanBubbleShadowImage,originX+tileSize*.04,originY+tileSize*.77,tileSize*.92,tileSize*.29);
   else{q.fillStyle="rgba(0,17,38,.32)";q.beginPath();q.ellipse(originX+tileSize*.5,originY+tileSize*.91,tileSize*.34,tileSize*.075,0,0,Math.PI*2);q.fill()}
   const drawX=originX-tileSize*.045,drawY=originY-tileSize*.045+bob;
-  if(bubbleReady)q.drawImage(bubble,drawX,drawY,drawSize,drawSize);
-  else q.drawImage(sheet,384,0,128,128,drawX,drawY,drawSize,drawSize);
+  q.drawImage(bubble,drawX,drawY,drawSize,drawSize);
   // Corpo, filete branco e partículas são unidos em um único sprite por quadro.
   q.drawImage(lightAtlas,lightX,lightY,OCEAN_BUBBLE_LIGHT_FRAME_SIZE,OCEAN_BUBBLE_LIGHT_FRAME_SIZE,drawX,drawY,drawSize,drawSize);
   for(let i=0;i<particleSeeds.length;i++){
