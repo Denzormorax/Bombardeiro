@@ -128,10 +128,16 @@
    e.starfishFloatPhase=(e.starfishFloatPhase||0)+dt*2.1;
    if(e.isStarfishFake)continue;
    if(e.starfishState==="chase"){
-    const dist=Math.hypot(ctx.player.x-e.x,ctx.player.y-e.y);
-    if(dist>=5){teleportIdle(e,ctx);continue}
-    e.speed=e.huntSpeed||2.2;e.repath=(e.repath||0)-dt;
-    if(e.repath<=0||!e.path||!e.path.length){e.path=ctx.findEnemyRoute(e,ctx.player.x,ctx.player.y,ctx.danger);e.repath=.16}
+    e.lastSeen={x:ctx.player.x,y:ctx.player.y};
+    e.speed=Math.max(2.45,e.huntSpeed||2.2);e.repath=(e.repath||0)-dt;
+    if(e.repath<=0||!e.path||!e.path.length){
+     const blocked=new Set(ctx.danger||[]);
+     for(const other of ctx.enemies){
+      if(!other||other===e||!other.alive||other.isStarfishFake)continue;
+      blocked.add(Math.floor(other.x)+","+Math.floor(other.y));
+     }
+     e.path=ctx.findEnemyRoute(e,ctx.player.x,ctx.player.y,blocked);e.repath=.12;
+    }
     if(e.path&&e.path.length&&!ctx.followEnemyPath(e,dt)){e.path=[];e.repath=0}
     continue;
    }
@@ -144,7 +150,7 @@
   if(!enemy||!enemy.alive)return "ignored";
   if(enemy.isStarfishFake){
    const original=ctx.enemies.find(e=>e&&e.isOceanStarfish&&!e.isStarfishFake&&e.starfishGroup===enemy.starfishGroup&&e.alive);
-   if(original){removeGroupFakes(original,ctx);teleportIdle(original,ctx)}
+   if(original){beginChase(original,ctx)}
    else{const index=ctx.enemies.indexOf(enemy);if(index>=0)ctx.enemies.splice(index,1)}
    return "fake";
   }
