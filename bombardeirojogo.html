@@ -18223,6 +18223,7 @@ function drawBomb(b){
   const drops=b.waterDrips||[];ctx.save();ctx.globalAlpha=.9;
   for(const d of drops){const w=d.size*2.2,h=d.size*3;ctx.drawImage(waterDropSprite,px+d.x-w*.5,py+d.y-h*.5,w,h)}
   ctx.restore()}
+ else if(b.crustaceanBubbleHeld){/* pavio apagado enquanto a bolha mantém a bomba presa */}
  else if(b.freezing||b.frozen)drawFrozenBombOverlay(b,px,py);
  else{
   const flicker=Math.sin(b.animTime*23+b.sparkPhase),flicker2=Math.cos(b.animTime*17+b.sparkPhase),sx=px+14+flicker*1.5,sy=py-21+flicker2*1.2;

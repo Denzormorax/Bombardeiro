@@ -41,6 +41,7 @@ test("a bolha segura a bomba por cinco segundos, apaga o pavio e o reacende ao e
  assert.ok(bomb.crustaceanBubbleHeld);
  assert.equal(bomb.crustaceanFuseHidden,true);
  assert.equal(bomb.crustaceanBubbleHeld.timer,5);
+ assert.ok(html.includes("else if(b.crustaceanBubbleHeld)"),"o desenho da bomba deve ocultar a chama do pavio durante a captura");
  const timer=bomb.t;
  crustacean.updateBubbles(4.99,ctx);
  assert.ok(bomb.crustaceanBubbleHeld);

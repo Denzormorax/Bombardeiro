@@ -5,7 +5,7 @@
  root.BombardeiroOceanCrustaceanModule=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(){
  "use strict";
- const HOLD_SECONDS=5,SHOT_SPEED=6.2,MAX_RANGE=6,HELD_BUBBLE_SCALE=1.15;
+ const HOLD_SECONDS=5,SHOT_SPEED=4.0,MAX_RANGE=6,HELD_BUBBLE_SCALE=1.15;
  function clearCardinalLine(enemy,bomb,ctx){
   const ex=Math.floor(enemy.x),ey=Math.floor(enemy.y),bx=bomb.x,by=bomb.y;
   if(ey!==by&&ex!==bx)return null;
