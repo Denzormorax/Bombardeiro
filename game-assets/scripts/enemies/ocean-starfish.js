@@ -130,7 +130,7 @@
   ctx.fillStyle="rgba(255,255,255,.72)";ctx.beginPath();ctx.ellipse(-6,-13,3.2,1.35,-.62,0,Math.PI*2);ctx.fill();
   ctx.beginPath();ctx.ellipse(5,7,2.1,1,-.5,0,Math.PI*2);ctx.fill();
   ctx.restore();
-  if(e.alive&&!e.isStarfishFake){
+  if(e.alive&&!e.isStarfishFake&&e.starfishState!=="surround"){
    const width=34*scale,height=5*scale,x=px-width/2,y=py-31*scale;
    ctx.fillStyle="rgba(3,22,34,.94)";ctx.fillRect(x-1,y-1,width+2*scale,height+2*scale);
    for(let i=0;i<2;i++){
