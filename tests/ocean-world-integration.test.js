@@ -155,7 +155,7 @@ test("camadas animadas do oceano usam cache e as bolhas são compostas em atlas 
  assert.match(html,/ctx\.drawImage\(oceanBubbleBlockCanvas,0,0\)/);
  assert.match(html,/function buildOceanBubbleBlockSpriteAtlas\(stage\)/);
  assert.match(html,/layer\.drawImage\(atlas,sx,sy,OCEAN_BUBBLE_BLOCK_FRAME_WIDTH,OCEAN_BUBBLE_BLOCK_FRAME_HEIGHT,drawX,drawY,drawWidth,drawHeight\)/);
- assert.match(html,/new Set\(burningCrates\.map\(crate=>crate\.y\*COLS\+crate\.x\)\)/);
+ assert.match(html,/const oceanBurningCrateCells=new Set\(\)/);\n assert.match(html,/burningCrateCells=oceanBurningCrateCells/);\n assert.doesNotMatch(html,/new Set\(burningCrates\.map\(crate=>crate\.y\*COLS\+crate\.x\)\)/);
 });
 
 test("crustáceos usam sprites pré-renderizados por fase e variante para reduzir desenho por quadro",()=>{
