@@ -87,6 +87,7 @@ test("duas explosões eliminam a estrela verdadeira",()=>{
 test("o desenho tem barra segmentada de duas vidas e não usa blur pesado",()=>{
  const moduleSource=fs.readFileSync(path.join(__dirname,"..","game-assets","scripts","enemies","ocean-starfish.js"),"utf8");
  assert.match(moduleSource,/for\(let i=0;i<2;i\+\+\)/);
+ assert.match(moduleSource,/e\.starfishState!=="surround"/);
  assert.doesNotMatch(moduleSource,/shadowBlur|filter\s*=/);
  assert.match(optimizer,/module\.drawStarfish\(e,ctx/);
  assert.match(optimizer,/BombardeiroOceanStarfishModule\.updateAll\(dt/);
