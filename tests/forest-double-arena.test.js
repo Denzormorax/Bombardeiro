@@ -70,3 +70,8 @@ test("a restauração após morte retorna à Arena 1 e à câmera principal",()=
  assert.match(html,/player\.x=1\.5\+forestMainOffsetX;player\.y=1\.5\+forestMainOffsetY/);
  assert.match(html,/forestCameraTargetOx=camera\.x;forestCameraTargetOy=camera\.y;forestCameraTransition=null;ox=camera\.x;oy=camera\.y/);
 });
+
+test("a direção da Arena 2 não entra em zona temporal morta durante a criação inicial das poças",()=>{
+ assert.match(html,/var forestArenaDirection="down";let forestArenaOrientation="vertical"/);
+ assert.match(html,/const direction=typeof forestArenaDirection==="undefined"\?"down":forestArenaDirection/);
+});
