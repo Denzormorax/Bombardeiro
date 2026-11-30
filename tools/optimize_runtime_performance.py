@@ -57,7 +57,7 @@ replace_once(
 "general AI specialized enemy guard")
 
 replace_once(
-''' for(const e of enemies)if(e.alive&&!e.burrowing&&!(e.isDiamondCharger&&(e.diamondState==="stunned"||e.diamondState==="impact"))&&distance(e.x,e.y,player.x,player.y)<.43&&player.inv<=0){hurtPlayer();break}checkWin();''',
+''' for(const e of enemies)if(e.alive&&!e.burrowing&&!e.isStarfishFake&&!e.isSwampLog&&!e.isSpider&&!(e.isDiamondCharger&&(e.diamondState==="stunned"||e.diamondState==="impact"))&&distance(e.x,e.y,player.x,player.y)<.43&&player.inv<=0){hurtPlayer();break}checkWin();''',
 ''' for(const e of enemies)if(e.alive&&!e.burrowing&&!e.isStarfishFake&&!e.isSwampLog&&!e.isSpider&&!(e.isDiamondCharger&&(e.diamondState==="stunned"||e.diamondState==="impact"))&&distance(e.x,e.y,player.x,player.y)<(e.isOceanStarfish?.37:.43)&&player.inv<=0){hurtPlayer();break}checkWin();''',
 "player collision specialized guard")
 
