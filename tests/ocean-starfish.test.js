@@ -36,7 +36,7 @@ test("quando há apenas uma posição livre, o cerco mantém somente a estrela v
  assert.equal(real.isStarfishFake,false);
 });
 
-test("bomba em uma falsa remove as cópias e revela a verdadeira perseguidora",()=>{
+test("bomba em uma falsa remove todas as cópias e cria bolhas mágicas",()=>{
  const real=enemy(),enemies=[real],ctx=context(enemies);
  starfish.updateAll(.016,ctx);
  const fake=enemies.find(e=>e.isStarfishFake);
@@ -44,6 +44,7 @@ test("bomba em uma falsa remove as cópias e revela a verdadeira perseguidora",(
  assert.equal(starfish.damageEnemy(fake,ctx),"fake");
  assert.equal(enemies.length,1);
  assert.equal(real.starfishState,"chase");
+ assert.ok(real._starfishMagicBursts&&real._starfishMagicBursts.length>=1);
  assert.equal(real.isStarfishFake,false);
 });
 
@@ -57,6 +58,14 @@ test("a perseguidora desvia de bombas por rota e retorna ao estado parado ao lev
  assert.equal(real.hp,1);
 });
 
+
+test("a estrela cria efeito de bolhas ao aparecer no cerco",()=>{
+ const real=enemy(),enemies=[real],ctx=context(enemies);
+ starfish.updateAll(.016,ctx);
+ assert.ok(enemies.every(e=>e._starfishMagicBursts&&e._starfishMagicBursts.length===1));
+ starfish.updateAll(.1,ctx);
+ assert.ok(enemies.every(e=>e._starfishMagicBursts[0].particles.some(p=>p.age>0)));
+});
 
 test("a estrela detecta o jogador a até dois blocos também na diagonal",()=>{
  const real=enemy(),enemies=[real],ctx=context(enemies,{x:6.5,y:4.5});
@@ -77,11 +86,23 @@ test("o cerco usa somente as posições livres e mantém a verdadeira",()=>{
  }
 });
 
+test("matar a estrela original remove todas as falsas restantes imediatamente",()=>{
+ const real=enemy(),ctx=context([real]);
+ starfish.updateAll(.016,ctx);
+ const fakes=ctx.enemies.filter(e=>e.isStarfishFake);
+ assert.ok(fakes.length>0);
+ assert.equal(starfish.damageEnemy(real,ctx),"hit");
+ assert.equal(starfish.damageEnemy(real,ctx),"dead");
+ assert.equal(ctx.enemies.filter(e=>e&&e.isStarfishFake&&e.starfishGroup===real.starfishGroup).length,0);
+ assert.ok(real._starfishMagicBursts&&real._starfishMagicBursts.length>0);
+});
+
 test("duas explosões eliminam a estrela verdadeira",()=>{
  const real=enemy(),ctx=context([real]);
  assert.equal(starfish.damageEnemy(real,ctx),"hit");
  assert.equal(starfish.damageEnemy(real,ctx),"dead");
  assert.equal(real.hp,0);
+ assert.equal(ctx.enemies.filter(e=>e&&e.isStarfishFake&&e.starfishGroup===real.starfishGroup).length,0);
 });
 
 test("o desenho tem barra segmentada de duas vidas e não usa blur pesado",()=>{
