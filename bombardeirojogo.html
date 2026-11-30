@@ -19007,7 +19007,44 @@ function drawOceanEnemyBubbleTrail(e){
  }
  ctx.restore();
 }
+function drawOceanEnemyBubbleTrail(e){
+ if(!e)return;
+ const now=gameClock||0;
+ let particles=e._oceanBubbleTrail;
+ if(!particles){particles=[];e._oceanBubbleTrail=particles}
+ const lastX=e._oceanBubbleLastX,lastY=e._oceanBubbleLastY;
+ if(e.alive!==false&&lastX!==undefined){
+  const dx=e.x-lastX,dy=e.y-lastY,movedSq=dx*dx+dy*dy;
+  if(movedSq>.0009&&now-(e._oceanBubbleLastEmit===undefined?-1:e._oceanBubbleLastEmit)>=.105){
+   const inv=1/Math.sqrt(movedSq);
+   if(particles.length>=5)particles.splice(0,1);
+   const phase=(now*17+e.x*13+e.y*7)%1;
+   particles.push({x:e.x-dx*inv*.22,y:e.y-dy*inv*.22,age:0,life:.46+phase*.12,radius:.032+phase*.012,driftX:-dx*inv*.035,driftY:-dy*inv*.035});
+   e._oceanBubbleLastEmit=now;
+  }
+ }
+ e._oceanBubbleLastX=e.x;e._oceanBubbleLastY=e.y;
+ const previousTime=e._oceanBubbleTrailTime,delta=previousTime===undefined?0:Math.min(.05,Math.max(0,now-previousTime));
+ e._oceanBubbleTrailTime=now;
+ let write=0;
+ for(let i=0;i<particles.length;i++){
+  const p=particles[i];p.age+=delta;
+  if(p.age<p.life){p.x+=p.driftX*delta;p.y+=p.driftY*delta;particles[write++]=p}
+ }
+ particles.length=write;
+ if(!particles.length)return;
+ ctx.save();ctx.globalCompositeOperation="screen";
+ for(let i=0;i<particles.length;i++){
+  const p=particles[i],fade=1-p.age/p.life,x=ox+p.x*TILE,y=oy+p.y*TILE,r=(p.radius+p.age*.012)*TILE;
+  ctx.globalAlpha=.2*fade;ctx.fillStyle="#b8f4ff";ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+  ctx.globalAlpha=.78*fade;ctx.strokeStyle="#e9fdff";ctx.lineWidth=.85;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.stroke();
+  ctx.globalAlpha=.62*fade;ctx.fillStyle="#ffffff";ctx.beginPath();ctx.arc(x-r*.28,y-r*.3,Math.max(.45,r*.2),0,Math.PI*2);ctx.fill();
+ }
+ ctx.restore();
+}
 function drawEnemy(e){
+ if(e&&e.isOceanStarfish){const module=window.BombardeiroOceanStarfishModule;if(module){module.drawStarfish(e,ctx,{ox,oy,tile:TILE});return}}
+ if(currentWorld==="ocean")drawOceanEnemyBubbleTrail(e);
  if(e&&e.isOceanStarfish){const module=window.BombardeiroOceanStarfishModule;if(module){module.drawStarfish(e,ctx,{ox,oy,tile:TILE});return}}
  if(currentWorld==="ocean")drawOceanEnemyBubbleTrail(e);
  if(e&&e.isOceanStarfish){const module=window.BombardeiroOceanStarfishModule;if(module){module.drawStarfish(e,ctx,{ox,oy,tile:TILE});return}}
