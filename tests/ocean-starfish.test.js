@@ -57,6 +57,26 @@ test("a perseguidora desvia de bombas por rota e retorna ao estado parado ao lev
  assert.equal(real.hp,1);
 });
 
+
+test("a estrela detecta o jogador a até dois blocos também na diagonal",()=>{
+ const real=enemy(),enemies=[real],ctx=context(enemies,{x:6.5,y:4.5});
+ starfish.updateAll(.016,ctx);
+ assert.equal(enemies.length,4);
+ assert.equal(enemies.filter(e=>e.isStarfishFake).length,3);
+});
+
+test("o cerco usa somente as posições livres e mantém a verdadeira",()=>{
+ for(const blocked of [1,2,3]){
+  const real=enemy(),enemies=[real],ctx=context(enemies);
+  const cells=[[5,3],[7,5],[5,7],[3,5]];
+  const blockedKeys=new Set(cells.slice(0,blocked).map(p=>p.join(",")));
+  ctx.tileAt=(x,y)=>blockedKeys.has(x+","+y)?1:0;
+  starfish.updateAll(.016,ctx);
+  assert.equal(enemies.length,4-blocked);
+  assert.equal(enemies.filter(e=>!e.isStarfishFake).length,1);
+ }
+});
+
 test("duas explosões eliminam a estrela verdadeira",()=>{
  const real=enemy(),ctx=context([real]);
  assert.equal(starfish.damageEnemy(real,ctx),"hit");
@@ -70,5 +90,6 @@ test("o desenho tem barra segmentada de duas vidas e não usa blur pesado",()=>{
  assert.doesNotMatch(moduleSource,/shadowBlur|filter\s*=/);
  assert.match(optimizer,/module\.drawStarfish\(e,ctx/);
  assert.match(optimizer,/BombardeiroOceanStarfishModule\.updateAll\(dt/);
- assert.match(optimizer,/module\.damageEnemy\(enemy/);
+ assert.match(optimizer,/module\.damageEnemy\(enemy,\{world:currentWorld,enemies,player,cols:COLS,rows:ROWS,tileAt,bombAt,danger:getAllBombDangerCells\(\),findEnemyRoute,followEnemyPath\}\)/);
+ assert.match(optimizer,/!e\.isStarfishFake/);
 });
