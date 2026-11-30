@@ -20,14 +20,14 @@ test("Caçadores do Reino dos Templos usam armadura 3D com paleta exclusiva",()=
 
 test("dois ou três Guardiões aparecem somente das fases 3 a 6 do Reino dos Templos",()=>{
  assert.match(html,/templeBruteCount=currentWorld==="temples"&&level>=3&&level<=6\?2\+Math\.floor\(Math\.random\(\)\*2\):0/);
- assert.match(html,/createEnemySpawnPositions\(count\+builderCount\+snowmanCount\+templeBruteCount\+templeEliteCount\)/);
+ assert.match(html,/createEnemySpawnPositions\(count\+oceanStarfishCount\+builderCount\+snowmanCount\+templeBruteCount\+templeEliteCount\)/);
  assert.match(html,/templeBruteSlots=new Set\(slots\.splice\(0,templeBruteCount\)\)/);
  assert.match(html,/templeEliteSlots=new Set\(slots\.splice\(0,templeEliteCount\)\)/);
  assert.match(html,/isTempleElite=templeEliteSlots\.has\(index\),isBrute=templeBruteSlots\.has\(index\)\|\|isTempleElite/);
  assert.match(html,/isBrute,isTempleElite,isEnraged:false/);
- assert.match(html,/hp:isOceanCrustacean\?3:isTempleElite\?5:isSnowman\?3:isBuilder\?3:isBrute\?4/);
+ assert.match(html,/hp:isOceanStarfish\?2:isOceanCrustacean\?3:isTempleElite\?5:isSnowman\?3:isBuilder\?3:isBrute\?4/);
  assert.match(html,/templeEliteCount=currentWorld==="temples"&&level>=5&&level<=9\?2:0/);
- assert.match(html,/maxHp:isOceanCrustacean\?3:isTempleElite\?5/);
+ assert.match(html,/maxHp:isOceanStarfish\?2:isOceanCrustacean\?3:isTempleElite\?5/);
 });
 
 test("o guardião tem paleta distinta, braços grandes animados e acabamento metálico",()=>{
