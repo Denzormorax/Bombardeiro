@@ -5,7 +5,7 @@
  root.BombardeiroOceanCrustaceanModule=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(){
  "use strict";
- const HOLD_SECONDS=5,SHOT_SPEED=4.0,MAX_RANGE=6,HELD_BUBBLE_SCALE=1.15;
+ const HOLD_SECONDS=6,SHOT_SPEED=4.0,MAX_RANGE=6,HELD_BUBBLE_SCALE=1.15;
  function clearCardinalLine(enemy,bomb,ctx){
   const ex=Math.floor(enemy.x),ey=Math.floor(enemy.y),bx=bomb.x,by=bomb.y;
   if(ey!==by&&ex!==bx)return null;
@@ -55,9 +55,9 @@
  function addBurst(ctx,bomb){
   if(!Array.isArray(ctx.bubbleBursts))ctx.bubbleBursts=[];
   const x=bomb.x+.5,y=bomb.y+.5;
-  for(let i=0;i<8;i++){
-   const angle=(Math.PI*2*i)/8, speed=.34+(i%3)*.09;
-   ctx.bubbleBursts.push({x,y,vx:Math.cos(angle)*speed,vy:-.42-Math.sin(angle)*.2,age:0,life:.42+(i%3)*.08,radius:.045+(i%2)*.018});
+  for(let i=0;i<22;i++){
+   const angle=(Math.PI*2*i)/22+(i%3)*.07,speed=.22+(i%5)*.075;
+   ctx.bubbleBursts.push({x,y,vx:Math.cos(angle)*speed,vy:-.48-(i%4)*.105,age:0,life:.62+(i%5)*.075,radius:.055+(i%4)*.012});
   }
  }
  function updateBubbles(dt,ctx){
@@ -81,6 +81,7 @@
    bomb.crustaceanBubbleHeld.timer-=dt;
    if(bomb.crustaceanBubbleHeld.timer<=0){
     delete bomb.crustaceanBubbleHeld;bomb.crustaceanFuseHidden=false;addBurst(ctx,bomb);
+    if(typeof ctx.explode==="function")ctx.explode(bomb);
    }
   }
   const bursts=ctx.bubbleBursts||[];

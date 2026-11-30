@@ -17897,15 +17897,17 @@ function getOceanCrabSprite(stage,variant){
  q.restore();oceanCrabSpriteCache[stage][variant]=canvas;return canvas;
 }
 function buildOceanCrabSpriteSet(stage){for(let variant=0;variant<4;variant++)getOceanCrabSprite(stage,variant);}
-const oceanCrustaceanBubbleShots=[];
+const oceanCrustaceanBubbleShots=[],oceanCrustaceanBubbleBurstParticles=[];
 function oceanCrustaceanRuntime(danger){return {player,bombs,bubbleShots:oceanCrustaceanBubbleShots,tileAt,canSeePlayer,findEnemyPath:(enemy,x,y)=>findEnemyRoute(enemy,x,y,danger),choosePatrolPath:(enemy,blocked)=>choosePatrolPath(enemy,blocked),followEnemyPath,danger}}
 function updateOceanCrustaceanEnemy(enemy,dt,danger){
  try{const module=window.BombardeiroOceanCrustaceanModule;if(!module)throw new Error("Módulo do crustáceo não carregado");module.updateEnemy(enemy,dt,oceanCrustaceanRuntime(danger))}
  catch(error){enemy.path=[];enemy.repath=0;console.error("Falha isolada no crustáceo do Reino das Águas:",error)}
 }
 function updateOceanCrustaceanBubbles(dt){
- try{const module=window.BombardeiroOceanCrustaceanModule;if(module)module.updateBubbles(dt,{bubbleShots:oceanCrustaceanBubbleShots,bombs})}
- catch(error){console.error("Falha isolada nas bolhas do crustáceo:",error)}
+ try{
+  const module=window.BombardeiroOceanCrustaceanModule;
+  if(module)module.updateBubbles(dt,{bubbleShots:oceanCrustaceanBubbleShots,bombs,bubbleBursts:oceanCrustaceanBubbleBurstParticles,explode:(bomb)=>{const index=bombs.indexOf(bomb);if(index>=0){bombs.splice(index,1);explode(bomb)}}})
+ }catch(error){console.error("Falha isolada nas bolhas do crustáceo:",error)}
 }
 function oceanCrustaceanBubbleOptions(){return {getBubbleImage:()=>oceanSoapBubbleImages[oceanThemeIndex()],tileSize:TILE,offsetX:ox,offsetY:oy}}
 function drawOceanCrustaceanBubbleShots(enemy){
@@ -17915,6 +17917,10 @@ function drawOceanCrustaceanBubbleShots(enemy){
 }
 function drawOceanCrustaceanHeldBubble(bomb){
  const module=window.BombardeiroOceanCrustaceanModule;if(module&&currentWorld==="ocean"&&bomb.crustaceanBubbleHeld)module.drawBubbles(ctx,[],[bomb],oceanCrustaceanBubbleOptions());
+}
+function drawOceanCrustaceanBubbleBursts(){
+ const module=window.BombardeiroOceanCrustaceanModule;
+ if(module&&currentWorld==="ocean"&&oceanCrustaceanBubbleBurstParticles.length)module.drawBubbles(ctx,[],[],{...oceanCrustaceanBubbleOptions(),bubbleBursts:oceanCrustaceanBubbleBurstParticles});
 }
 function drawEnemyFace(e,color,helmetColor,deathProgress=0){
  const templeActive=currentWorld==="temples"&&level>=1&&level<=9;
@@ -18523,7 +18529,7 @@ function draw(){
   for(const e of enemyDrawRows[y]){drawEnemy(e);if(!e.isBuilder&&!e.isHunter&&!e.isHorned&&!e.isMushroom&&!e.isSnowman)drawTempleForegroundGrass(e.x,e.y,e.x*17+e.y)}
   if(Math.floor(player.y)===y&&(player.inv<=0||Math.floor(gameClock*12)%2===0||player.hurtTimer>0)){drawPlayer();drawTempleForegroundGrass(player.x,player.y,player.x*13+player.y)}
  }
- drawDirtParticles();drawWaterParticles();drawOceanBubbleBurstParticles();
+ drawDirtParticles();drawWaterParticles();drawOceanBubbleBurstParticles();drawOceanCrustaceanBubbleBursts();
  ctx.fillStyle="#ffffffaa";ctx.font="12px Arial";ctx.textAlign="center";ctx.fillText("BOMBER QUEST",W/2,H-5);
  if(screenFadeAlpha>0){ctx.save();ctx.globalAlpha=Math.min(1,screenFadeAlpha);ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);ctx.restore();}
 }
