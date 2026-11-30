@@ -44,7 +44,7 @@ test("inimigos não nascem junto às passagens e não conseguem atravessar sozin
 
 test("a câmera acompanha a arena ativa nos dois eixos sem mostrar as duas ao mesmo tempo",()=>{
  assert.match(html,/forestCameraTransition=\{fromX:ox,fromY:oy,toX:target\.x,toY:target\.y,elapsed:0,duration:\.20\}/);
- assert.match(html,/const inMain=forestMainOffsetY===0\?player\.y>13\.5:player\.y<13\.5/);
+ assert.match(html,/const inMain=forestMainOffsetY===0\?player\.y<13\.5:player\.y>13\.5/);
  assert.match(html,/const inMain=forestMainOffsetX===0\?player\.x<19\.5:player\.x>19\.5/);
  assert.match(html,/ox=transition\.fromX\+\(transition\.toX-transition\.fromX\)\*eased/);
  assert.match(html,/oy=transition\.fromY\+\(transition\.toY-transition\.fromY\)\*eased/);
