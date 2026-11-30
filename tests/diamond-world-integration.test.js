@@ -43,9 +43,9 @@ test("o mundo é incluído na progressão sem substituir os mundos existentes",(
 });
 
 test("o Mundo dos Diamantes usa apenas inimigos comuns com aparência cristalina",()=>{
- assert.match(html,/mushroomCount=currentWorld==="diamonds"\?0:/);
+ assert.match(html,/mushroomCount=.*currentWorld==="diamonds"\?0:/);
  assert.match(html,/hornedCount=currentWorld==="diamonds"\?0:/);
- assert.match(html,/isHunter=isSnowman\|\|\(!isBuilder&&!isMushroom&&!isHorned&&\(level>=5&&level<=9\?true:hunterSlots\.has\(index\)\)\)/);
+ assert.match(html,/isHunter=!isOceanStarfish&&\(isSnowman\|\|\(!isBuilder&&!isMushroom&&!isHorned&&\(level>=5&&level<=9\?true:hunterSlots\.has\(index\)\)\)\)/);
  assert.match(html,/const enemyFaceBeforeDiamonds=drawEnemyFace;/);
  assert.match(html,/drawDiamondEnemyDetails\(e,deathProgress\)/);
 });
