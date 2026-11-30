@@ -27,7 +27,9 @@ canvas{position:relative;z-index:1;display:block;width:100vw;height:100vh;object
 .lifeHeart.empty{color:transparent;-webkit-text-stroke:1.5px #f2f5f7;text-shadow:0 0 3px #ffffff66}
 #phaseToast{position:fixed;left:50%;bottom:5px;transform:translate(-50%,12px);z-index:4;max-width:90vw;padding:8px 16px;border:1px solid #b9f3a088;border-radius:12px;background:rgba(16,24,32,.72);color:#eaffdc;font-size:14px;font-weight:800;letter-spacing:.5px;text-align:center;text-shadow:0 2px 4px #000;box-shadow:0 3px 14px #0005;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s ease,transform .3s ease,visibility .3s}#phaseToast.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
 #controls{position:fixed;inset:0;pointer-events:none;z-index:5}
-.control{position:absolute;pointer-events:auto;touch-action:none;display:flex;align-items:center;justify-content:center;color:white;font-weight:bold;text-shadow:0 2px 4px #000}
+.control{position:absolute;pointer-events:auto;touch-action:none;display:flex;align-items:center;justify-content:center;color:white;font-weight:bold;text-shadow:0 2px 4px #000;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#pauseBtn::before,#shopBtn::before,#bombBtn::before{content:"";position:absolute;inset:-10px;border-radius:inherit;pointer-events:auto}
+.dir{touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 #game[data-world="forest"]~#controls{--control-main:#285b38dd;--control-border:#a7d58b;--control-knob:#74c96dcc;--control-knob-border:#e2ffd5;--control-glow:#65c95b;--control-pad:#285b38dd;--control-pad-border:#a7d58b;--control-pause:#285b38ee;--control-pause-border:#c2e6a8}
 #game[data-world="desert"]~#controls{--control-main:#8a531ddd;--control-border:#f4c66d;--control-knob:#e6a83dcc;--control-knob-border:#fff0c2;--control-glow:#e6a83d;--control-pad:#8a531ddd;--control-pad-border:#f4c66d;--control-pause:#8a531dee;--control-pause-border:#ffe0a0}
 #game[data-world="ice"]~#controls{--control-main:#174e78dd;--control-border:#9ce8ff;--control-knob:#55c8f0cc;--control-knob-border:#e2faff;--control-glow:#45c8f5;--control-pad:#174e78dd;--control-pad-border:#9ce8ff;--control-pause:#174e78ee;--control-pause-border:#c5f2ff}
@@ -17201,7 +17203,9 @@ $("worldsBackArrowBtn").onclick=()=>showMenuScreen("main");
 $("forestBackArrowBtn").onclick=()=>showMenuScreen("worlds");
 $("againBtn").onclick=()=>startGame(level);
 $("endMenuBtn").onclick=()=>{running=false;paused=true;$("shopBtn").classList.add("hidden");showMenuScreen("main")};
-$("pauseBtn").onclick=()=>{if(!running||customizing||playerDeathAnimation)return;paused=true;showPanel("pausePanel")};
+function openPauseFromPointer(e){if(e){e.preventDefault();if(e.stopPropagation)e.stopPropagation()}if(!running||customizing||playerDeathAnimation)return;paused=true;showPanel("pausePanel")}
+$("pauseBtn").addEventListener("pointerdown",openPauseFromPointer,{passive:false});
+$("pauseBtn").addEventListener("click",e=>{if(e.detail===0)openPauseFromPointer(e)});
 $("resumeBtn").onclick=()=>{paused=false;hidePanels()};
 $("restartBtn").onclick=()=>{newLevel(true);paused=false;hidePanels()};
 $("exitBtn").onclick=()=>{running=false;paused=true;finishPositioning();$("shopBtn").classList.add("hidden");showMenuScreen("main")};
@@ -17213,17 +17217,35 @@ function getMove(){
 let dpadDirections={up:false,down:false,left:false,right:false};
 function refreshDpad(){move.x=(dpadDirections.right?1:0)-(dpadDirections.left?1:0);move.y=(dpadDirections.down?1:0)-(dpadDirections.up?1:0)}
 document.querySelectorAll(".dir").forEach(btn=>{
- const d=btn.dataset.dir;btn.addEventListener("pointerdown",e=>{if(customizing)return;e.preventDefault();dpadDirections[d]=true;refreshDpad()});
- const release=()=>{dpadDirections[d]=false;refreshDpad()};btn.addEventListener("pointerup",release);btn.addEventListener("pointercancel",release);btn.addEventListener("pointerleave",release);
+ const d=btn.dataset.dir;
+ btn.addEventListener("pointerdown",e=>{
+  if(customizing)return;e.preventDefault();
+  try{btn.setPointerCapture(e.pointerId)}catch(err){}
+  dpadDirections[d]=true;refreshDpad();
+ },{passive:false});
+ const release=()=>{dpadDirections[d]=false;refreshDpad()};
+ btn.addEventListener("pointerup",release);
+ btn.addEventListener("pointercancel",release);
+ btn.addEventListener("lostpointercapture",release);
 });
-$("stick").addEventListener("pointerdown",e=>{if(customizing)return;e.preventDefault();pointerMove=e.pointerId;$("stick").setPointerCapture(e.pointerId);updateStick(e)});
+$("stick").addEventListener("pointerdown",e=>{
+ if(customizing||pointerMove!==null)return;
+ e.preventDefault();pointerMove=e.pointerId;
+ try{$("stick").setPointerCapture(e.pointerId)}catch(err){}
+ updateStick(e);
+},{passive:false});
 $("stick").addEventListener("pointermove",e=>{if(pointerMove===e.pointerId)updateStick(e)});
+window.addEventListener("pointermove",e=>{if(pointerMove===e.pointerId)updateStick(e)},{passive:true});
 function updateStick(e){
  const r=$("stick").getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=(e.clientX-cx)/(r.width*.38),dy=(e.clientY-cy)/(r.height*.38),len=Math.hypot(dx,dy);
  if(len>1){dx/=len;dy/=len}move={x:Math.abs(dx)<.18?0:dx,y:Math.abs(dy)<.18?0:dy};$("stickKnob").style.transform=`translate(${dx*35}px,${dy*35}px)`;
 }
 function resetStick(){pointerMove=null;move={x:0,y:0};$("stickKnob").style.transform="translate(0,0)"}
-$("stick").addEventListener("pointerup",resetStick);$("stick").addEventListener("pointercancel",resetStick);
+$("stick").addEventListener("pointerup",e=>{if(pointerMove===e.pointerId)resetStick()});
+$("stick").addEventListener("pointercancel",e=>{if(pointerMove===e.pointerId)resetStick()});
+$("stick").addEventListener("lostpointercapture",e=>{if(pointerMove===e.pointerId)resetStick()});
+window.addEventListener("pointerup",e=>{if(pointerMove===e.pointerId)resetStick()},{passive:true});
+window.addEventListener("pointercancel",e=>{if(pointerMove===e.pointerId)resetStick()},{passive:true});
 window.addEventListener("keydown",e=>{keys[e.key]=true;if(e.code==="Space"){e.preventDefault();placeBomb()}if(e.key==="Escape"){e.preventDefault();window.handleAndroidBack()}});
 window.addEventListener("keyup",e=>{keys[e.key]=false});
 
