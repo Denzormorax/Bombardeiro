@@ -610,5 +610,45 @@ restorePlayerAtSafeSpawn=function(){
 };'''
 s = s[:start] + forest_section + s[end:]
 
+
+# Pools de colisão: reutilizam os arrays temporários de chamas entre quadros.
+# Não alteram duração, posição, dano ou desenho das chamas; apenas evitam lixo de memória.
+replace_once(
+'''const flameBuckets=new Map();''',
+'''const flameBuckets=new Map(),flameBucketPool=[];
+let flameBucketPoolUsed=0;''',
+"reusable flame collision buckets")
+
+replace_once(
+''' flameBuckets.clear();
+ for(const f of flames){const key=cellKey(f.x,f.y);let bucket=flameBuckets.get(key);if(!bucket){bucket=[];flameBuckets.set(key,bucket)}bucket.push(f)}''',
+''' for(let i=0;i<flameBucketPoolUsed;i++)flameBucketPool[i].length=0;
+ flameBucketPoolUsed=0;flameBuckets.clear();
+ for(const f of flames){
+  const key=cellKey(f.x,f.y);let bucket=flameBuckets.get(key);
+  if(!bucket){
+   bucket=flameBucketPool[flameBucketPoolUsed];
+   if(!bucket){bucket=[];flameBucketPool.push(bucket)}
+   flameBucketPoolUsed++;flameBuckets.set(key,bucket);
+  }
+  bucket.push(f);
+ }''',
+"reuse flame collision bucket arrays")
+
+# Cache permanente para as células de caixas em chamas na composição do Mundo das Águas.
+# A camada continua atualizando na mesma frequência e com os mesmos sprites/quadros.
+replace_once(
+'''function drawOceanDestructibleBlocks(){''',
+'''const oceanBurningCrateCells=new Set();
+function drawOceanDestructibleBlocks(){''',
+"reusable ocean burning-crate lookup")
+
+replace_once(
+'''  const frameBase=Math.floor(gameClock*(false?10:18))%OCEAN_BUBBLE_BLOCK_FRAME_COUNT,burningCrateCells=burningCrates.length?new Set(burningCrates.map(crate=>crate.y*COLS+crate.x)):null;''',
+'''  const frameBase=Math.floor(gameClock*(false?10:18))%OCEAN_BUBBLE_BLOCK_FRAME_COUNT,burningCrateCells=oceanBurningCrateCells;
+  burningCrateCells.clear();
+  for(const crate of burningCrates)burningCrateCells.add(crate.y*COLS+crate.x);''',
+"reuse ocean burning-crate lookup")
+
 p.write_text(s, encoding="utf-8")
 print("Otimizações de alocação e atualização aplicadas ao motor do Bombardeiro.")
