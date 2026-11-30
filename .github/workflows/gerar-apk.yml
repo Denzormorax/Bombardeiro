@@ -22,6 +22,11 @@ on:
       - "tools/optimize_runtime_performance.py"
       - ".github/workflows/gerar-apk.yml"
 
+# Impede que duas compilações gravem a otimização automática no mesmo branch ao mesmo tempo.
+concurrency:
+  group: bombardeiro-${{ github.ref }}
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
