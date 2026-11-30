@@ -85,7 +85,7 @@ test("dois Guardiões Elite aparecem das fases 5 a 9, têm cinco golpes de vida 
  assert.match(html,/templeEliteCount=currentWorld==="temples"&&level>=5&&level<=9\?2:0/);
  assert.match(html,/isBrute,isTempleElite,isEnraged:false/);
  assert.match(html,/hp:isOceanStarfish\?2:isOceanCrustacean\?3:isTempleElite\?5/);
- assert.match(html,/maxHp:isOceanCrustacean\?3:isTempleElite\?5/);
+ assert.match(html,/maxHp:isOceanStarfish\?2:isOceanCrustacean\?3:isTempleElite\?5/);
  assert.match(html,/isBrute=templeBruteSlots\.has\(index\)\|\|isTempleElite/);
  assert.match(html,/templeBruteCount=currentWorld==="temples"&&level>=3&&level<=6\?2\+Math\.floor\(Math\.random\(\)\*2\):0/);
 });
