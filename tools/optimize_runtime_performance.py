@@ -463,7 +463,9 @@ replace_once(
 forest_start = "/* FLORESTA — MUNDO ABERTO 3x2: SEIS ARENAS CONECTADAS COM CÂMERA SUAVE. */"
 forest_end = "\n\n})();"
 if s.count(forest_start) != 1:
-    if "/* FLORESTA — ARENA 2 AUTOMÁTICA" in s:
+    if "/* FLORESTA — ARENA ÚNICA ORIGINAL:" in s:
+        forest_start = "/* FLORESTA — ARENA ÚNICA ORIGINAL:"
+    elif "/* FLORESTA — ARENA 2 AUTOMÁTICA" in s:
         forest_start = "/* FLORESTA — ARENA 2 AUTOMÁTICA"
     elif "/* FLORESTA — duas arenas empilhadas apenas na fase 1" in s:
         forest_start = "/* FLORESTA — duas arenas empilhadas apenas na fase 1"
