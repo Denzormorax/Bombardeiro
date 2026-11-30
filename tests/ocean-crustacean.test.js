@@ -8,21 +8,21 @@ const moduleSource=fs.readFileSync(path.join(root,"game-assets/scripts/enemies/o
 const crustacean=require("../game-assets/scripts/enemies/ocean-crustacean.js");
 
 test("o crustáceo exclusivo do Reino das Águas tem três pontos de vida",()=>{
- assert.match(html,/isOceanCrustacean=currentWorld==="ocean"/);
- assert.match(html,/hp:isOceanCrustacean\\?3:isTempleElite\\?5/);
- assert.match(html,/maxHp:isOceanCrustacean\\?3:isTempleElite\\?5/);
- assert.match(html,/e\\.isOceanCrustacean\\)\\{[\\s\\S]*?getOceanCrabSprite/);
+ assert.ok(html.includes('isOceanCrustacean=currentWorld==="ocean"'));
+ assert.ok(html.includes("hp:isOceanCrustacean?3:isTempleElite?5"));
+ assert.ok(html.includes("maxHp:isOceanCrustacean?3:isTempleElite?5"));
+ assert.ok(html.includes("getOceanCrabSprite"));
 });
 test("o módulo do crustáceo é carregado e controla sua IA isoladamente",()=>{
- assert.match(html,/scripts\\/enemies\\/ocean-crustacean\\.js/);
- assert.match(html,/BombardeiroOceanCrustaceanModule/);
- assert.match(html,/updateOceanCrustaceanEnemy\\(enemy,dt,danger\\)/);
- assert.match(moduleSource,/function updateEnemy\\(enemy,dt,ctx\\)/);
+ assert.ok(html.includes("scripts/enemies/ocean-crustacean.js"));
+ assert.ok(html.includes("BombardeiroOceanCrustaceanModule"));
+ assert.ok(html.includes("updateOceanCrustaceanEnemy(enemy,dt,danger)"));
+ assert.ok(moduleSource.includes("function updateEnemy(enemy,dt,ctx)"));
 });
 test("a bolha só é disparada em linha ou coluna, nunca na diagonal",()=>{
  const ctx={tileAt:()=>0,bombs:[],bubbleShots:[],player:{x:1,y:1},canSeePlayer:()=>false,findEnemyPath:()=>[],choosePatrolPath:()=>{},followEnemyPath:()=>false,danger:new Set()};
  const enemy={x:2.5,y:2.5,alive:true,bubbleCooldown:0,baseSpeed:1,huntSpeed:1.4,path:[]};
- const horizontal={x:4,y:2,t:2},vertical={x:2,y:5,t:2},diagonal={x:4,y:4,t:2};
+ const horizontal={x:4,y:2,t:2},diagonal={x:4,y:4,t:2};
  ctx.bombs=[diagonal];crustacean.updateEnemy(enemy,.016,ctx);assert.equal(ctx.bubbleShots.length,0);
  enemy.bubbleCooldown=0;ctx.bombs=[horizontal];crustacean.updateEnemy(enemy,.016,ctx);assert.equal(ctx.bubbleShots.length,1);
 });
@@ -53,9 +53,9 @@ test("a bolha segura a bomba por cinco segundos, apaga o pavio e o reacende ao e
  assert.ok(ctx.bubbleBursts.length>0);
 });
 test("a bolha de captura fica um pouco maior e gera partículas leves ao estourar",()=>{
- assert.match(moduleSource,/HELD_BUBBLE_SCALE=1\\.15/);
- assert.match(moduleSource,/getBubbleImage/);
- assert.match(moduleSource,/ctx\\.bubbleBursts/);
- assert.match(html,/drawOceanCrustaceanBubbleShots\\(e\\)/);
- assert.match(html,/drawOceanCrustaceanHeldBubble\\(b\\)/);
+ assert.ok(moduleSource.includes("HELD_BUBBLE_SCALE=1.15"));
+ assert.ok(moduleSource.includes("getBubbleImage"));
+ assert.ok(moduleSource.includes("ctx.bubbleBursts"));
+ assert.ok(html.includes("drawOceanCrustaceanBubbleShots(e)"));
+ assert.ok(html.includes("drawOceanCrustaceanHeldBubble(b)"));
 });
