@@ -27,7 +27,7 @@ test("a bolha só é disparada em linha ou coluna, nunca na diagonal",()=>{
  enemy.bubbleCooldown=0;ctx.bombs=[horizontal];crustacean.updateEnemy(enemy,.016,ctx);assert.equal(ctx.bubbleShots.length,1);
 });
 test("a bolha segura a bomba por cinco segundos sem alterar o tempo restante",()=>{
- const enemy={alive:true},bomb={x:3,y:2,t:1.7},shots=[{enemy,bomb,x:2.8,y:2.5,dx:1,dy:0}],ctx={bubbleShots:shots,bombs:[bomb]};
+ const enemy={alive:true},bomb={x:3,y:2,t:1.7},shots=[{enemy,bomb,x:3.45,y:2.5,dx:1,dy:0}],ctx={bubbleShots:shots,bombs:[bomb]};
  crustacean.updateBubbles(.05,ctx);
  assert.ok(bomb.crustaceanBubbleHeld);
  assert.equal(bomb.crustaceanBubbleHeld.timer,5);
@@ -42,5 +42,5 @@ test("a bolha segura a bomba por cinco segundos sem alterar o tempo restante",()
 test("a bolha visual usa o sprite da bolha do Reino das Águas e o tamanho do bloco",()=>{
  assert.match(moduleSource,/size=tile\*1\.09/);
  assert.match(moduleSource,/getBubbleImage/);
- assert.match(html,/drawOceanCrustaceanBubbles\(\)/);
+ assert.match(html,/drawOceanCrustaceanBubbleShots\(e\)/);assert.match(html,/drawOceanCrustaceanHeldBubble\(b\)/);
 });
