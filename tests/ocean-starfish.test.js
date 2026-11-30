@@ -120,6 +120,7 @@ test("o desenho tem barra segmentada de duas vidas e não usa blur pesado",()=>{
  assert.match(optimizer,/module\.drawStarfish\(e,ctx/);
  assert.match(optimizer,/BombardeiroOceanStarfishModule\.updateAll\(dt/);
  assert.match(optimizer,/module\.damageEnemy\(enemy,\{world:currentWorld,enemies,player,cols:COLS,rows:ROWS,tileAt,bombAt,danger:getAllBombDangerCells\(\),findEnemyRoute,followEnemyPath\}\)/);
+ assert.match(optimizer,/distance\(e\.x,e\.y,player\.x,player\.y\)<\(e\.isOceanStarfish\?\.37:\.43\)/);
  assert.match(optimizer,/!e\.isStarfishFake/);
 });
 
