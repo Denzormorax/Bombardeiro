@@ -468,6 +468,19 @@ function forestCameraForArea(area){
  const offset=forestOffsetForArea(area);
  return {x:forestArenaBaseOx-offset.x*TILE,y:8-offset.y*TILE};
 }
+function forestPlacePlayerAtMainSpawn(){
+ const safeCells=[[1,1],[2,1],[1,2],[2,2],[3,1],[1,3]];
+ const safeKeys=new Set();
+ for(const [x,y] of safeCells){
+  const mx=x+forestMainOffsetX,my=y+forestMainOffsetY;
+  if(map[my]&&map[my][mx]!==undefined)map[my][mx]=0;
+  safeKeys.add(cellKey(mx,my));
+ }
+ const spawnBombs=bombs.filter(b=>safeKeys.has(cellKey(Math.floor(b.x),Math.floor(b.y))));
+ for(const bomb of spawnBombs)if(!bomb.activeSlotReleased)activeBombs=Math.max(0,activeBombs-1);
+ if(spawnBombs.length)bombs=bombs.filter(b=>!spawnBombs.includes(b));
+ player.x=1.5+forestMainOffsetX;player.y=1.5+forestMainOffsetY;player.passBomb=null;
+}
 function forestMoveCameraToArena(area){
  const target=forestCameraForArea(area);
  forestCameraTargetOx=target.x;forestCameraTargetOy=target.y;
@@ -526,7 +539,7 @@ newLevel=function(preservePowerUps=false){
   coinDrops[cellKey(parts[0]+forestExtraOffsetX,parts[1]+forestExtraOffsetY)]=originalCoinDrops[key];
  }
  enemies=forestMainEnemies;
- player.x=1.5+forestMainOffsetX;player.y=1.5+forestMainOffsetY;
+ forestPlacePlayerAtMainSpawn();
  forestArenaArea="main";forestDoubleArenaActive=true;
  const camera=forestCameraForArea("main");
  forestCameraTargetOx=camera.x;forestCameraTargetOy=camera.y;forestCameraTransition=null;ox=camera.x;oy=camera.y;
@@ -590,10 +603,7 @@ restorePlayerAtSafeSpawn=function(){
  if(!forestDoubleArenaActive){forestDoubleArenaRespawnBase();return}
  if(forestArenaArea==="extra"){forestExtraEnemies=enemies;enemies=forestMainEnemies;forestArenaArea="main"}
  forestDoubleArenaRespawnBase();
- for(const [x,y] of [[0,0],[1,0],[0,1],[1,1],[2,0],[0,2]]){
-  const mx=x+forestMainOffsetX,my=y+forestMainOffsetY;if(map[my])map[my][mx]=0;
- }
- player.x=1.5+forestMainOffsetX;player.y=1.5+forestMainOffsetY;
+ forestPlacePlayerAtMainSpawn();
  const camera=forestCameraForArea("main");
  forestCameraTargetOx=camera.x;forestCameraTargetOy=camera.y;forestCameraTransition=null;ox=camera.x;oy=camera.y;
  rebuildStaticMapCache();
