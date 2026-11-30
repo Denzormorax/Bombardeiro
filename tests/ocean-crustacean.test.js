@@ -9,7 +9,8 @@ const crustacean=require("../game-assets/scripts/enemies/ocean-crustacean.js");
 
 test("o crustáceo exclusivo do Reino das Águas tem três pontos de vida",()=>{
  assert.match(html,/isOceanCrustacean=currentWorld==="ocean"/);
- assert.match(html,/hp:isOceanCrustacean\\?3:isTempleElite\\?5/);\n assert.match(html,/maxHp:isOceanCrustacean\\?3:isTempleElite\\?5/);
+ assert.match(html,/hp:isOceanCrustacean\?3:isTempleElite\?5/);
+ assert.match(html,/maxHp:isOceanCrustacean\?3:isTempleElite\?5/);
  assert.match(html,/e\.isOceanCrustacean\)\{[\s\S]*?getOceanCrabSprite/);
 });
 test("o módulo do crustáceo é carregado e controla sua IA isoladamente",()=>{
