@@ -578,7 +578,7 @@ update=function(dt){
  forestClampEnemyArenaBoundaries();
  let nextArea="main";
  if(forestArenaOrientation==="vertical"){
-  const inMain=forestMainOffsetY===0?player.y>13.5:player.y<13.5;
+  const inMain=forestMainOffsetY===0?player.y<13.5:player.y>13.5;
   nextArea=inMain?"main":"extra";
  }else{
   const inMain=forestMainOffsetX===0?player.x<19.5:player.x>19.5;
