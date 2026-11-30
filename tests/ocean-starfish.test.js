@@ -1,0 +1,74 @@
+const test=require("node:test");
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const path=require("node:path");
+const starfish=require("../game-assets/scripts/enemies/ocean-starfish.js");
+const optimizer=fs.readFileSync(path.join(__dirname,"..","tools","optimize_runtime_performance.py"),"utf8");
+
+function context(enemies,player={x:5.5,y:5.5}){
+ return {world:"ocean",enemies,player,cols:19,rows:13,tileAt:()=>0,bombAt:()=>null,danger:new Set(),findEnemyRoute:()=>[{x:6,y:5}],followEnemyPath:()=>true};
+}
+function enemy(x=5.5,y=3.5){
+ return {x,y,isOceanStarfish:true,isStarfishFake:false,starfishState:"idle",starfishGroup:0,alive:true,hp:2,maxHp:2,path:[],speed:0,huntSpeed:2.2,repath:0};
+}
+
+test("fases 5 a 9 criam três estrelas e substituem dois inimigos comuns",()=>{
+ assert.match(optimizer,/oceanStarfishCount=currentWorld==="ocean"&&level>=5&&level<=9\?3:0/);
+ assert.match(optimizer,/baseEnemyCount-2/);
+ assert.match(optimizer,/mushroomCount=currentWorld==="ocean"&&level>=5&&level<=9\?0/);
+ assert.match(optimizer,/starfishSlots=new Set\(slots\.splice\(0,oceanStarfishCount\)\)/);
+});
+
+test("a estrela imóvel dispara o cerco com até quatro exemplares idênticos",()=>{
+ const real=enemy(),enemies=[real],ctx=context(enemies);
+ starfish.updateAll(.016,ctx);
+ assert.equal(enemies.length,4);
+ assert.equal(enemies.filter(e=>e.isStarfishFake).length,3);
+ assert.equal(enemies.filter(e=>!e.isStarfishFake).length,1);
+ assert.ok(enemies.every(e=>e.isOceanStarfish&&e.starfishState==="surround"));
+});
+
+test("quando há apenas uma posição livre, o cerco mantém somente a estrela verdadeira",()=>{
+ const real=enemy(),enemies=[real],ctx=context(enemies);
+ ctx.tileAt=(x,y)=>((x===5&&y===3)?0:1);
+ starfish.updateAll(.016,ctx);
+ assert.equal(enemies.length,1);
+ assert.equal(real.isStarfishFake,false);
+});
+
+test("bomba em uma falsa remove as cópias e revela a verdadeira perseguidora",()=>{
+ const real=enemy(),enemies=[real],ctx=context(enemies);
+ starfish.updateAll(.016,ctx);
+ const fake=enemies.find(e=>e.isStarfishFake);
+ assert.ok(fake);
+ assert.equal(starfish.damageEnemy(fake,ctx),"fake");
+ assert.equal(enemies.length,1);
+ assert.equal(real.starfishState,"chase");
+ assert.equal(real.isStarfishFake,false);
+});
+
+test("a perseguidora desvia de bombas por rota e retorna ao estado parado ao levar dano",()=>{
+ const real=enemy();real.starfishState="chase";
+ const enemies=[real],ctx=context(enemies);
+ starfish.updateAll(.2,ctx);
+ assert.equal(real.starfishState,"chase");
+ assert.equal(starfish.damageEnemy(real,ctx),"hit");
+ assert.equal(real.starfishState,"idle");
+ assert.equal(real.hp,1);
+});
+
+test("duas explosões eliminam a estrela verdadeira",()=>{
+ const real=enemy(),ctx=context([real]);
+ assert.equal(starfish.damageEnemy(real,ctx),"hit");
+ assert.equal(starfish.damageEnemy(real,ctx),"dead");
+ assert.equal(real.hp,0);
+});
+
+test("o desenho tem barra segmentada de duas vidas e não usa blur pesado",()=>{
+ const moduleSource=fs.readFileSync(path.join(__dirname,"..","game-assets","scripts","enemies","ocean-starfish.js"),"utf8");
+ assert.match(moduleSource,/for\(let i=0;i<2;i\+\+\)/);
+ assert.doesNotMatch(moduleSource,/shadowBlur|filter\s*=/);
+ assert.match(optimizer,/module\.drawStarfish\(e,ctx/);
+ assert.match(optimizer,/module\.updateAll\(dt/);
+ assert.match(optimizer,/module\.damageEnemy\(enemy/);
+});
