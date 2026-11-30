@@ -42,3 +42,16 @@ test("contador de FPS é opcional, fica desligado inicialmente e mede o loop rea
  assert.match(html,/counter\.textContent="FPS: "\+fps/);
  assert.match(html,/updateFpsCounter\(t\)/);
 });
+
+test("colisões de chamas reutilizam pools e preservam o processamento em todos os mundos",()=>{
+ assert.match(html,/const flameBuckets=new Map\(\),flameBucketPool=\[\];/);
+ assert.match(html,/flameBucketPoolUsed=0;flameBuckets\.clear\(\)/);
+ assert.match(html,/bucket=flameBucketPool\[flameBucketPoolUsed\]/);
+ assert.doesNotMatch(html,/const flameBuckets=new Map\(\);/);
+});
+test("cache das bolhas do Reino das Águas reutiliza o conjunto de caixas em chamas sem reduzir quadros",()=>{
+ assert.match(html,/const oceanBurningCrateCells=new Set\(\);/);
+ assert.match(html,/burningCrateCells=oceanBurningCrateCells/);
+ assert.match(html,/gameClock\*\(false\?10:18\)/);
+ assert.doesNotMatch(html,/new Set\(burningCrates\.map\(crate=>crate\.y\*COLS\+crate\.x\)\)/);
+});
