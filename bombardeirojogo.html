@@ -15631,6 +15631,7 @@ h/uVzzRXSyjbIQuAM9ABRRdsv2sj/9k=
 </div>
 
 <script src="game-assets/scripts/enemies/builder.js"></script>
+<script src="game-assets/scripts/enemies/ocean-crustacean.js"></script>
 <script>
 (()=>{
 "use strict";
@@ -16394,7 +16395,7 @@ function newLevel(preservePowerUps=false){
    templeEliteCount=currentWorld==="temples"&&level>=5&&level<=9?2:0,
    spawnPositions=createEnemySpawnPositions(count+builderCount+snowmanCount+templeBruteCount+templeEliteCount);prepareCoinDrops();
   const slots=shuffleArray(Array.from({length:spawnPositions.length},(_,i)=>i)),builderSlots=new Set(slots.splice(0,builderCount)),mushroomSlots=new Set(slots.splice(0,mushroomCount)),hornedSlots=new Set(slots.splice(0,hornedCount)),snowmanSlots=new Set(slots.splice(0,snowmanCount)),templeBruteSlots=new Set(slots.splice(0,templeBruteCount)),templeEliteSlots=new Set(slots.splice(0,templeEliteCount)),hunterSlots=new Set(slots.slice(0,Math.min(3,slots.length)));
- spawnPositions.forEach((p,index)=>{const isBuilder=currentWorld!=="diamonds"&&builderSlots.has(index),isMushroom=currentWorld!=="diamonds"&&mushroomSlots.has(index),isHorned=currentWorld!=="diamonds"&&hornedSlots.has(index),isSnowman=snowmanSlots.has(index),isTempleElite=templeEliteSlots.has(index),isBrute=templeBruteSlots.has(index)||isTempleElite,isHunter=isSnowman||(!isBuilder&&!isMushroom&&!isHorned&&(level>=5&&level<=9?true:hunterSlots.has(index))),baseSpeed=1.35+Math.min(level*.07,.9);enemies.push({x:p.x+.5,y:p.y+.5,forestColorIndex:Math.floor(Math.random()*4),isOceanCrab:currentWorld==="ocean"&&Math.random()<OCEAN_CRAB_SPAWN_CHANCE,oceanCrabVariant:Math.floor(Math.random()*4),speed:baseSpeed*(isBrute?.92:1),baseSpeed:baseSpeed*(isBrute?.92:1),huntSpeed:baseSpeed*(isBuilder?1.62:isSnowman?1.55:isHorned?1.72:isHunter&&!isBrute?1.55:isBrute?1.35:1.28),isBuilder,isHunter:isHunter&&!isBrute,isHorned,isMushroom,isSnowman,isBrute,isTempleElite,isEnraged:false,hp:isTempleElite?5:isSnowman?3:isBuilder?3:isBrute?4:isHunter||isHorned?2:1,maxHp:isTempleElite?5:isSnowman?3:isBuilder?3:isBrute?4:isHunter||isHorned?2:1,hitFlash:0,hurtTimer:0,deathTimer:0,facingX:0,facingY:1,path:[],repath:0,alive:true,mode:"patrol",alert:0,lastSeen:null,patrolTarget:null,patrolWait:Math.random()*.8,patrolDirection:Math.random()<.5?1:-1,visionTimer:Math.random()*.08,seesPlayer:false,teleportTimer:7+Math.random()*5,burrowTimer:0,burrowDuration:.72,emergeTimer:0,burrowing:false,evadeTimer:0,evadeRepath:0,bombEscapePending:false,bombReactionTimer:0,building:false,buildTimer:0,buildCheckTimer:0,freezingBomb:null,freezeCooldown:0,templeBruteAttackState:"idle",templeBruteAttackTimer:0})});
+ spawnPositions.forEach((p,index)=>{const isBuilder=currentWorld!=="diamonds"&&builderSlots.has(index),isMushroom=currentWorld!=="diamonds"&&mushroomSlots.has(index),isHorned=currentWorld!=="diamonds"&&hornedSlots.has(index),isSnowman=snowmanSlots.has(index),isTempleElite=templeEliteSlots.has(index),isBrute=templeBruteSlots.has(index)||isTempleElite,isHunter=isSnowman||(!isBuilder&&!isMushroom&&!isHorned&&(level>=5&&level<=9?true:hunterSlots.has(index))),baseSpeed=1.35+Math.min(level*.07,.9);enemies.push({x:p.x+.5,y:p.y+.5,forestColorIndex:Math.floor(Math.random()*4),isOceanCrustacean:currentWorld==="ocean"&&Math.random()<OCEAN_CRAB_SPAWN_CHANCE,oceanCrabVariant:Math.floor(Math.random()*4),speed:baseSpeed*(isBrute?.92:1),baseSpeed:baseSpeed*(isBrute?.92:1),huntSpeed:baseSpeed*(isBuilder?1.62:isSnowman?1.55:isHorned?1.72:isHunter&&!isBrute?1.55:isBrute?1.35:1.28),isBuilder,isHunter:isHunter&&!isBrute,isHorned,isMushroom,isSnowman,isBrute,isTempleElite,isEnraged:false,hp:isOceanCrustacean?3:isTempleElite?5:isSnowman?3:isBuilder?3:isBrute?4:isHunter||isHorned?2:1,maxHp:isOceanCrustacean?3:isTempleElite?5:isSnowman?3:isBuilder?3:isBrute?4:isHunter||isHorned?2:1,hitFlash:0,hurtTimer:0,deathTimer:0,facingX:0,facingY:1,path:[],repath:0,alive:true,mode:"patrol",alert:0,lastSeen:null,patrolTarget:null,patrolWait:Math.random()*.8,patrolDirection:Math.random()<.5?1:-1,visionTimer:Math.random()*.08,seesPlayer:false,teleportTimer:7+Math.random()*5,burrowTimer:0,burrowDuration:.72,emergeTimer:0,burrowing:false,evadeTimer:0,evadeRepath:0,bombEscapePending:false,bombReactionTimer:0,building:false,buildTimer:0,buildCheckTimer:0,freezingBomb:null,freezeCooldown:0,templeBruteAttackState:"idle",templeBruteAttackTimer:0})});
  updateHUD();
 }
 
@@ -16861,6 +16862,7 @@ function updateEnemies(dt){
   enemy.hitFlash=Math.max(0,enemy.hitFlash-dt);
   enemy.hurtTimer=Math.max(0,(enemy.hurtTimer||0)-dt);
   enemy._templeBruteMoving=false;
+  if(enemy.isOceanCrustacean){updateOceanCrustaceanEnemy(enemy,dt,danger);continue}
   if(enemy.isSnowman){
    enemy.freezeCooldown=Math.max(0,(enemy.freezeCooldown||0)-dt);
    const targetBomb=enemy.freezingBomb;
@@ -17409,10 +17411,11 @@ function update(dt){
  for(const enemy of enemies){enemy._previousX=enemy.x;enemy._previousY=enemy.y}
  gameClock+=dt;updatePlayer(dt);if(!running||playerDeathAnimation)return;updateEnemies(dt);if(currentWorld==="temples")updateTempleBruteFireWaves(dt);
  for(const enemy of enemies)if(enemy&&enemy.isBuilder)enemy._builderMoving=!!(enemy.alive&&!enemy.burrowing&&Number.isFinite(enemy._previousX)&&Math.hypot(enemy.x-enemy._previousX,enemy.y-enemy._previousY)>.00025);
- updateWaterWalkers(dt);updateSlidingBombs(dt);
+ updateWaterWalkers(dt);updateSlidingBombs(dt);updateOceanCrustaceanBubbles(dt);
  for(const b of bombs){
   if(b.extinguished){for(const drop of b.waterDrips||[]){drop.y+=drop.speed*dt;if(drop.y>12){drop.y=-16;drop.x=8+(Math.random()-.5)*12}}continue}
   b.animTime+=dt;
+  if(b.crustaceanBubbleHeld)continue;
   if((b.freezing||b.frozen)&&!b.chainTriggered){
    if(b.freezing){b.freezeProgress=Math.min(1,(b.freezeProgress||0)+dt/(b.freezeDuration||1.15));if(b.freezeProgress>=1){b.freezeProgress=1;b.freezing=false;b.frozen=true}}
    continue;
@@ -17894,6 +17897,25 @@ function getOceanCrabSprite(stage,variant){
  q.restore();oceanCrabSpriteCache[stage][variant]=canvas;return canvas;
 }
 function buildOceanCrabSpriteSet(stage){for(let variant=0;variant<4;variant++)getOceanCrabSprite(stage,variant);}
+const oceanCrustaceanBubbleShots=[];
+function oceanCrustaceanRuntime(danger){return {player,bombs,bubbleShots:oceanCrustaceanBubbleShots,tileAt,canSeePlayer,findEnemyPath:(enemy,x,y)=>findEnemyRoute(enemy,x,y,danger),choosePatrolPath:(enemy,blocked)=>choosePatrolPath(enemy,blocked),followEnemyPath,danger}}
+function updateOceanCrustaceanEnemy(enemy,dt,danger){
+ try{const module=window.BombardeiroOceanCrustaceanModule;if(!module)throw new Error("Módulo do crustáceo não carregado");module.updateEnemy(enemy,dt,oceanCrustaceanRuntime(danger))}
+ catch(error){enemy.path=[];enemy.repath=0;console.error("Falha isolada no crustáceo do Reino das Águas:",error)}
+}
+function updateOceanCrustaceanBubbles(dt){
+ try{const module=window.BombardeiroOceanCrustaceanModule;if(module)module.updateBubbles(dt,{bubbleShots:oceanCrustaceanBubbleShots,bombs})}
+ catch(error){console.error("Falha isolada nas bolhas do crustáceo:",error)}
+}
+function oceanCrustaceanBubbleOptions(){return {getBubbleImage:()=>oceanSoapBubbleImages[oceanThemeIndex()],tileSize:TILE,offsetX:ox,offsetY:oy}}
+function drawOceanCrustaceanBubbleShots(enemy){
+ const module=window.BombardeiroOceanCrustaceanModule;if(!module||currentWorld!=="ocean")return;
+ const shots=oceanCrustaceanBubbleShots.filter(shot=>shot.enemy===enemy);
+ if(shots.length)module.drawBubbles(ctx,shots,[],oceanCrustaceanBubbleOptions());
+}
+function drawOceanCrustaceanHeldBubble(bomb){
+ const module=window.BombardeiroOceanCrustaceanModule;if(module&&currentWorld==="ocean"&&bomb.crustaceanBubbleHeld)module.drawBubbles(ctx,[],[bomb],oceanCrustaceanBubbleOptions());
+}
 function drawEnemyFace(e,color,helmetColor,deathProgress=0){
  const templeActive=currentWorld==="temples"&&level>=1&&level<=9;
  const isTempleBrute=templeActive&&!!e.isBrute,isTempleHunter=templeActive&&!!e.isHunter,isTempleHorned=templeActive&&!!e.isHorned;
@@ -17973,7 +17995,7 @@ function drawEnemyFace(e,color,helmetColor,deathProgress=0){
  else if(e.isHorned){ctx.fillStyle="#291018";ctx.beginPath();ctx.ellipse(0,8,6.5,4.3,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#fff";ctx.beginPath();ctx.moveTo(-4,5);ctx.lineTo(-1.5,8);ctx.lineTo(-5,8);ctx.moveTo(1.5,8);ctx.lineTo(4,5);ctx.lineTo(5,8);ctx.fill()}
  else{ctx.beginPath();ctx.moveTo(-5.5,8);ctx.quadraticCurveTo(0,3.5,5.5,8);ctx.stroke()}
  if(!e.isMushroom&&!e.isSnowman){ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(-9,-5);ctx.lineTo(-5,-3.5);ctx.moveTo(9,-5);ctx.lineTo(5,-3.5);ctx.stroke()}
- if(currentWorld==="ocean"&&e.isOceanCrab){
+ if(currentWorld==="ocean"&&e.isOceanCrustacean){
   // Sprite pré-renderizado por fase/variante: mantém a carapaça detalhada sem repetir dezenas de paths por quadro.
   ctx.drawImage(getOceanCrabSprite(oceanThemeIndex(),e.oceanCrabVariant||0),-22,-20,44,32);
  }
@@ -18008,7 +18030,8 @@ function drawEnemy(e){
  if(!false&&(e.isSnowman||e.isHunter||e.isHorned||e.isBuilder)&&!isDying){ctx.save();ctx.globalAlpha=e.isSnowman?.38+.16*Math.sin(gameClock*9):e.isBuilder?.42+.16*Math.sin(gameClock*9):e.isHorned?.32+.12*Math.sin(gameClock*8):.45+.2*Math.sin(gameClock*9);ctx.strokeStyle=e.isSnowman?"#8deaff":e.isBuilder?"#ffd36a":currentWorld==="temples"&&e.isHunter?(e.mode==="chase"||e.alert>0?"#ffe09a":"#5de0d0"):currentWorld==="temples"&&e.isHorned?(e.isEnraged?"#f3bd79":"#d8b5ee"):currentWorld==="volcano"?(e.isHorned?"#ff8b48":"#ff9d5b"):e.isHorned?(e.isEnraged?"#ff6b55":"#65baff"):currentWorld==="diamonds"?currentForestTheme().glow:currentWorld==="forest"?"#8cc77b":"#d78aff";ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(px,py-(e.isSnowman?5:0),e.isSnowman?28:20,0,Math.PI*2);ctx.stroke();ctx.restore()}
  drawEnemyFace(e,bodyColor,helmetColor,deathProgress);
  if(e.isSnowman&&!isDying)drawSnowmanBreath(e);
- if((e.isSnowman||e.isHunter||e.isHorned||e.isBuilder||e.isBrute)&&!isDying){const barWidth=34,barHeight=5,barX=px-barWidth/2,barY=py-(e.isSnowman?43:e.isBrute?36:31);ctx.fillStyle="#160d20";ctx.fillRect(barX-1,barY-1,barWidth+2,barHeight+2);ctx.fillStyle="#57252c";ctx.fillRect(barX,barY,barWidth,barHeight);const ratio=Math.max(0,e.hp/e.maxHp);ctx.fillStyle=e.isSnowman?(ratio>.66?"#a5edff":ratio>.33?"#64c9f2":"#3c8dbf"):e.isBrute?(ratio>.5?"#b9f5e8":ratio>.25?"#7ed7c8":"#4b9e9c"):e.isBuilder?(ratio>.66?"#f5d36c":ratio>.33?"#e6a83e":"#ff6555"):ratio>.5?"#65ed78":"#ff5555";ctx.fillRect(barX,barY,barWidth*ratio,barHeight);ctx.strokeStyle="#ffffffaa";ctx.lineWidth=1;ctx.strokeRect(barX-.5,barY-.5,barWidth+1,barHeight+1)}
+ if((e.isSnowman||e.isHunter||e.isHorned||e.isBuilder||e.isBrute||e.isOceanCrustacean)&&!isDying){const barWidth=34,barHeight=5,barX=px-barWidth/2,barY=py-(e.isSnowman?43:e.isBrute?36:e.isOceanCrustacean?36:31);ctx.fillStyle="#160d20";ctx.fillRect(barX-1,barY-1,barWidth+2,barHeight+2);ctx.fillStyle="#57252c";ctx.fillRect(barX,barY,barWidth,barHeight);const ratio=Math.max(0,e.hp/e.maxHp);ctx.fillStyle=e.isOceanCrustacean?(ratio>.66?"#62e8e3":ratio>.33?"#28b8c0":"#16718e"):e.isSnowman?(ratio>.66?"#a5edff":ratio>.33?"#64c9f2":"#3c8dbf"):e.isBrute?(ratio>.5?"#b9f5e8":ratio>.25?"#7ed7c8":"#4b9e9c"):e.isBuilder?(ratio>.66?"#f5d36c":ratio>.33?"#e6a83e":"#ff6555"):ratio>.5?"#65ed78":"#ff5555";ctx.fillRect(barX,barY,barWidth*ratio,barHeight);ctx.strokeStyle="#ffffffaa";ctx.lineWidth=1;ctx.strokeRect(barX-.5,barY-.5,barWidth+1,barHeight+1)}
+ drawOceanCrustaceanBubbleShots(e);
 }
 
 
@@ -18204,6 +18227,7 @@ function drawBomb(b){
  }
  if(b.slide){ctx.fillStyle="#ffe36b";ctx.font="bold 15px Arial";ctx.textAlign="center";ctx.fillText("➜",px,py-29)}
  ctx.restore();
+ drawOceanCrustaceanHeldBubble(b);
 }
 
  const flameSpriteCache=[];
