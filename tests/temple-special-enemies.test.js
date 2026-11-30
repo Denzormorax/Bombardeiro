@@ -25,7 +25,7 @@ test("dois ou três Guardiões aparecem somente das fases 3 a 6 do Reino dos Tem
  assert.match(html,/templeEliteSlots=new Set\(slots\.splice\(0,templeEliteCount\)\)/);
  assert.match(html,/isTempleElite=templeEliteSlots\.has\(index\),isBrute=templeBruteSlots\.has\(index\)\|\|isTempleElite/);
  assert.match(html,/isBrute,isTempleElite,isEnraged:false/);
- assert.match(html,/hp:isOceanCrustacean\\?3:isTempleElite\\?5:isSnowman\\?3:isBuilder\\?3:isBrute\\?4/);
+ assert.match(html,/hp:isOceanCrustacean\?3:isTempleElite\?5:isSnowman\?3:isBuilder\?3:isBrute\?4/);
  assert.match(html,/templeEliteCount=currentWorld==="temples"&&level>=5&&level<=9\?2:0/);
  assert.match(html,/maxHp:isTempleElite\?5/);
 });
@@ -83,7 +83,7 @@ test("o Guardião dos Braços Fortes explode em fragmentos da própria paleta ao
 
 test("dois Guardiões Elite aparecem das fases 5 a 9, têm cinco golpes de vida e preservam os demais inimigos",()=>{
  assert.match(html,/templeEliteCount=currentWorld==="temples"&&level>=5&&level<=9\?2:0/);
- assert.match(html,/isBrute,isTempleElite,isEnraged:false,hp:isOceanCrustacean\\?3:isTempleElite\\?5/);
+ assert.match(html,/isBrute,isTempleElite,isEnraged:false/);\n assert.match(html,/hp:isOceanCrustacean\?3:isTempleElite\?5/);
  assert.match(html,/maxHp:isTempleElite\?5/);
  assert.match(html,/isBrute=templeBruteSlots\.has\(index\)\|\|isTempleElite/);
  assert.match(html,/templeBruteCount=currentWorld==="temples"&&level>=3&&level<=6\?2\+Math\.floor\(Math\.random\(\)\*2\):0/);
