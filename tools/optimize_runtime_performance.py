@@ -313,5 +313,62 @@ function drawEnemy(e){
  if(currentWorld==="ocean")drawOceanEnemyBubbleTrail(e);"""
 s = s.replace(bubble_trail_anchor, bubble_trail_code, 1)
 
+
+# Estrela-do-mar imitadora: integração controlada no motor principal.
+replace_once(
+''' const baseEnemyCount=4+Math.floor(Math.random()*3),
+   count=currentWorld==="forest"&&level>=4&&level<=9?Math.max(2,baseEnemyCount-2):baseEnemyCount,''',
+''' const baseEnemyCount=4+Math.floor(Math.random()*3),
+   oceanStarfishCount=currentWorld==="ocean"&&level>=5&&level<=9?3:0,
+   count=(currentWorld==="ocean"&&level>=5&&level<=9)?Math.max(1,baseEnemyCount-2):currentWorld==="forest"&&level>=4&&level<=9?Math.max(2,baseEnemyCount-2):baseEnemyCount,''',
+"starfish spawn count")
+replace_once(
+'''   mushroomCount=currentWorld==="diamonds"?0:level>=5&&level<=9?Math.min(2,Math.max(1,Math.ceil(count/3)),count):level>=4&&level<=8?Math.min(2,Math.floor(Math.random()*3),count):0,''',
+'''   mushroomCount=currentWorld==="ocean"&&level>=5&&level<=9?0:currentWorld==="diamonds"?0:level>=5&&level<=9?Math.min(2,Math.max(1,Math.ceil(count/3)),count):level>=4&&level<=8?Math.min(2,Math.floor(Math.random()*3),count):0,''',
+"remove common mushroom from starfish phases")
+replace_once(
+'''   spawnPositions=createEnemySpawnPositions(count+builderCount+snowmanCount+templeBruteCount+templeEliteCount);prepareCoinDrops();
+  const slots=shuffleArray(Array.from({length:spawnPositions.length},(_,i)=>i)),builderSlots=new Set(slots.splice(0,builderCount)),mushroomSlots=new Set(slots.splice(0,mushroomCount)),hornedSlots=new Set(slots.splice(0,hornedCount)),snowmanSlots=new Set(slots.splice(0,snowmanCount)),templeBruteSlots=new Set(slots.splice(0,templeBruteCount)),templeEliteSlots=new Set(slots.splice(0,templeEliteCount)),hunterSlots=new Set(slots.slice(0,Math.min(3,slots.length)));''',
+'''   spawnPositions=createEnemySpawnPositions(count+oceanStarfishCount+builderCount+snowmanCount+templeBruteCount+templeEliteCount);prepareCoinDrops();
+  const slots=shuffleArray(Array.from({length:spawnPositions.length},(_,i)=>i)),starfishSlots=new Set(slots.splice(0,oceanStarfishCount)),builderSlots=new Set(slots.splice(0,builderCount)),mushroomSlots=new Set(slots.splice(0,mushroomCount)),hornedSlots=new Set(slots.splice(0,hornedCount)),snowmanSlots=new Set(slots.splice(0,snowmanCount)),templeBruteSlots=new Set(slots.splice(0,templeBruteCount)),templeEliteSlots=new Set(slots.splice(0,templeEliteCount)),hunterSlots=new Set(slots.slice(0,Math.min(3,slots.length)));''',
+"starfish spawn slots")
+replace_once(
+'''  spawnPositions.forEach((p,index)=>{const isBuilder=currentWorld!=="diamonds"&&builderSlots.has(index),isMushroom=currentWorld!=="diamonds"&&mushroomSlots.has(index),isHorned=currentWorld!=="diamonds"&&hornedSlots.has(index),isSnowman=snowmanSlots.has(index),isTempleElite=templeEliteSlots.has(index),isBrute=templeBruteSlots.has(index)||isTempleElite,isHunter=isSnowman||(!isBuilder&&!isMushroom&&!isHorned&&(level>=5&&level<=9?true:hunterSlots.has(index))),isOceanCrustacean=currentWorld==="ocean"&&Math.random()<OCEAN_CRAB_SPAWN_CHANCE,baseSpeed=1.35+Math.min(level*.07,.9);enemies.push({x:p.x+.5,y:p.y+.5,forestColorIndex:Math.floor(Math.random()*4),isOceanCrustacean,oceanCrabVariant:Math.floor(Math.random()*4),speed:baseSpeed*(isBrute?.92:1),baseSpeed:baseSpeed*(isBrute?.92:1),huntSpeed:baseSpeed*(isBuilder?1.62:isSnowman?1.55:isHorned?1.72:isHunter&&!isBrute?1.55:isBrute?1.35:1.28),isBuilder,isHunter:isHunter&&!isBrute,isHorned,isMushroom,isSnowman,isBrute,isTempleElite,isEnraged:false,hp:isOceanCrustacean?3:isTempleElite?5:isSnowman?3:isBuilder?3:isBrute?4:isHunter||isHorned?2:1,maxHp:isOceanCrustacean?3:isTempleElite?5:isSnowman?3:isBuilder?3:isBrute?4:isHunter||isHorned?2:1,hitFlash:0,hurtTimer:0,deathTimer:0,facingX:0,facingY:1,path:[],repath:0,alive:true,mode:"patrol",alert:0,lastSeen:null,patrolTarget:null,patrolWait:Math.random()*.8,patrolDirection:Math.random()<.5?1:-1,visionTimer:Math.random()*.08,seesPlayer:false,teleportTimer:7+Math.random()*5,burrowTimer:0,burrowDuration:.72,emergeTimer:0,burrowing:false,evadeTimer:0,evadeRepath:0,bombEscapePending:false,bombReactionTimer:0,building:false,buildTimer:0,buildCheckTimer:0,freezingBomb:null,freezeCooldown:0,templeBruteAttackState:"idle",templeBruteAttackTimer:0})})''',
+'''  spawnPositions.forEach((p,index)=>{const isOceanStarfish=currentWorld==="ocean"&&starfishSlots.has(index),isBuilder=currentWorld!=="diamonds"&&builderSlots.has(index),isMushroom=currentWorld!=="diamonds"&&mushroomSlots.has(index),isHorned=currentWorld!=="diamonds"&&hornedSlots.has(index),isSnowman=snowmanSlots.has(index),isTempleElite=templeEliteSlots.has(index),isBrute=templeBruteSlots.has(index)||isTempleElite,isHunter=!isOceanStarfish&&(isSnowman||(!isBuilder&&!isMushroom&&!isHorned&&(level>=5&&level<=9?true:hunterSlots.has(index)))),isOceanCrustacean=currentWorld==="ocean"&&!isOceanStarfish&&Math.random()<OCEAN_CRAB_SPAWN_CHANCE,baseSpeed=1.35+Math.min(level*.07,.9);enemies.push({x:p.x+.5,y:p.y+.5,forestColorIndex:Math.floor(Math.random()*4),isOceanStarfish,isStarfishFake:false,starfishState:"idle",starfishGroup:0,starfishFloatPhase:Math.random()*Math.PI*2,starfishTriggerCooldown:0,isOceanCrustacean,oceanCrabVariant:Math.floor(Math.random()*4),speed:isOceanStarfish?0:baseSpeed*(isBrute?.92:1),baseSpeed:baseSpeed*(isBrute?.92:1),huntSpeed:baseSpeed*(isBuilder?1.62:isSnowman?1.55:isHorned?1.72:isHunter&&!isBrute?1.55:isBrute?1.35:1.28),isBuilder,isHunter:isHunter&&!isBrute,isHorned,isMushroom,isSnowman,isBrute,isTempleElite,isEnraged:false,hp:isOceanStarfish?2:isOceanCrustacean?3:isTempleElite?5:isSnowman?3:isBuilder?3:isBrute?4:isHunter||isHorned?2:1,maxHp:isOceanStarfish?2:isOceanCrustacean?3:isTempleElite?5:isSnowman?3:isBuilder?3:isBrute?4:isHunter||isHorned?2:1,hitFlash:0,hurtTimer:0,deathTimer:0,facingX:0,facingY:1,path:[],repath:0,alive:true,mode:"patrol",alert:0,lastSeen:null,patrolTarget:null,patrolWait:Math.random()*.8,patrolDirection:Math.random()<.5?1:-1,visionTimer:Math.random()*.08,seesPlayer:false,teleportTimer:7+Math.random()*5,burrowTimer:0,burrowDuration:.72,emergeTimer:0,burrowing:false,evadeTimer:0,evadeRepath:0,bombEscapePending:false,bombReactionTimer:0,building:false,buildTimer:0,buildCheckTimer:0,freezingBomb:null,freezeCooldown:0,templeBruteAttackState:"idle",templeBruteAttackTimer:0})})''',
+"create starfish enemies")
+replace_once(
+'''function damageEnemy(enemy){if(!enemy.alive||enemy.burrowing)return;playSfx("enemyHit");''',
+'''function damageEnemy(enemy){if(enemy&&enemy.isOceanStarfish){const module=window.BombardeiroOceanStarfishModule;if(!module)return;playSfx("enemyHit");const result=module.damageEnemy(enemy,{enemies,player});enemy.hitFlash=.24;if(result==="dead")killEnemy(enemy);return}if(!enemy.alive||enemy.burrowing)return;playSfx("enemyHit");''',
+"starfish bomb damage")
+replace_once(
+'''function updateEnemies(dt){
+ const danger=getAllBombDangerCells();
+ for(const enemy of enemies){
+  if(!enemy||enemy.isSwampLog''',
+'''function updateEnemies(dt){
+ const danger=getAllBombDangerCells();
+ if(currentWorld==="ocean"&&window.BombardeiroOceanStarfishModule)window.BombardeiroOceanStarfishModule.updateAll(dt,{world:currentWorld,enemies,player,cols:COLS,rows:ROWS,tileAt,bombAt,danger,findEnemyRoute,followEnemyPath});
+ for(const enemy of enemies){
+  if(!enemy||enemy.isOceanStarfish||enemy.isSwampLog''',
+"starfish update hook")
+replace_once(
+''' for(const e of enemies)if(e.alive&&!e.burrowing&&!e.isSwampLog&&!e.isSpider&&!(e.isDiamondCharger''',
+''' for(const e of enemies)if(e.alive&&!e.burrowing&&!e.isStarfishFake&&!e.isSwampLog&&!e.isSpider&&!(e.isDiamondCharger''',
+"starfish fake player collision")
+replace_once(
+'''function drawEnemy(e){
+ if(currentWorld==="ocean")drawOceanEnemyBubbleTrail(e);
+ const px=ox+e.x*TILE,py=oy+e.y*TILE,isDying=''',
+'''function drawEnemy(e){
+ if(currentWorld==="ocean")drawOceanEnemyBubbleTrail(e);
+ if(e&&e.isOceanStarfish){const module=window.BombardeiroOceanStarfishModule;if(module){module.drawStarfish(e,ctx,{ox,oy,tile:TILE});return}}
+ const px=ox+e.x*TILE,py=oy+e.y*TILE,isDying=''',
+"starfish draw hook")
+replace_once(
+'''</body>''',
+'''<script src="game-assets/scripts/enemies/ocean-starfish.js"></script>
+</body>''',
+"load ocean starfish module")
+
 p.write_text(s, encoding="utf-8")
 print("Otimizações de alocação e atualização aplicadas ao motor do Bombardeiro.")
