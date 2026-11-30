@@ -306,11 +306,43 @@ bubble_trail_helper = """function drawOceanEnemyBubbleTrail(e){
  }
  ctx.restore();
 }"""
+def remove_duplicate_js_function(source, signature):
+    first = source.find(signature)
+    if first < 0:
+        return source
+
+    def function_end(text, start):
+        opening = text.find("{", start)
+        if opening < 0:
+            raise SystemExit("Rastros oceânicos: abertura da função não encontrada.")
+        depth = 0
+        for index in range(opening, len(text)):
+            if text[index] == "{":
+                depth += 1
+            elif text[index] == "}":
+                depth -= 1
+                if depth == 0:
+                    return index + 1
+        raise SystemExit("Rastros oceânicos: função incompleta.")
+
+    first_end = function_end(source, first)
+    kept = source[:first_end]
+    remainder = source[first_end:]
+    while True:
+        duplicate = remainder.find(signature)
+        if duplicate < 0:
+            break
+        duplicate_end = function_end(remainder, duplicate)
+        remainder = remainder[:duplicate] + remainder[duplicate_end:]
+    return kept + remainder
+
 if "function drawOceanEnemyBubbleTrail(e)" not in s:
     bubble_trail_anchor = "function drawEnemy(e){"
     if s.count(bubble_trail_anchor) != 1:
         raise SystemExit(f"Rastros oceânicos: esperado 1 drawEnemy comum, encontrado {s.count(bubble_trail_anchor)}")
     s = s.replace(bubble_trail_anchor, bubble_trail_helper + "\n" + bubble_trail_anchor, 1)
+
+s = remove_duplicate_js_function(s, "function drawOceanEnemyBubbleTrail(e)")
 
 trail_call = 'if(currentWorld==="ocean")drawOceanEnemyBubbleTrail(e);'
 s = s.replace(trail_call, "")
