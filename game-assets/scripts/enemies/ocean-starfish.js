@@ -79,9 +79,9 @@
    }
    e.speed=0;e.path=[];
    e.starfishTriggerCooldown=Math.max(0,(e.starfishTriggerCooldown||0)-dt);
-   const dx=Math.abs(ctx.player.x-e.x),dy=Math.abs(ctx.player.y-e.y);
-   const nearRow=dy<.62&&dx<=2.05,nearColumn=dx<.62&&dy<=2.05;
-   if(e.starfishState==="idle"&&e.starfishTriggerCooldown<=0&&(nearRow||nearColumn))surround(e,ctx);
+   const dx=ctx.player.x-e.x,dy=ctx.player.y-e.y;
+   const detected=Math.hypot(dx,dy)<=2.15;
+   if(e.starfishState==="idle"&&e.starfishTriggerCooldown<=0&&detected)surround(e,ctx);
   }
  }
  function damageEnemy(enemy,ctx){
