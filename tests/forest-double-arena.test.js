@@ -4,82 +4,48 @@ const fs=require("node:fs");
 const path=require("node:path");
 const html=fs.readFileSync(path.join(__dirname,"..","bombardeirojogo.html"),"utf8");
 
-test("Arena 2 sorteia uma das quatro direções a cada entrada ou reinício da fase",()=>{
- assert.match(html,/forestArenaDirection=currentWorld==="forest"&&level===1\?\["up","down","left","right"\]/);
- assert.match(html,/forestArenaOrientation=\(forestArenaDirection==="left"\|\|forestArenaDirection==="right"\)\?"horizontal":"vertical"/);
- assert.match(html,/forestDoubleArenaNewLevelBase\(preservePowerUps\)/);
- assert.match(html,/\["up","down","left","right"\]\[Math\.floor\(Math\.random\(\)\*4\)\]/);
+test("a primeira fase da Floresta ativa um mundo aberto com seis arenas em grade 3x2",()=>{
+ assert.match(html,/forestOpenWorldActive=true/);
+ assert.match(html,/COLS=59;ROWS=27/);
+ assert.match(html,/forestOpenWorldOffsets\(\)/);
+ assert.match(html,/\{x:0,y:0\},\{x:20,y:0\},\{x:40,y:0\}/);
+ assert.match(html,/\{x:0,y:14\},\{x:20,y:14\},\{x:40,y:14\}/);
 });
 
-test("as duas arenas usam o mesmo mapa e a passagem abre na direção sorteada",()=>{
- assert.match(html,/const arena1=originalMap\.map\(row=>row\.slice\(\)\),arena2=originalMap\.map\(row=>row\.slice\(\)\)/);
- assert.match(html,/first\[ROWS-15\]\[9\]=0;second\[0\]\[9\]=0/);
- assert.match(html,/const connector=Array\.from\(\{length:COLS\},\(_,x\)=>x===9\?0:1\)/);
- assert.match(html,/map=\[\.\.\.first,connector,\.\.\.second\]/);
- assert.match(html,/COLS=39;ROWS=13/);
- assert.match(html,/map=Array\.from\(\{length:ROWS\},\(_,y\)=>\[\.\.\.first\[y\],y===6\?0:1,\.\.\.second\[y\]\]\)/);
- assert.match(html,/map\[6\]\[18\]=0;map\[6\]\[19\]=0;map\[6\]\[20\]=0/);
+test("as seis arenas mantêm seus mapas originais e recebem corredores de ligação",()=>{
+ assert.match(html,/map\[offset\.y\+y\]\[offset\.x\+x\]=originalMap\[y\]\[x\]/);
+ assert.match(html,/for\(const wallX of \[19,39\]\)/);
+ assert.match(html,/for\(const centerX of \[9,29,49\]\)/);
+ assert.match(html,/map\[y\]\[x\]=0/);
 });
 
-test("todos os inimigos da fase 1 são divididos entre Arena 1 e Arena 2 sem duplicação",()=>{
- assert.match(html,/const originalEnemies=shuffleArray\(enemies\.slice\(\)\),mainCount=Math\.max\(1,Math\.ceil\(originalEnemies\.length\/2\)\)/);
- assert.match(html,/forestMainEnemies=originalEnemies\.slice\(0,mainCount\)/);
- assert.match(html,/forestExtraEnemies=originalEnemies\.slice\(mainCount\)/);
- assert.match(html,/for\(const enemy of forestMainEnemies\)forestShiftEntity\(enemy,forestMainOffsetX,forestMainOffsetY\)/);
- assert.match(html,/for\(const enemy of forestExtraEnemies\)forestShiftEntity\(enemy,forestExtraOffsetX,forestExtraOffsetY\)/);
+test("cada arena recebe inimigos, itens, poças e conteúdo de blocos independentes",()=>{
+ assert.match(html,/for\(let i=0;i<offsets\.length;i\+\+\)/);
+ assert.match(html,/forestCloneEntity\(enemy,offset\.x,offset\.y\)/);
+ assert.match(html,/forestReplicateList\(list,offsets\)/);
+ assert.match(html,/for\(const list of \[coinsOnMap,waterPuddles,treasureChests,burningCrates\]\)/);
+ assert.match(html,/coinDrops\[cellKey\(parts\[0\]\+offset\.x,parts\[1\]\+offset\.y\)\]/);
 });
 
-test("inimigos não nascem junto às passagens e não conseguem atravessar sozinhos",()=>{
- assert.match(html,/function isForestPassageSpawnBuffer\(x,y\)/);
- assert.match(html,/if\(direction==="up"\)return Math\.abs\(x-9\)<=2&&y<=2/);
- assert.match(html,/if\(direction==="down"\)return Math\.abs\(x-9\)<=2&&y>=ROWS-3/);
- assert.match(html,/if\(direction==="left"\)return Math\.abs\(y-6\)<=2&&x<=2/);
- assert.match(html,/return Math\.abs\(y-6\)<=2&&x>=COLS-3/);
- assert.match(html,/function forestClampEnemyToArena\(enemy,area\)/);
- assert.match(html,/forestShiftEntity\(enemy,0,12\.5-enemy\.y\)/);
- assert.match(html,/forestShiftEntity\(enemy,0,14\.5-enemy\.y\)/);
- assert.match(html,/forestShiftEntity\(enemy,18\.5-enemy\.x,0\)/);
- assert.match(html,/forestShiftEntity\(enemy,20\.5-enemy\.x,0\)/);
+test("a câmera acompanha suavemente o personagem nos dois eixos e respeita os limites do mundo",()=>{
+ assert.match(html,/W\*\.5-player\.x\*TILE/);
+ assert.match(html,/H\*\.5-player\.y\*TILE/);
+ assert.match(html,/ox\+=\(target\.x-ox\)\*blend;oy\+=\(target\.y-oy\)\*blend/);
+ assert.match(html,/Math\.exp\(-Math\.max\(0,Math\.min\(\.08,dt\)\)\*9\)/);
 });
 
-test("a câmera acompanha a arena ativa nos dois eixos sem mostrar as duas ao mesmo tempo",()=>{
- assert.match(html,/forestCameraTransition=\{fromX:ox,fromY:oy,toX:target\.x,toY:target\.y,elapsed:0,duration:\.20\}/);
- assert.match(html,/const inMain=forestMainOffsetY===0\?player\.y<13\.5:player\.y>13\.5/);
- assert.match(html,/const inMain=forestMainOffsetX===0\?player\.x<19\.5:player\.x>19\.5/);
- assert.match(html,/ox=transition\.fromX\+\(transition\.toX-transition\.fromX\)\*eased/);
- assert.match(html,/oy=transition\.fromY\+\(transition\.toY-transition\.fromY\)\*eased/);
- assert.match(html,/ctx\.drawImage\(staticFloorCanvas,ox-forestArenaBaseOx,oy\)/);
- assert.match(html,/ctx\.drawImage\(staticRowCanvases\[y\],ox-forestArenaBaseOx,oy\+y\*TILE\)/);
+test("a renderização estática e os buffers de desenho crescem para as 27 linhas sem recriar efeitos",()=>{
+ assert.match(html,/while\(staticRowCanvases\.length<ROWS\)/);
+ assert.match(html,/while\(enemyDrawRows\.length<ROWS\)/);
+ assert.match(html,/forestEnsureOpenWorldCaches\(\)/);
+ assert.match(html,/rebuildStaticMapCache\(\)/);
 });
 
-test("somente os inimigos da arena atual são atualizados e a fase exige derrotar todos",()=>{
- assert.match(html,/if\(nextArea==="main"\)\{forestExtraEnemies=enemies;enemies=forestMainEnemies\}/);
- assert.match(html,/else\{forestMainEnemies=enemies;enemies=forestExtraEnemies\}/);
- assert.match(html,/forestMainEnemies\.every\(enemy=>!enemy\.alive\)&&forestExtraEnemies\.every\(enemy=>!enemy\.alive\)/);
+test("a fase só termina depois que todos os inimigos das seis arenas forem derrotados",()=>{
+ assert.match(html,/return enemies\.length>0&&enemies\.every\(enemy=>!enemy\.alive\)/);
 });
 
-test("o cache estático aumenta para a arena horizontal sem recriar telas pesadas",()=>{
- assert.match(html,/const cacheWidth=forestArenaBaseOx\+COLS\*TILE/);
- assert.match(html,/staticFloorCanvas\.width!==cacheWidth/);
- assert.match(html,/for\(const canvas of staticRowCanvases\)if\(canvas\.width!==cacheWidth\)canvas\.width=cacheWidth/);
- assert.match(html,/const cameraOx=ox,cacheWidth=forestArenaBaseOx\+COLS\*TILE/);
-});
-
-test("a restauração após morte retorna à Arena 1 e à câmera principal",()=>{
- assert.match(html,/if\(forestArenaArea==="extra"\)\{forestExtraEnemies=enemies;enemies=forestMainEnemies;forestArenaArea="main"\}/);
- assert.match(html,/player\.x=1\.5\+forestMainOffsetX;player\.y=1\.5\+forestMainOffsetY/);
- assert.match(html,/forestCameraTargetOx=camera\.x;forestCameraTargetOy=camera\.y;forestCameraTransition=null;ox=camera\.x;oy=camera\.y/);
-});
-
-test("a direção da Arena 2 não entra em zona temporal morta durante a criação inicial das poças",()=>{
- assert.match(html,/var forestArenaDirection="down";let forestArenaOrientation="vertical"/);
- assert.match(html,/const direction=typeof forestArenaDirection==="undefined"\?"down":forestArenaDirection/);
-});
-
-
-test("o nascimento e o renascimento usam sempre o ponto fixo da Arena 1, respeitando o deslocamento",()=>{
- assert.match(html,/function forestPlacePlayerAtMainSpawn\(\)/);
- assert.match(html,/player\.x=1\.5\+forestMainOffsetX;player\.y=1\.5\+forestMainOffsetY/);
- assert.match(html,/forestPlacePlayerAtMainSpawn\(\);/);
- assert.match(html,/forestCameraForArea\("main"\)/);
+test("morte e renascimento retornam ao ponto inicial da primeira arena e reposicionam a câmera",()=>{
+ assert.match(html,/player\.x=1\.5;player\.y=1\.5;player\.passBomb=null/);
+ assert.match(html,/forestResetOpenWorldCamera\(\)/);
 });
