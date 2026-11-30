@@ -118,6 +118,53 @@
    emitMagicBurst(fake,fake.x,fake.y);ctx.enemies.push(fake);
   }
  }
+ function starfishBlockedCell(x,y,e,ctx){
+  const key=x+","+y;
+  if(x<=0||y<=0||x>=ctx.cols-1||y>=ctx.rows-1||ctx.tileAt(x,y)!==0)return true;
+  if(ctx.danger&&ctx.danger.has(key))return true;
+  if(ctx.bombAt&&ctx.bombAt(x,y))return true;
+  for(const other of ctx.enemies){
+   if(!other||other===e||!other.alive||other.isStarfishFake)continue;
+   if(Math.floor(other.x)===x&&Math.floor(other.y)===y)return true;
+  }
+  return false;
+ }
+ function findCardinalRoute(e,ctx){
+  const sx=Math.floor(e.x),sy=Math.floor(e.y),px=Math.floor(ctx.player.x),py=Math.floor(ctx.player.y);
+  const goals=[[px,py-1],[px+1,py],[px,py+1],[px-1,py]],goalKeys=new Set();
+  for(const [x,y] of goals)if(!starfishBlockedCell(x,y,e,ctx))goalKeys.add(x+","+y);
+  if(!goalKeys.size)return [];
+  const start=sx+","+sy,queue=[[sx,sy]],previous=new Map([[start,null]]);
+  const dirs=[[0,-1],[1,0],[0,1],[-1,0]];let found=null;
+  for(let head=0;head<queue.length;head++){
+   const [x,y]=queue[head],key=x+","+y;
+   if(goalKeys.has(key)){found=key;break}
+   for(const [dx,dy] of dirs){
+    const nx=x+dx,ny=y+dy,nk=nx+","+ny;
+    if(previous.has(nk)||starfishBlockedCell(nx,ny,e,ctx))continue;
+    previous.set(nk,key);queue.push([nx,ny]);
+   }
+  }
+  if(!found)return [];
+  const route=[];let key=found;
+  while(key!==start&&key!==null){const [x,y]=key.split(",").map(Number);route.push({x,y});key=previous.get(key)}
+  route.reverse();return route;
+ }
+ function followCardinalRoute(e,dt,ctx){
+  if(!e.path||!e.path.length)return;
+  const next=e.path[0],tx=next.x+.5,ty=next.y+.5;
+  if(starfishBlockedCell(next.x,next.y,e,ctx)){e.path=[];e.repath=0;return}
+  const step=Math.max(0,e.speed||2.45)*dt,dx=tx-e.x,dy=ty-e.y;
+  if(Math.abs(dx)>.025){
+   e.y=Math.floor(e.y)+.5;
+   const amount=Math.min(Math.abs(dx),step);e.x+=Math.sign(dx)*amount;
+   if(Math.abs(tx-e.x)<.025){e.x=tx;e.y=ty;e.path.shift()}
+  }else{
+   e.x=tx;
+   const amount=Math.min(Math.abs(dy),step);e.y+=Math.sign(dy)*amount;
+   if(Math.abs(ty-e.y)<.025){e.y=ty;e.path.shift()}
+  }
+ }
  function updateAll(dt,ctx){
   if(ctx.world!=="ocean")return;
   for(let i=0;i<ctx.enemies.length;i++){
@@ -130,15 +177,8 @@
    if(e.starfishState==="chase"){
     e.lastSeen={x:ctx.player.x,y:ctx.player.y};
     e.speed=Math.max(2.45,e.huntSpeed||2.2);e.repath=(e.repath||0)-dt;
-    if(e.repath<=0||!e.path||!e.path.length){
-     const blocked=new Set(ctx.danger||[]);
-     for(const other of ctx.enemies){
-      if(!other||other===e||!other.alive||other.isStarfishFake)continue;
-      blocked.add(Math.floor(other.x)+","+Math.floor(other.y));
-     }
-     e.path=ctx.findEnemyRoute(e,ctx.player.x,ctx.player.y,blocked);e.repath=.12;
-    }
-    if(e.path&&e.path.length&&!ctx.followEnemyPath(e,dt)){e.path=[];e.repath=0}
+    if(e.repath<=0||!e.path||!e.path.length){e.path=findCardinalRoute(e,ctx);e.repath=.10}
+    followCardinalRoute(e,dt,ctx);
     continue;
    }
    e.speed=0;e.path=[];
