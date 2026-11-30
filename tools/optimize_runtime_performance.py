@@ -540,15 +540,17 @@ allEnemiesDefeated=function(){
 };
 function forestClampEnemyToArena(enemy,area){
  if(!enemy||!Number.isFinite(enemy.x)||!Number.isFinite(enemy.y))return;
+ let clamped=false;
  if(forestArenaOrientation==="vertical"){
   const offset=area==="main"?forestMainOffsetY:forestExtraOffsetY;
-  if(offset===0&&enemy.y>12.5){forestShiftEntity(enemy,0,12.5-enemy.y)}
-  else if(offset===14&&enemy.y<14.5){forestShiftEntity(enemy,0,14.5-enemy.y)}
+  if(offset===0&&enemy.y>12.5){forestShiftEntity(enemy,0,12.5-enemy.y);clamped=true}
+  else if(offset===14&&enemy.y<14.5){forestShiftEntity(enemy,0,14.5-enemy.y);clamped=true}
  }else{
   const offset=area==="main"?forestMainOffsetX:forestExtraOffsetX;
-  if(offset===0&&enemy.x>18.5){forestShiftEntity(enemy,18.5-enemy.x,0)}
-  else if(offset===20&&enemy.x<20.5){forestShiftEntity(enemy,20.5-enemy.x,0)}
+  if(offset===0&&enemy.x>18.5){forestShiftEntity(enemy,18.5-enemy.x,0);clamped=true}
+  else if(offset===20&&enemy.x<20.5){forestShiftEntity(enemy,20.5-enemy.x,0);clamped=true}
  }
+ if(!clamped)return;
  enemy.path=[];enemy.repath=0;enemy.patrolTarget=null;enemy.patrolWait=0;enemy.evadeRepath=0;
 }
 function forestClampEnemyArenaBoundaries(){
