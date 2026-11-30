@@ -7,7 +7,7 @@
  "use strict";
  const CARDINALS=[[0,-2],[2,0],[0,2],[-2,0]];
  let nextGroupId=1;
- const BURST_PARTICLES=5,MAX_BURSTS=8,PARTICLE_LIFE=.34;
+ const BURST_PARTICLES=9,MAX_BURSTS=5,PARTICLE_LIFE=.42;
  function validCell(x,y,ctx,used){
   const cx=Math.floor(x),cy=Math.floor(y),key=cx+","+cy;
   return cx>0&&cy>0&&cx<ctx.cols-1&&cy<ctx.rows-1&&ctx.tileAt(cx,cy)===0&&!ctx.bombAt(cx,cy)&&!ctx.danger.has(key)&&!used.has(key);
@@ -19,9 +19,9 @@
   if(bursts.length>=MAX_BURSTS)bursts.splice(0,bursts.length-MAX_BURSTS+1);
   const particles=[];
   for(let i=0;i<BURST_PARTICLES;i++){
-   const angle=(Math.PI*2*i/BURST_PARTICLES)+(i%2)*.22;
-   const speed=.34+(i%3)*.09;
-   particles.push({x,y,vx:Math.cos(angle)*speed*.48,vy:-.34-Math.abs(Math.sin(angle))*speed,age:0,r:.035+(i%2)*.012});
+   const angle=(Math.PI*2*i/BURST_PARTICLES)+(i%2)*.16;
+   const spread=.08+(i%3)*.055,speed=.22+(i%3)*.055;
+   particles.push({x:x+Math.cos(angle)*spread,y:y+Math.sin(angle)*spread,vx:Math.cos(angle)*speed*.42,vy:Math.sin(angle)*speed*.42-.08,age:0,r:.12+(i%3)*.022});
   }
   bursts.push({particles});
  }
@@ -46,10 +46,11 @@
   for(let i=0;i<bursts.length;i++){
    const parts=bursts[i].particles;
    for(let j=0;j<parts.length;j++){
-    const p=parts[j],fade=1-p.age/PARTICLE_LIFE,x=opts.ox+p.x*scale,y=opts.oy+p.y*scale,r=(p.r+p.age*.025)*scale;
-    ctx.globalAlpha=.18*fade;ctx.fillStyle="#9cefff";ctx.beginPath();ctx.arc(x,y,r*1.35,0,Math.PI*2);ctx.fill();
-    ctx.globalAlpha=.82*fade;ctx.strokeStyle="#e8fdff";ctx.lineWidth=1;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.stroke();
-    ctx.globalAlpha=.72*fade;ctx.fillStyle="#ffffff";ctx.beginPath();ctx.arc(x-r*.28,y-r*.32,Math.max(.5,r*.22),0,Math.PI*2);ctx.fill();
+    const p=parts[j],fade=1-p.age/PARTICLE_LIFE,x=opts.ox+p.x*scale,y=opts.oy+p.y*scale,r=(p.r+p.age*.045)*scale;
+    ctx.globalAlpha=.28*fade;ctx.fillStyle="#9cefff";ctx.beginPath();ctx.arc(x,y,r*1.35,0,Math.PI*2);ctx.fill();
+    ctx.globalAlpha=.20*fade;ctx.fillStyle="#c8faff";ctx.beginPath();ctx.arc(x,y,r*.78,0,Math.PI*2);ctx.fill();
+    ctx.globalAlpha=.92*fade;ctx.strokeStyle="#e8fdff";ctx.lineWidth=1.25;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.stroke();
+    ctx.globalAlpha=.86*fade;ctx.fillStyle="#ffffff";ctx.beginPath();ctx.arc(x-r*.28,y-r*.32,Math.max(.8,r*.25),0,Math.PI*2);ctx.fill();
    }
   }
   ctx.restore();
@@ -75,8 +76,18 @@
    for(const other of ctx.enemies)if(other!==enemy&&other.alive&&!other.isStarfishFake&&Math.hypot(x+.5-other.x,y+.5-other.y)<1.15){occupied=true;break}
    if(!occupied){destination={x,y};break}
   }
+  if(!destination){
+   const width=Math.max(1,ctx.cols-2),height=Math.max(1,ctx.rows-2),start=Math.floor(Math.random()*width*height);
+   for(let i=0;i<width*height;i++){
+    const index=(start+i)%(width*height),x=1+(index%width),y=1+Math.floor(index/width),key=x+","+y;
+    if(Math.hypot(x+.5-oldX,y+.5-oldY)<2.6||ctx.tileAt(x,y)!==0||ctx.bombAt(x,y)||ctx.danger.has(key)||Math.hypot(x+.5-ctx.player.x,y+.5-ctx.player.y)<5.2)continue;
+    let occupied=false;
+    for(const other of ctx.enemies)if(other!==enemy&&other.alive&&!other.isStarfishFake&&Math.hypot(x+.5-other.x,y+.5-other.y)<1.15){occupied=true;break}
+    if(!occupied){destination={x,y};break}
+   }
+  }
   if(destination){enemy.x=destination.x+.5;enemy.y=destination.y+.5;emitMagicBurst(enemy,enemy.x,enemy.y)}
-  enemy.starfishState="idle";enemy.starfishGroup=0;enemy.starfishFake=false;
+  enemy.starfishState="idle";enemy.starfishGroup=0;enemy.starfishFake=false;enemy.starfishTriggerCooldown=.72;
   enemy.path=[];enemy.repath=0;enemy.mode="patrol";enemy.lastSeen=null;enemy.alert=0;
   enemy.starfishFloatPhase=Math.random()*Math.PI*2;
  }
@@ -133,17 +144,15 @@
   if(!enemy||!enemy.alive)return "ignored";
   if(enemy.isStarfishFake){
    const original=ctx.enemies.find(e=>e&&e.isOceanStarfish&&!e.isStarfishFake&&e.starfishGroup===enemy.starfishGroup&&e.alive);
-   if(original)beginChase(original,ctx);
-   else ctx.enemies.splice(ctx.enemies.indexOf(enemy),1);
+   if(original){removeGroupFakes(original,ctx);teleportIdle(original,ctx)}
+   else{const index=ctx.enemies.indexOf(enemy);if(index>=0)ctx.enemies.splice(index,1)}
    return "fake";
   }
   enemy.hp=Math.max(0,(enemy.hp||2)-1);
   enemy.hitFlash=.24;enemy.hurtTimer=.24;
-  if(enemy.hp<=0){
-   removeGroupFakes(enemy,ctx);
-   return "dead";
-  }
-  if(enemy.starfishState==="chase")teleportIdle(enemy,ctx);
+  removeGroupFakes(enemy,ctx);
+  if(enemy.hp<=0)return "dead";
+  teleportIdle(enemy,ctx);
   return "hit";
  }
  function drawStarfish(e,ctx,opts){
