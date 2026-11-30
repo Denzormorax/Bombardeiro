@@ -44,3 +44,24 @@ test("colisão do jogador com aranhas e troncos usa verificações próprias sem
  assert.ok(logStart>=0&&logEnd>logStart);
  assert.doesNotMatch(html.slice(logStart,logEnd),/all\.filter|enemies=all/);
 });
+
+test("coleta de moedas compacta a lista existente sem alocar filter por movimento",()=>{
+ const start=html.indexOf("function collectCoins()");
+ const end=html.indexOf("/* LOJINHA */",start);
+ assert.ok(start>=0&&end>start);
+ const collect=html.slice(start,end);
+ assert.match(collect,/let coinWrite=0/);
+ assert.match(collect,/coinsOnMap\[coinWrite\+\+\]=c/);
+ assert.match(collect,/coinsOnMap\.length=coinWrite/);
+ assert.doesNotMatch(collect,/coinsOnMap=coinsOnMap\.filter/);
+});
+test("tiros de bolha dos crustáceos reutilizam a lista de desenho sem filter por inimigo",()=>{
+ assert.match(html,/const oceanCrustaceanBubbleShotScratch=\[\]/);
+ const start=html.indexOf("function drawOceanCrustaceanBubbleShots");
+ const end=html.indexOf("\nfunction drawOceanCrustaceanHeldBubble",start);
+ assert.ok(start>=0&&end>start);
+ const draw=html.slice(start,end);
+ assert.match(draw,/shots=oceanCrustaceanBubbleShotScratch;shots\.length=0/);
+ assert.match(draw,/for\(const shot of oceanCrustaceanBubbleShots\)if\(shot\.enemy===enemy\)shots\.push\(shot\)/);
+ assert.doesNotMatch(draw,/oceanCrustaceanBubbleShots\.filter/);
+});
