@@ -142,3 +142,22 @@ test("a perseguição não abandona o jogador só porque ele está longe",()=>{
  assert.ok(real.speed>=2.45);
  assert.ok(real.path.length>0);
 });
+
+test("a estrela recalcula a rota evitando bombas e inimigos e tenta novamente se o caminho bloquear",()=>{
+ const real=enemy(2.5,2.5),other={x:6.5,y:5.5,alive:true};
+ const enemies=[real,other],ctx=context(enemies,{x:15.5,y:9.5});
+ ctx.danger.add("4,4");
+ let routeCalls=0,followCalls=0,receivedBlocked=null;
+ ctx.findEnemyRoute=(e,x,y,blocked)=>{routeCalls++;receivedBlocked=blocked;return [{x:6,y:5}]};
+ ctx.followEnemyPath=()=>{followCalls++;return false};
+ real.starfishState="chase";
+ starfish.updateAll(.016,ctx);
+ assert.ok(receivedBlocked.has("4,4"));
+ assert.ok(receivedBlocked.has("6,5"));
+ assert.equal(followCalls,1);
+ assert.equal(real.path.length,0);
+ assert.equal(real.repath,0);
+ starfish.updateAll(.016,ctx);
+ assert.equal(routeCalls,2);
+ assert.equal(followCalls,2);
+});
