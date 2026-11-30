@@ -69,6 +69,6 @@ test("o desenho tem barra segmentada de duas vidas e não usa blur pesado",()=>{
  assert.match(moduleSource,/for\(let i=0;i<2;i\+\+\)/);
  assert.doesNotMatch(moduleSource,/shadowBlur|filter\s*=/);
  assert.match(optimizer,/module\.drawStarfish\(e,ctx/);
- assert.match(optimizer,/module\.updateAll\(dt/);
+ assert.match(optimizer,/BombardeiroOceanStarfishModule\.updateAll\(dt/);
  assert.match(optimizer,/module\.damageEnemy\(enemy/);
 });
