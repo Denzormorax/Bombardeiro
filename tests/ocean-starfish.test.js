@@ -43,18 +43,20 @@ test("bomba em uma falsa remove todas as cópias e cria bolhas mágicas",()=>{
  assert.ok(fake);
  assert.equal(starfish.damageEnemy(fake,ctx),"fake");
  assert.equal(enemies.length,1);
- assert.equal(real.starfishState,"chase");
+ assert.equal(real.starfishState,"idle");
+ assert.ok(Math.hypot(real.x-5.5,real.y-3.5)>2.6);
  assert.ok(real._starfishMagicBursts&&real._starfishMagicBursts.length>=1);
  assert.equal(real.isStarfishFake,false);
 });
 
-test("a perseguidora desvia de bombas por rota e retorna ao estado parado ao levar dano",()=>{
+test("a estrela perseguidora se teleporta ao receber dano e retorna ao estado parado",()=>{
  const real=enemy();real.starfishState="chase";
- const enemies=[real],ctx=context(enemies);
+ const enemies=[real],ctx=context(enemies),oldX=real.x,oldY=real.y;
  starfish.updateAll(.2,ctx);
  assert.equal(real.starfishState,"chase");
  assert.equal(starfish.damageEnemy(real,ctx),"hit");
  assert.equal(real.starfishState,"idle");
+ assert.ok(Math.hypot(real.x-oldX,real.y-oldY)>2.6);
  assert.equal(real.hp,1);
 });
 
@@ -110,6 +112,8 @@ test("o desenho tem barra segmentada de duas vidas e não usa blur pesado",()=>{
  assert.match(moduleSource,/for\(let i=0;i<2;i\+\+\)/);
  assert.match(moduleSource,/e\.starfishState!=="surround"/);
  assert.doesNotMatch(moduleSource,/shadowBlur|filter\s*=/);
+ assert.match(moduleSource,/BURST_PARTICLES=9,MAX_BURSTS=5,PARTICLE_LIFE=\.42/);
+ assert.match(moduleSource,/r:\.12\+\(i%3\)\*\.022/);
  assert.match(optimizer,/module\.drawStarfish\(e,ctx/);
  assert.match(optimizer,/BombardeiroOceanStarfishModule\.updateAll\(dt/);
  assert.match(optimizer,/module\.damageEnemy\(enemy,\{world:currentWorld,enemies,player,cols:COLS,rows:ROWS,tileAt,bombAt,danger:getAllBombDangerCells\(\),findEnemyRoute,followEnemyPath\}\)/);
