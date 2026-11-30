@@ -390,8 +390,8 @@ replace_once(
  if(direction==="down")return Math.abs(x-9)<=2&&y>=ROWS-3;
  if(direction==="left")return Math.abs(y-6)<=2&&x<=2;
  return Math.abs(y-6)<=2&&x>=COLS-3;
-}'''
-''' ,function isForestPassageSpawnBuffer(x,y){return false;}'''
+}''',
+'''function isForestPassageSpawnBuffer(x,y){return false;}''',
 "single forest arena spawn buffer")
 
 replace_once(
