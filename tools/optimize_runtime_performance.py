@@ -310,14 +310,14 @@ if "function drawOceanEnemyBubbleTrail(e)" not in s:
     bubble_trail_anchor = "function drawEnemy(e){"
     if s.count(bubble_trail_anchor) != 1:
         raise SystemExit(f"Rastros oceânicos: esperado 1 drawEnemy comum, encontrado {s.count(bubble_trail_anchor)}")
-    s = s.replace(bubble_trail_anchor, bubble_trail_helper + "\\n" + bubble_trail_anchor, 1)
+    s = s.replace(bubble_trail_anchor, bubble_trail_helper + "\n" + bubble_trail_anchor, 1)
 
 trail_call = 'if(currentWorld==="ocean")drawOceanEnemyBubbleTrail(e);'
 s = s.replace(trail_call, "")
 starfish_draw_hook = 'if(e&&e.isOceanStarfish){const module=window.BombardeiroOceanStarfishModule;if(module){module.drawStarfish(e,ctx,{ox,oy,tile:TILE});return}}'
 if s.count(starfish_draw_hook) != 1:
     raise SystemExit(f"Rastros oceânicos: ponto de desenho da estrela não é único ({s.count(starfish_draw_hook)}).")
-s = s.replace(starfish_draw_hook, starfish_draw_hook + "\\n if(currentWorld===\\"ocean\\")drawOceanEnemyBubbleTrail(e);", 1)
+s = s.replace(starfish_draw_hook, starfish_draw_hook + "\n if(currentWorld===\"ocean\")drawOceanEnemyBubbleTrail(e);", 1)
 
 
 # Estrela-do-mar imitadora: integração controlada no motor principal.
