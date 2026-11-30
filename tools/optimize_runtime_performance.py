@@ -435,7 +435,6 @@ end = s.index(forest_end, start)
 forest_section = r'''/* FLORESTA — MUNDO ABERTO 3x2: SEIS ARENAS CONECTADAS COM CÂMERA SUAVE. */
 let forestOpenWorldActive=false;
 let forestOpenWorldOriginalEnemyCount=0;
-const forestArenaBaseOx=(W-19*TILE)/2;
 function forestShiftEntity(entity,dx,dy){
  if(!entity||typeof entity!=="object")return;
  for(const key of ["x","renderX","startX","toX","fromX","_previousX","lastX"])if(Number.isFinite(entity[key]))entity[key]+=dx;
