@@ -16257,6 +16257,51 @@ function makeMap(){
   }
  }
  }
+
+/* TESTE FLORESTA — FASE 1:
+   Reposiciona pedras indestrutíveis em cada reinício, sem bloquear o nascimento
+   do jogador, sem criar células de piso totalmente cercadas e permitindo pequenos agrupamentos. */
+function addForestPhaseOneIndestructibles(){
+ if(currentWorld!=="forest"||level!==1)return 0;
+ const target=18+Math.floor(Math.random()*7);
+ const placed=[];
+ const dirs=[[1,0],[-1,0],[0,1],[0,-1]];
+ function openNeighbors(x,y){
+  let count=0;
+  for(const [dx,dy] of dirs)if(tileAt(x+dx,y+dy)===0)count++;
+  return count;
+ }
+ function keepsEveryFloorCellAnExit(){
+  for(let y=1;y<ROWS-1;y++)for(let x=1;x<COLS-1;x++){
+   if(map[y][x]!==0)continue;
+   if(openNeighbors(x,y)===0)return false;
+  }
+  return true;
+ }
+ let attempts=0;
+ while(placed.length<target&&attempts<target*35){
+  attempts++;
+  const candidates=[];
+  for(let y=1;y<ROWS-1;y++)for(let x=1;x<COLS-1;x++){
+   if(map[y][x]!==0||isStartSafeCell(x,y))continue;
+   if(distance(x+.5,y+.5,1.5,1.5)<4.4)continue;
+   if(openNeighbors(x,y)<2)continue;
+   let nearPlaced=0;
+   for(const [dx,dy] of dirs)if(placed.some(p=>p.x===x+dx&&p.y===y+dy))nearPlaced++;
+   candidates.push({x,y,nearPlaced});
+  }
+  if(!candidates.length)break;
+  const clustered=candidates.filter(p=>p.nearPlaced>0);
+  const pool=clustered.length&&Math.random()<.62?clustered:candidates;
+  const pick=pool[Math.floor(Math.random()*pool.length)];
+  map[pick.y][pick.x]=1;
+  if(keepsEveryFloorCellAnExit())placed.push({x:pick.x,y:pick.y});
+  else map[pick.y][pick.x]=0;
+ }
+ console.info("[Floresta Fase 1] pedras indestrutíveis extras:",placed.length);
+ return placed.length;
+}
+
 function createForestPuddles(){
  waterPuddles=[];waterPuddleCells.clear();
  const candidates=[];
@@ -16379,7 +16424,7 @@ let currentWorld="forest",desertDetails=[];
 
 function newLevel(preservePowerUps=false){
  const savedBombs=bombPowerUps,savedFire=firePowerUps,savedSpeed=speedPowerUps,savedPush=pushBombOwned;
- makeMap();createForestPuddles();rebuildStaticMapCache();bombs=[];flames=[];burningCrates.length=0;coinsOnMap=[];enemies=[];dirtParticles=[];waterParticles=[];builderBuildAnimations=[];treasureChests.length=0;treasureEffects.length=0;treasureSpawnedThisLevel=false;
+ makeMap();addForestPhaseOneIndestructibles();createForestPuddles();rebuildStaticMapCache();bombs=[];flames=[];burningCrates.length=0;coinsOnMap=[];enemies=[];dirtParticles=[];waterParticles=[];builderBuildAnimations=[];treasureChests.length=0;treasureEffects.length=0;treasureSpawnedThisLevel=false;
  basePlayerSpeed=3.6+Math.min(level*.06,.8);player={x:1.5,y:1.5,speed:basePlayerSpeed,inv:1.5,passBomb:null,facingX:0,facingY:1,hurtTimer:0};playerDeathAnimation=null;screenFadeAlpha=0;heartPurchases=0;
  if(preservePowerUps){bombPowerUps=savedBombs;firePowerUps=savedFire;speedPowerUps=savedSpeed;pushBombOwned=savedPush;maxBombs=1+bombPowerUps;firePower=1+firePowerUps;player.speed=Math.min(6,basePlayerSpeed+speedPowerUps*.45)}
  else resetPowerUps();
