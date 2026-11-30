@@ -144,21 +144,32 @@ test("a perseguição não abandona o jogador só porque ele está longe",()=>{
  assert.ok(real.path.length>0);
 });
 
-test("a estrela recalcula a rota evitando bombas e inimigos e tenta novamente se o caminho bloquear",()=>{
- const real=enemy(2.5,2.5),other={x:6.5,y:5.5,alive:true};
- const enemies=[real,other],ctx=context(enemies,{x:15.5,y:9.5});
- ctx.danger.add("4,4");
- let routeCalls=0,followCalls=0,receivedBlocked=null;
- ctx.findEnemyRoute=(e,x,y,blocked)=>{routeCalls++;receivedBlocked=blocked;return [{x:6,y:5}]};
- ctx.followEnemyPath=()=>{followCalls++;return false};
+test("a perseguição usa somente trechos horizontais e verticais alinhados ao centro dos blocos",()=>{
+ const real=enemy(2.5,2.5),enemies=[real],ctx=context(enemies,{x:8.5,y:7.5});
  real.starfishState="chase";
  starfish.updateAll(.016,ctx);
- assert.ok(receivedBlocked.has("4,4"));
- assert.ok(receivedBlocked.has("6,5"));
- assert.equal(followCalls,1);
- assert.equal(real.path.length,0);
- assert.equal(real.repath,0);
+ assert.ok(real.path.length>0);
+ for(let i=1;i<real.path.length;i++){
+  const dx=Math.abs(real.path[i].x-real.path[i-1].x),dy=Math.abs(real.path[i].y-real.path[i-1].y);
+  assert.equal(dx+dy,1);
+ }
+ for(let i=0;i<30;i++)starfish.updateAll(.05,ctx);
+ const centeredX=Math.abs((real.x-.5)-Math.round(real.x-.5))<.001;
+ const centeredY=Math.abs((real.y-.5)-Math.round(real.y-.5))<.001;
+ assert.ok(centeredX||centeredY,"a estrela deve permanecer alinhada em pelo menos um eixo");
+});
+test("a estrela desvia de bombas e inimigos e recalcula quando a bomba bloqueia o próximo bloco",()=>{
+ const real=enemy(2.5,5.5),other={x:4.5,y:5.5,alive:true};
+ const enemies=[real,other],ctx=context(enemies,{x:8.5,y:5.5});
+ const bombs=new Set(["3,5"]);
+ ctx.bombAt=(x,y)=>bombs.has(x+","+y);
+ real.starfishState="chase";
  starfish.updateAll(.016,ctx);
- assert.equal(routeCalls,2);
- assert.equal(followCalls,2);
+ assert.ok(real.path.length>0);
+ assert.ok(!real.path.some(p=>p.x===3&&p.y===5));
+ assert.ok(!real.path.some(p=>p.x===4&&p.y===5));
+ const first=real.path[0];bombs.add(first.x+","+first.y);
+ starfish.updateAll(.016,ctx);
+ assert.ok(!real.path.some(p=>p.x===first.x&&p.y===first.y));
+ assert.equal(real.starfishState,"chase");
 });
