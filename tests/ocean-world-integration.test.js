@@ -163,7 +163,7 @@ test("crustáceos usam sprites pré-renderizados por fase e variante para reduzi
  assert.match(html,/function getOceanCrabSprite\(stage,variant\)/);
  assert.match(html,/function buildOceanCrabSpriteSet\(stage\)/);
  assert.match(html,/ctx\.drawImage\(getOceanCrabSprite\(oceanThemeIndex\(\),e\.oceanCrabVariant\|\|0\),-22,-20,44,32\)/);
- assert.match(html,/isOceanCrustacean=currentWorld==="ocean"&&Math\.random\(\)<OCEAN_CRAB_SPAWN_CHANCE/);
+ assert.match(html,/isOceanCrustacean=currentWorld==="ocean"&&!isOceanStarfish&&Math\.random\(\)<OCEAN_CRAB_SPAWN_CHANCE/);
 });
 test("o filete de luz fica alinhado ao contorno externo real da bolha",()=>{
  assert.match(html,/const cx=size\/2,cy=size\/2,radius=35\.1/);
