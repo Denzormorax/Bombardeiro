@@ -19155,7 +19155,44 @@ function drawOceanEnemyBubbleTrail(e){
  }
  ctx.restore();
 }
+function drawOceanEnemyBubbleTrail(e){
+ if(!e)return;
+ const now=gameClock||0;
+ let particles=e._oceanBubbleTrail;
+ if(!particles){particles=[];e._oceanBubbleTrail=particles}
+ const lastX=e._oceanBubbleLastX,lastY=e._oceanBubbleLastY;
+ if(e.alive!==false&&lastX!==undefined){
+  const dx=e.x-lastX,dy=e.y-lastY,movedSq=dx*dx+dy*dy;
+  if(movedSq>.0009&&now-(e._oceanBubbleLastEmit===undefined?-1:e._oceanBubbleLastEmit)>=.105){
+   const inv=1/Math.sqrt(movedSq);
+   if(particles.length>=5)particles.splice(0,1);
+   const phase=(now*17+e.x*13+e.y*7)%1;
+   particles.push({x:e.x-dx*inv*.22,y:e.y-dy*inv*.22,age:0,life:.46+phase*.12,radius:.032+phase*.012,driftX:-dx*inv*.035,driftY:-dy*inv*.035});
+   e._oceanBubbleLastEmit=now;
+  }
+ }
+ e._oceanBubbleLastX=e.x;e._oceanBubbleLastY=e.y;
+ const previousTime=e._oceanBubbleTrailTime,delta=previousTime===undefined?0:Math.min(.05,Math.max(0,now-previousTime));
+ e._oceanBubbleTrailTime=now;
+ let write=0;
+ for(let i=0;i<particles.length;i++){
+  const p=particles[i];p.age+=delta;
+  if(p.age<p.life){p.x+=p.driftX*delta;p.y+=p.driftY*delta;particles[write++]=p}
+ }
+ particles.length=write;
+ if(!particles.length)return;
+ ctx.save();ctx.globalCompositeOperation="screen";
+ for(let i=0;i<particles.length;i++){
+  const p=particles[i],fade=1-p.age/p.life,x=ox+p.x*TILE,y=oy+p.y*TILE,r=(p.radius+p.age*.012)*TILE;
+  ctx.globalAlpha=.2*fade;ctx.fillStyle="#b8f4ff";ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+  ctx.globalAlpha=.78*fade;ctx.strokeStyle="#e9fdff";ctx.lineWidth=.85;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.stroke();
+  ctx.globalAlpha=.62*fade;ctx.fillStyle="#ffffff";ctx.beginPath();ctx.arc(x-r*.28,y-r*.3,Math.max(.45,r*.2),0,Math.PI*2);ctx.fill();
+ }
+ ctx.restore();
+}
 function drawEnemy(e){
+ if(e&&e.isOceanStarfish){const module=window.BombardeiroOceanStarfishModule;if(module){module.drawStarfish(e,ctx,{ox,oy,tile:TILE});return}}
+ if(currentWorld==="ocean")drawOceanEnemyBubbleTrail(e);
  if(e&&e.isOceanStarfish){const module=window.BombardeiroOceanStarfishModule;if(module){module.drawStarfish(e,ctx,{ox,oy,tile:TILE});return}}
  if(currentWorld==="ocean")drawOceanEnemyBubbleTrail(e);
  if(e&&e.isOceanStarfish){const module=window.BombardeiroOceanStarfishModule;if(module){module.drawStarfish(e,ctx,{ox,oy,tile:TILE});return}}
@@ -24895,16 +24932,14 @@ if(!worldOrder.includes("ocean"))worldOrder.push("ocean");
 
 
 
-/* FLORESTA — ARENA 2 AUTOMÁTICA, SORTEADA ENTRE CIMA, BAIXO, ESQUERDA E DIREITA. */
-let forestDoubleArenaActive=false,forestMainEnemies=[],forestExtraEnemies=[],forestArenaArea="main";
-var forestArenaDirection="down";let forestArenaOrientation="vertical";
-let forestMainOffsetX=0,forestMainOffsetY=0,forestExtraOffsetX=0,forestExtraOffsetY=0;
-let forestCameraTargetOx=forestArenaBaseOx,forestCameraTargetOy=8,forestCameraTransition=null;
+/* FLORESTA — MUNDO ABERTO 3x2: SEIS ARENAS CONECTADAS COM CÂMERA SUAVE. */
+let forestOpenWorldActive=false;
+let forestOpenWorldOriginalEnemyCount=0;
 function forestShiftEntity(entity,dx,dy){
  if(!entity||typeof entity!=="object")return;
- for(const key of ["x","renderX","startX","toX","fromX","_previousX"])if(Number.isFinite(entity[key]))entity[key]+=dx;
- for(const key of ["y","renderY","startY","toY","fromY","_previousY"])if(Number.isFinite(entity[key]))entity[key]+=dy;
- for(const key of ["lastSeen","patrolTarget"])if(entity[key]){
+ for(const key of ["x","renderX","startX","toX","fromX","_previousX","lastX"])if(Number.isFinite(entity[key]))entity[key]+=dx;
+ for(const key of ["y","renderY","startY","toY","fromY","_previousY","lastY"])if(Number.isFinite(entity[key]))entity[key]+=dy;
+ for(const key of ["lastSeen","patrolTarget","target","origin"])if(entity[key]){
   if(Number.isFinite(entity[key].x))entity[key].x+=dx;
   if(Number.isFinite(entity[key].y))entity[key].y+=dy;
  }
@@ -24913,162 +24948,115 @@ function forestShiftEntity(entity,dx,dy){
   if(Number.isFinite(point.y))point.y+=dy;
  }
 }
-function forestShiftList(list,dx,dy){if(Array.isArray(list))for(const item of list)forestShiftEntity(item,dx,dy)}
-function forestShiftLists(lists,dx,dy){for(const list of lists)forestShiftList(list,dx,dy)}
-function forestEnsureArenaRows(){
- while(staticRowCanvases.length<27){const canvas=document.createElement("canvas");canvas.width=W;canvas.height=TILE;staticRowCanvases.push(canvas);staticRowCtx.push(canvas.getContext("2d"))}
- while(enemyDrawRows.length<27)enemyDrawRows.push([]);
- for(const rows of drawRowBucketGroups)while(rows.length<27)rows.push([]);
- const cacheWidth=forestArenaBaseOx+COLS*TILE;
+function forestCloneEntity(entity,dx,dy){
+ const copy={...entity};
+ for(const key of ["path","_oceanBubbleTrail","particles","points"])if(Array.isArray(entity[key]))copy[key]=entity[key].map(item=>item&&typeof item==="object"?{...item}:item);
+ for(const key of ["lastSeen","patrolTarget","target","origin"])if(entity[key]&&typeof entity[key]==="object")copy[key]={...entity[key]};
+ forestShiftEntity(copy,dx,dy);
+ return copy;
+}
+function forestReplicateList(list,offsets){
+ if(!Array.isArray(list))return;
+ const originals=list.slice();list.length=0;
+ for(const offset of offsets)for(const item of originals)list.push(forestCloneEntity(item,offset.x,offset.y));
+}
+function forestEnsureOpenWorldCaches(){
+ while(staticRowCanvases.length<ROWS){const canvas=document.createElement("canvas");canvas.width=W;canvas.height=TILE;staticRowCanvases.push(canvas);staticRowCtx.push(canvas.getContext("2d"))}
+ while(enemyDrawRows.length<ROWS)enemyDrawRows.push([]);
+ for(const rows of drawRowBucketGroups)while(rows.length<ROWS)rows.push([]);
+ const cacheWidth=forestArenaBaseOx+COLS*TILE,cacheHeight=ROWS*TILE;
  if(staticFloorCanvas.width!==cacheWidth)staticFloorCanvas.width=cacheWidth;
- if(staticFloorCanvas.height!==27*TILE)staticFloorCanvas.height=27*TILE;
+ if(staticFloorCanvas.height!==cacheHeight)staticFloorCanvas.height=cacheHeight;
  for(const canvas of staticRowCanvases)if(canvas.width!==cacheWidth)canvas.width=cacheWidth;
 }
-function forestOffsetForArea(area){
- return area==="main"?{x:forestMainOffsetX,y:forestMainOffsetY}:{x:forestExtraOffsetX,y:forestExtraOffsetY};
+function forestOpenWorldOffsets(){
+ return [
+  {x:0,y:0},{x:20,y:0},{x:40,y:0},
+  {x:0,y:14},{x:20,y:14},{x:40,y:14}
+ ];
 }
-function forestCameraForArea(area){
- const offset=forestOffsetForArea(area);
- return {x:forestArenaBaseOx-offset.x*TILE,y:8-offset.y*TILE};
+function forestBuildOpenWorldMap(originalMap){
+ const offsets=forestOpenWorldOffsets();
+ COLS=59;ROWS=27;
+ map=Array.from({length:ROWS},()=>Array(COLS).fill(1));
+ for(const offset of offsets)for(let y=0;y<13;y++)for(let x=0;x<19;x++)map[offset.y+y][offset.x+x]=originalMap[y][x];
+ // Duas passagens horizontais de três blocos entre cada par de arenas.
+ for(const baseY of [0,14])for(const wallX of [19,39])for(let y=baseY+5;y<=baseY+7;y++)for(let x=wallX-1;x<=wallX+1;x++)map[y][x]=0;
+ // Três passagens verticais conectam a fileira superior à inferior.
+ for(const centerX of [9,29,49])for(let x=centerX-1;x<=centerX+1;x++)for(let y=12;y<=14;y++)map[y][x]=0;
+ return offsets;
 }
-function forestPlacePlayerAtMainSpawn(){
- const safeCells=[[1,1],[2,1],[1,2],[2,2],[3,1],[1,3]];
- const safeKeys=new Set();
- for(const [x,y] of safeCells){
-  const mx=x+forestMainOffsetX,my=y+forestMainOffsetY;
-  if(map[my]&&map[my][mx]!==undefined)map[my][mx]=0;
-  safeKeys.add(cellKey(mx,my));
- }
- const spawnBombs=bombs.filter(b=>safeKeys.has(cellKey(Math.floor(b.x),Math.floor(b.y))));
- for(const bomb of spawnBombs)if(!bomb.activeSlotReleased)activeBombs=Math.max(0,activeBombs-1);
- if(spawnBombs.length)bombs=bombs.filter(b=>!spawnBombs.includes(b));
- player.x=1.5+forestMainOffsetX;player.y=1.5+forestMainOffsetY;player.passBomb=null;
+function forestOpenWorldCameraTarget(){
+ const desiredX=W*.5-player.x*TILE,desiredY=H*.5-player.y*TILE;
+ const minX=Math.min(forestArenaBaseOx,W-COLS*TILE),maxX=forestArenaBaseOx;
+ const minY=H-ROWS*TILE,maxY=(H-13*TILE)/2;
+ return {x:Math.max(minX,Math.min(maxX,desiredX)),y:Math.max(minY,Math.min(maxY,desiredY))};
 }
-function forestMoveCameraToArena(area){
- const target=forestCameraForArea(area);
- forestCameraTargetOx=target.x;forestCameraTargetOy=target.y;
- forestCameraTransition={fromX:ox,fromY:oy,toX:target.x,toY:target.y,elapsed:0,duration:.20};
+function forestResetOpenWorldCamera(){
+ const target=forestOpenWorldCameraTarget();
+ ox=target.x;oy=target.y;
 }
-const forestDoubleArenaNewLevelBase=newLevel;
+const forestOpenWorldNewLevelBase=newLevel;
 newLevel=function(preservePowerUps=false){
  COLS=19;ROWS=13;ox=forestArenaBaseOx;oy=(H-ROWS*TILE)/2;
- forestDoubleArenaActive=false;forestMainEnemies=[];forestExtraEnemies=[];forestArenaArea="main";
- forestArenaDirection=currentWorld==="forest"&&level===1?["up","down","left","right"][Math.floor(Math.random()*4)]:"down";
- forestDoubleArenaNewLevelBase(preservePowerUps);
+ forestOpenWorldActive=false;forestOpenWorldOriginalEnemyCount=0;
+ forestOpenWorldNewLevelBase(preservePowerUps);
  if(currentWorld!=="forest"||level!==1)return;
  const originalMap=map.map(row=>row.slice());
- const arena1=originalMap.map(row=>row.slice()),arena2=originalMap.map(row=>row.slice());
- const originalEnemies=shuffleArray(enemies.slice()),mainCount=Math.max(1,Math.ceil(originalEnemies.length/2));
- forestMainEnemies=originalEnemies.slice(0,mainCount);
- forestExtraEnemies=originalEnemies.slice(mainCount);
- const extraCoins=coinsOnMap.map(coin=>({...coin})),extraPuddles=waterPuddles.map(puddle=>({...puddle}));
- const originalPuddleKeys=Array.from(waterPuddleCells),originalCoinDrops={...coinDrops};
- forestArenaOrientation=(forestArenaDirection==="left"||forestArenaDirection==="right")?"horizontal":"vertical";
- if(forestArenaOrientation==="vertical"){
-  COLS=19;ROWS=27;
-  const first=forestArenaDirection==="up"?arena2:arena1,second=forestArenaDirection==="up"?arena1:arena2;
-  first[ROWS-15][9]=0;second[0][9]=0;
-  const connector=Array.from({length:COLS},(_,x)=>x===9?0:1);
-  map=[...first,connector,...second];
-  forestMainOffsetY=forestArenaDirection==="up"?14:0;forestExtraOffsetY=forestArenaDirection==="up"?0:14;
-  forestMainOffsetX=0;forestExtraOffsetX=0;
- }else{
-  COLS=39;ROWS=13;
-  const first=forestArenaDirection==="left"?arena2:arena1,second=forestArenaDirection==="left"?arena1:arena2;
-  map=Array.from({length:ROWS},(_,y)=>[...first[y],y===6?0:1,...second[y]]);
-  map[6][18]=0;map[6][19]=0;map[6][20]=0;
-  forestMainOffsetX=forestArenaDirection==="left"?20:0;forestExtraOffsetX=forestArenaDirection==="left"?0:20;
-  forestMainOffsetY=0;forestExtraOffsetY=0;
+ const offsets=forestBuildOpenWorldMap(originalMap);
+ const originalEnemies=enemies.slice();
+ forestOpenWorldOriginalEnemyCount=originalEnemies.length;
+ enemies.length=0;
+ for(let i=0;i<offsets.length;i++){
+  const offset=offsets[i];
+  for(const enemy of originalEnemies)enemies.push(forestCloneEntity(enemy,offset.x,offset.y));
  }
- for(const enemy of forestMainEnemies)forestShiftEntity(enemy,forestMainOffsetX,forestMainOffsetY);
- for(const enemy of forestExtraEnemies)forestShiftEntity(enemy,forestExtraOffsetX,forestExtraOffsetY);
- const mainLists=[coinsOnMap,waterPuddles,treasureChests,burningCrates,bombs,flames,dirtParticles,waterParticles,builderBuildAnimations,treasureEffects,destroyedBlockEffects,diamondChargerParticles];
- forestShiftLists(mainLists,forestMainOffsetX,forestMainOffsetY);
- forestShiftLists([extraCoins,extraPuddles],forestExtraOffsetX,forestExtraOffsetY);
- coinsOnMap.push(...extraCoins);waterPuddles.push(...extraPuddles);
- if(typeof spiderDisguises!=="undefined"){forestShiftList(spiderDisguises,forestMainOffsetX,forestMainOffsetY)}
- if(typeof forestWorms!=="undefined")forestShiftList(forestWorms,forestMainOffsetX,forestMainOffsetY);
- if(typeof forestWormParticles!=="undefined")forestShiftList(forestWormParticles,forestMainOffsetX,forestMainOffsetY);
+ // Repete os elementos de cenário e itens em cada arena, preservando suas propriedades.
+ for(const list of [coinsOnMap,waterPuddles,treasureChests,burningCrates])forestReplicateList(list,offsets);
+ // Efeitos transitórios começam vazios numa fase nova; se algum já existir, replica-se sem perder estado.
+ for(const list of [bombs,flames,dirtParticles,waterParticles,builderBuildAnimations,treasureEffects,destroyedBlockEffects,diamondChargerParticles])forestReplicateList(list,offsets);
+ if(typeof spiderDisguises!=="undefined")forestReplicateList(spiderDisguises,offsets);
+ if(typeof forestWorms!=="undefined")forestReplicateList(forestWorms,offsets);
+ if(typeof forestWormParticles!=="undefined")forestReplicateList(forestWormParticles,offsets);
+ const originalPuddleKeys=Array.from(waterPuddleCells),puddleCoords=originalPuddleKeys.map(key=>key.split(",").map(Number));
  waterPuddleCells.clear();
- for(const key of originalPuddleKeys){
-  const parts=key.split(",").map(Number);if(parts.length!==2)continue;
-  waterPuddleCells.add(cellKey(parts[0]+forestMainOffsetX,parts[1]+forestMainOffsetY));
-  waterPuddleCells.add(cellKey(parts[0]+forestExtraOffsetX,parts[1]+forestExtraOffsetY));
- }
- coinDrops={};
+ for(const offset of offsets)for(const parts of puddleCoords)if(parts.length===2&&parts.every(Number.isFinite))waterPuddleCells.add(cellKey(parts[0]+offset.x,parts[1]+offset.y));
+ const originalCoinDrops={...coinDrops};coinDrops={};
  for(const key of Object.keys(originalCoinDrops)){
-  const parts=key.split(",").map(Number);if(parts.length!==2)continue;
-  coinDrops[cellKey(parts[0]+forestMainOffsetX,parts[1]+forestMainOffsetY)]=originalCoinDrops[key];
-  coinDrops[cellKey(parts[0]+forestExtraOffsetX,parts[1]+forestExtraOffsetY)]=originalCoinDrops[key];
+  const parts=key.split(",").map(Number);if(parts.length!==2||!parts.every(Number.isFinite))continue;
+  for(const offset of offsets)coinDrops[cellKey(parts[0]+offset.x,parts[1]+offset.y)]=originalCoinDrops[key];
  }
- enemies=forestMainEnemies;
- forestPlacePlayerAtMainSpawn();
- forestArenaArea="main";forestDoubleArenaActive=true;
- const camera=forestCameraForArea("main");
- forestCameraTargetOx=camera.x;forestCameraTargetOy=camera.y;forestCameraTransition=null;ox=camera.x;oy=camera.y;
- forestEnsureArenaRows();rebuildStaticMapCache();
+ forestOpenWorldActive=true;
+ player.x=1.5;player.y=1.5;player.passBomb=null;
+ const safeCells=[[1,1],[2,1],[1,2],[2,2],[3,1],[1,3]];
+ for(const [x,y] of safeCells)if(map[y]&&map[y][x]!==undefined)map[y][x]=0;
+ forestEnsureOpenWorldCaches();
+ rebuildStaticMapCache();
+ forestResetOpenWorldCamera();
 };
-const forestDoubleArenaAllEnemiesBase=allEnemiesDefeated;
+const forestOpenWorldAllEnemiesBase=allEnemiesDefeated;
 allEnemiesDefeated=function(){
- if(!forestDoubleArenaActive)return forestDoubleArenaAllEnemiesBase();
- const total=forestMainEnemies.length+forestExtraEnemies.length;
- return total>0&&forestMainEnemies.every(enemy=>!enemy.alive)&&forestExtraEnemies.every(enemy=>!enemy.alive);
+ if(!forestOpenWorldActive)return forestOpenWorldAllEnemiesBase();
+ return enemies.length>0&&enemies.every(enemy=>!enemy.alive);
 };
-function forestClampEnemyToArena(enemy,area){
- if(!enemy||!Number.isFinite(enemy.x)||!Number.isFinite(enemy.y))return;
- let clamped=false;
- if(forestArenaOrientation==="vertical"){
-  const offset=area==="main"?forestMainOffsetY:forestExtraOffsetY;
-  if(offset===0&&enemy.y>12.5){forestShiftEntity(enemy,0,12.5-enemy.y);clamped=true}
-  else if(offset===14&&enemy.y<14.5){forestShiftEntity(enemy,0,14.5-enemy.y);clamped=true}
- }else{
-  const offset=area==="main"?forestMainOffsetX:forestExtraOffsetX;
-  if(offset===0&&enemy.x>18.5){forestShiftEntity(enemy,18.5-enemy.x,0);clamped=true}
-  else if(offset===20&&enemy.x<20.5){forestShiftEntity(enemy,20.5-enemy.x,0);clamped=true}
- }
- if(!clamped)return;
- enemy.path=[];enemy.repath=0;enemy.patrolTarget=null;enemy.patrolWait=0;enemy.evadeRepath=0;
-}
-function forestClampEnemyArenaBoundaries(){
- if(!forestDoubleArenaActive)return;
- for(const enemy of forestMainEnemies)forestClampEnemyToArena(enemy,"main");
- for(const enemy of forestExtraEnemies)forestClampEnemyToArena(enemy,"extra");
-}
-const forestDoubleArenaUpdateBase=update;
+const forestOpenWorldUpdateBase=update;
 update=function(dt){
- forestDoubleArenaUpdateBase(dt);
- if(!forestDoubleArenaActive||!player)return;
- forestClampEnemyArenaBoundaries();
- let nextArea="main";
- if(forestArenaOrientation==="vertical"){
-  const inMain=forestMainOffsetY===0?player.y<13.5:player.y>13.5;
-  nextArea=inMain?"main":"extra";
- }else{
-  const inMain=forestMainOffsetX===0?player.x<19.5:player.x>19.5;
-  nextArea=inMain?"main":"extra";
- }
- if(nextArea!==forestArenaArea){
-  if(nextArea==="main"){forestExtraEnemies=enemies;enemies=forestMainEnemies}
-  else{forestMainEnemies=enemies;enemies=forestExtraEnemies}
-  forestArenaArea=nextArea;forestMoveCameraToArena(nextArea);
- }
- if(forestCameraTransition){
-  const transition=forestCameraTransition;
-  transition.elapsed=Math.min(transition.duration,transition.elapsed+Math.max(0,dt));
-  const progress=transition.duration>0?transition.elapsed/transition.duration:1,eased=1-Math.pow(1-progress,3);
-  ox=transition.fromX+(transition.toX-transition.fromX)*eased;
-  oy=transition.fromY+(transition.toY-transition.fromY)*eased;
-  if(progress>=1){ox=transition.toX;oy=transition.toY;forestCameraTransition=null}
- }else{ox=forestCameraTargetOx;oy=forestCameraTargetOy}
+ forestOpenWorldUpdateBase(dt);
+ if(!forestOpenWorldActive||!player)return;
+ const target=forestOpenWorldCameraTarget();
+ const blend=1-Math.exp(-Math.max(0,Math.min(.08,dt))*9);
+ ox+=(target.x-ox)*blend;oy+=(target.y-oy)*blend;
+ if(Math.abs(target.x-ox)<.025)ox=target.x;
+ if(Math.abs(target.y-oy)<.025)oy=target.y;
 };
-const forestDoubleArenaRespawnBase=restorePlayerAtSafeSpawn;
+const forestOpenWorldRespawnBase=restorePlayerAtSafeSpawn;
 restorePlayerAtSafeSpawn=function(){
- if(!forestDoubleArenaActive){forestDoubleArenaRespawnBase();return}
- if(forestArenaArea==="extra"){forestExtraEnemies=enemies;enemies=forestMainEnemies;forestArenaArea="main"}
- forestDoubleArenaRespawnBase();
- forestPlacePlayerAtMainSpawn();
- const camera=forestCameraForArea("main");
- forestCameraTargetOx=camera.x;forestCameraTargetOy=camera.y;forestCameraTransition=null;ox=camera.x;oy=camera.y;
+ if(!forestOpenWorldActive){forestOpenWorldRespawnBase();return}
+ forestOpenWorldRespawnBase();
+ player.x=1.5;player.y=1.5;player.passBomb=null;
+ const safeCells=[[1,1],[2,1],[1,2],[2,2],[3,1],[1,3]];
+ for(const [x,y] of safeCells)if(map[y]&&map[y][x]!==undefined)map[y][x]=0;
+ forestResetOpenWorldCamera();
  rebuildStaticMapCache();
 };
 
