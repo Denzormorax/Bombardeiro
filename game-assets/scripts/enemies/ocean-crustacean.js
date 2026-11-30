@@ -58,7 +58,7 @@
    shot.age+=dt;
    const tx=bomb.x+.5,ty=bomb.y+.5,remaining=Math.hypot(tx-shot.x,ty-shot.y),step=SHOT_SPEED*dt;
    if(remaining<=step+.09){
-    shot.x=tx;shot.y=ty;bomb.crustaceanBubbleHeld={timer:HOLD_SECONDS,source:enemy};enemy.bubbleShotActive=false;shots.splice(i,1);continue;
+    shot.x=tx;shot.y=ty;bomb.crustaceanBubbleHeld={timer:HOLD_SECONDS+dt,source:enemy};enemy.bubbleShotActive=false;shots.splice(i,1);continue;
    }
    shot.x+=shot.dx*step;shot.y+=shot.dy*step;
   }
