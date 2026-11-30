@@ -108,7 +108,7 @@ test("bolhas destrutíveis explodem em partículas esféricas peroladas na palet
 test("inimigos do Reino das Águas recebem paleta marinha e variantes de crustáceos",()=>{
  assert.match(html,/isOceanCrustacean=currentWorld==="ocean"&&Math\.random\(\)<OCEAN_CRAB_SPAWN_CHANCE/);
  assert.match(html,/if\(currentWorld==="ocean"\)\{const t=oceanThemes\[oceanThemeIndex\(\)\]/);
- assert.match(html,/if\(currentWorld==="ocean"&&e\.isOceanCrab\)/);
+ assert.match(html,/if\(currentWorld==="ocean"&&e\.isOceanCrustacean\)/);
  assert.match(html,/Carapaça perolada em camadas/);
  assert.match(html,/pinças arredondadas dos dois lados/);
 });
