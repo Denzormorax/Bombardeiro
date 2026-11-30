@@ -65,3 +65,15 @@ test("tiros de bolha dos crustáceos reutilizam a lista de desenho sem filter po
  assert.match(draw,/for\(const shot of oceanCrustaceanBubbleShots\)if\(shot\.enemy===enemy\)shots\.push\(shot\)/);
  assert.doesNotMatch(draw,/oceanCrustaceanBubbleShots\.filter/);
 });
+
+test("contato com fogo dos Templos reutiliza dois conjuntos e não aloca Set nos outros mundos",()=>{
+ const start=html.indexOf("function applyTempleGrassFireContact");
+ const end=html.indexOf("/* INTELIGÊNCIA DOS INIMIGOS */",start);
+ assert.ok(start>=0&&end>start);
+ const contact=html.slice(start,end);
+ assert.match(contact,/if\(entity\._templeGrassFireContacts\)entity\._templeGrassFireContacts\.clear\(\)/);
+ assert.match(contact,/entity\._templeGrassFireActiveScratch\|\|new Set\(\)/);
+ assert.match(contact,/entity\._templeGrassFireActiveScratch=previous/);
+ assert.match(contact,/active\.clear\(\)/);
+ assert.doesNotMatch(contact,/entity\._templeGrassFireContacts=new Set/);
+});

@@ -697,5 +697,37 @@ function drawOceanCrustaceanBubbleShots(enemy){
 }''',
 "reuse ocean crustacean shot draw list")
 
+
+# Contato com a grama em chamas: mantém dois Sets por entidade e os alterna.
+# Fora do Mundo dos Templos, apenas limpa o estado anterior; não cria Sets por quadro.
+replace_once(
+'''function applyTempleGrassFireContact(entity,r,isPlayer=false){
+ if(currentWorld!=="temples"||!templeGrassTufts.length){entity._templeGrassFireContacts=new Set();return false}
+ const active=new Set();
+ for(const tuft of templeGrassTufts)if(tuft.burning&&circleRectCollision(entity.x,entity.y,r,tuft.x,tuft.y,1,1))active.add(cellKey(tuft.x,tuft.y));
+ const previous=entity._templeGrassFireContacts||new Set();let entered=false;
+ for(const key of active)if(!previous.has(key)){entered=true;break}
+ entity._templeGrassFireContacts=active;
+ if(!entered)return false;
+ if(isPlayer){entity.inv=0;hurtPlayer();entity._templeGrassFireContacts=new Set();return true}
+ damageEnemy(entity);return true;
+}''',
+'''function applyTempleGrassFireContact(entity,r,isPlayer=false){
+ if(currentWorld!=="temples"||!templeGrassTufts.length){
+  if(entity._templeGrassFireContacts)entity._templeGrassFireContacts.clear();
+  return false;
+ }
+ const previous=entity._templeGrassFireContacts||new Set();
+ const active=entity._templeGrassFireActiveScratch||new Set();active.clear();
+ for(const tuft of templeGrassTufts)if(tuft.burning&&circleRectCollision(entity.x,entity.y,r,tuft.x,tuft.y,1,1))active.add(cellKey(tuft.x,tuft.y));
+ let entered=false;
+ for(const key of active)if(!previous.has(key)){entered=true;break}
+ entity._templeGrassFireContacts=active;entity._templeGrassFireActiveScratch=previous;
+ if(!entered)return false;
+ if(isPlayer){entity.inv=0;hurtPlayer();entity._templeGrassFireContacts.clear();return true}
+ damageEnemy(entity);return true;
+}''',
+"reuse temple grass contact sets")
+
 p.write_text(s, encoding="utf-8")
 print("Otimizações de alocação e atualização aplicadas ao motor do Bombardeiro.")
