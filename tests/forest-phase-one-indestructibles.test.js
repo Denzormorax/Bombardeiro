@@ -11,8 +11,9 @@ const fn=html.slice(start,end);
 function makeMap(){
  const rows=13,cols=19;
  return Array.from({length:rows},(_,y)=>Array.from({length:cols},(_,x)=>{
-  if(x===0||y===0||x===cols-1||y===rows-1||(x%2===0&&y%2===0))return 1;
+  if(x===0||y===0||x===cols-1||y===rows-1)return 1;
   if((x>=1&&x<=2&&y>=1&&y<=2)||(x===3&&y===1)||(x===1&&y===3))return 0;
+  if(x%2===0&&y%2===0)return 1;
   return (x*7+y*11)%5<3?2:0;
  }));
 }
