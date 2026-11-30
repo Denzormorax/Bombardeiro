@@ -36,15 +36,17 @@ test("quando há apenas uma posição livre, o cerco mantém somente a estrela v
  assert.equal(real.isStarfishFake,false);
 });
 
-test("bomba em uma falsa remove todas as cópias e cria bolhas mágicas",()=>{
- const real=enemy(),enemies=[real],ctx=context(enemies);
+test("bomba em uma falsa remove todas as cópias e faz a verdadeira perseguir sem teleportar",()=>{
+ const real=enemy(),enemies=[real],ctx=context(enemies),oldX=real.x,oldY=real.y;
  starfish.updateAll(.016,ctx);
  const fake=enemies.find(e=>e.isStarfishFake);
  assert.ok(fake);
  assert.equal(starfish.damageEnemy(fake,ctx),"fake");
  assert.equal(enemies.length,1);
- assert.equal(real.starfishState,"idle");
- assert.ok(Math.hypot(real.x-5.5,real.y-3.5)>2.6);
+ assert.equal(real.starfishState,"chase");
+ assert.equal(real.mode,"chase");
+ assert.equal(real.x,oldX);
+ assert.equal(real.y,oldY);
  assert.ok(real._starfishMagicBursts&&real._starfishMagicBursts.length>=1);
  assert.equal(real.isStarfishFake,false);
 });
