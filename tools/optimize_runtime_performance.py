@@ -366,5 +366,237 @@ replace_once(
 </body>''',
 "load ocean starfish module")
 
+
+# Arena 2 automática: sorteia uma das quatro direções e divide os inimigos
+# originais entre as duas cópias do mapa, sem duplicar a quantidade de inimigos.
+replace_once(
+'''const W=960,H=640,TILE=48,COLS=19;let ROWS=13,oy=(H-ROWS*TILE)/2;const ox=(W-COLS*TILE)/2;''',
+'''const W=960,H=640,TILE=48;let COLS=19,ROWS=13,oy=(H-ROWS*TILE)/2;const forestArenaBaseOx=(W-19*TILE)/2;let ox=forestArenaBaseOx;''',
+"arena 2 camera dimensions")
+
+replace_once(
+'''function isForestPassageSpawnBuffer(x,y){
+ // Na fase 1 da Floresta, reserva três fileiras e cinco colunas
+ // ao redor das duas entradas do corredor entre as arenas.
+ return currentWorld==="forest"&&level===1&&Math.abs(x-9)<=2&&(y<=2||y>=ROWS-3);
+}''',
+'''function isForestPassageSpawnBuffer(x,y){
+ if(currentWorld!=="forest"||level!==1)return false;
+ const direction=typeof forestArenaDirection==="undefined"?"down":forestArenaDirection;
+ if(direction==="up")return Math.abs(x-9)<=2&&y<=2;
+ if(direction==="down")return Math.abs(x-9)<=2&&y>=ROWS-3;
+ if(direction==="left")return Math.abs(y-6)<=2&&x<=2;
+ return Math.abs(y-6)<=2&&x>=COLS-3;
+}''',
+"arena 2 directional spawn buffer")
+
+replace_once(
+'''function rebuildStaticMapCache(){
+ cachedTileThemeIndex=Math.max(0,Math.min(9,level-1));
+ staticFloorCtx.clearRect(0,0,W,27*TILE);indestructibleTilePositions.length=0;destructibleTilePositions.length=0;
+ for(let y=0;y<ROWS;y++){
+  const rowCtx=staticRowCtx[y],rowOffset=oy+y*TILE;rowCtx.clearRect(0,0,W,TILE);
+  for(let x=0;x<COLS;x++){drawTileTo(staticFloorCtx,x,y,0,oy);const type=map[y][x];if(type===1)indestructibleTilePositions.push({x,y});else if(type===2)destructibleTilePositions.push({x,y});if(type!==0)drawTileTo(rowCtx,x,y,type,rowOffset)}
+ }
+}''',
+'''function rebuildStaticMapCache(){
+ const cameraOx=ox,cacheWidth=forestArenaBaseOx+COLS*TILE;
+ ox=forestArenaBaseOx;
+ if(staticFloorCanvas.width!==cacheWidth)staticFloorCanvas.width=cacheWidth;
+ if(staticFloorCanvas.height!==27*TILE)staticFloorCanvas.height=27*TILE;
+ for(const canvas of staticRowCanvases)if(canvas.width!==cacheWidth)canvas.width=cacheWidth;
+ cachedTileThemeIndex=Math.max(0,Math.min(9,level-1));
+ staticFloorCtx.clearRect(0,0,cacheWidth,27*TILE);indestructibleTilePositions.length=0;destructibleTilePositions.length=0;
+ for(let y=0;y<ROWS;y++){
+  const rowCtx=staticRowCtx[y],rowOffset=oy+y*TILE;rowCtx.clearRect(0,0,cacheWidth,TILE);
+  for(let x=0;x<COLS;x++){drawTileTo(staticFloorCtx,x,y,0,oy);const type=map[y][x];if(type===1)indestructibleTilePositions.push({x,y});else if(type===2)destructibleTilePositions.push({x,y});if(type!==0)drawTileTo(rowCtx,x,y,type,rowOffset)}
+ }
+ ox=cameraOx;
+}''',
+"arena 2 wide static map cache")
+
+replace_once(
+''' ctx.drawImage(staticFloorCanvas,0,oy);''',
+''' ctx.drawImage(staticFloorCanvas,ox-forestArenaBaseOx,oy);''',
+"arena 2 floor camera")
+replace_once(
+''' for(let y=0;y<ROWS;y++)ctx.drawImage(staticRowCanvases[y],0,oy+y*TILE);''',
+''' for(let y=0;y<ROWS;y++)ctx.drawImage(staticRowCanvases[y],ox-forestArenaBaseOx,oy+y*TILE);''',
+"arena 2 row camera")
+
+forest_start = "/* FLORESTA — duas arenas empilhadas apenas na fase 1, com uma única arena ativa por vez. */"
+forest_end = "\n\n})();"
+if s.count(forest_start) != 1:
+    if "/* FLORESTA — ARENA 2 AUTOMÁTICA" not in s:
+        raise SystemExit(f"Arena 2: bloco antigo não localizado de forma única ({s.count(forest_start)}).")
+    forest_start = "/* FLORESTA — ARENA 2 AUTOMÁTICA"
+start = s.index(forest_start)
+end = s.index(forest_end, start)
+forest_section = r'''/* FLORESTA — ARENA 2 AUTOMÁTICA, SORTEADA ENTRE CIMA, BAIXO, ESQUERDA E DIREITA. */
+let forestDoubleArenaActive=false,forestMainEnemies=[],forestExtraEnemies=[],forestArenaArea="main";
+let forestArenaDirection="down",forestArenaOrientation="vertical";
+let forestMainOffsetX=0,forestMainOffsetY=0,forestExtraOffsetX=0,forestExtraOffsetY=0;
+let forestCameraTargetOx=forestArenaBaseOx,forestCameraTargetOy=8,forestCameraTransition=null;
+function forestShiftEntity(entity,dx,dy){
+ if(!entity||typeof entity!=="object")return;
+ for(const key of ["x","renderX","startX","toX","fromX","_previousX"])if(Number.isFinite(entity[key]))entity[key]+=dx;
+ for(const key of ["y","renderY","startY","toY","fromY","_previousY"])if(Number.isFinite(entity[key]))entity[key]+=dy;
+ for(const key of ["lastSeen","patrolTarget"])if(entity[key]){
+  if(Number.isFinite(entity[key].x))entity[key].x+=dx;
+  if(Number.isFinite(entity[key].y))entity[key].y+=dy;
+ }
+ if(Array.isArray(entity.path))for(const point of entity.path)if(point){
+  if(Number.isFinite(point.x))point.x+=dx;
+  if(Number.isFinite(point.y))point.y+=dy;
+ }
+}
+function forestShiftList(list,dx,dy){if(Array.isArray(list))for(const item of list)forestShiftEntity(item,dx,dy)}
+function forestShiftLists(lists,dx,dy){for(const list of lists)forestShiftList(list,dx,dy)}
+function forestEnsureArenaRows(){
+ while(staticRowCanvases.length<27){const canvas=document.createElement("canvas");canvas.width=W;canvas.height=TILE;staticRowCanvases.push(canvas);staticRowCtx.push(canvas.getContext("2d"))}
+ while(enemyDrawRows.length<27)enemyDrawRows.push([]);
+ for(const rows of drawRowBucketGroups)while(rows.length<27)rows.push([]);
+ const cacheWidth=forestArenaBaseOx+COLS*TILE;
+ if(staticFloorCanvas.width!==cacheWidth)staticFloorCanvas.width=cacheWidth;
+ if(staticFloorCanvas.height!==27*TILE)staticFloorCanvas.height=27*TILE;
+ for(const canvas of staticRowCanvases)if(canvas.width!==cacheWidth)canvas.width=cacheWidth;
+}
+function forestOffsetForArea(area){
+ return area==="main"?{x:forestMainOffsetX,y:forestMainOffsetY}:{x:forestExtraOffsetX,y:forestExtraOffsetY};
+}
+function forestCameraForArea(area){
+ const offset=forestOffsetForArea(area);
+ return {x:forestArenaBaseOx-offset.x*TILE,y:8-offset.y*TILE};
+}
+function forestMoveCameraToArena(area){
+ const target=forestCameraForArea(area);
+ forestCameraTargetOx=target.x;forestCameraTargetOy=target.y;
+ forestCameraTransition={fromX:ox,fromY:oy,toX:target.x,toY:target.y,elapsed:0,duration:.20};
+}
+const forestDoubleArenaNewLevelBase=newLevel;
+newLevel=function(preservePowerUps=false){
+ COLS=19;ROWS=13;ox=forestArenaBaseOx;oy=(H-ROWS*TILE)/2;
+ forestDoubleArenaActive=false;forestMainEnemies=[];forestExtraEnemies=[];forestArenaArea="main";
+ forestArenaDirection=currentWorld==="forest"&&level===1?["up","down","left","right"][Math.floor(Math.random()*4)]:"down";
+ forestDoubleArenaNewLevelBase(preservePowerUps);
+ if(currentWorld!=="forest"||level!==1)return;
+ const originalMap=map.map(row=>row.slice());
+ const arena1=originalMap.map(row=>row.slice()),arena2=originalMap.map(row=>row.slice());
+ const originalEnemies=shuffleArray(enemies.slice()),mainCount=Math.max(1,Math.ceil(originalEnemies.length/2));
+ forestMainEnemies=originalEnemies.slice(0,mainCount);
+ forestExtraEnemies=originalEnemies.slice(mainCount);
+ const extraCoins=coinsOnMap.map(coin=>({...coin})),extraPuddles=waterPuddles.map(puddle=>({...puddle}));
+ const originalPuddleKeys=Array.from(waterPuddleCells),originalCoinDrops={...coinDrops};
+ forestArenaOrientation=(forestArenaDirection==="left"||forestArenaDirection==="right")?"horizontal":"vertical";
+ if(forestArenaOrientation==="vertical"){
+  COLS=19;ROWS=27;
+  const first=forestArenaDirection==="up"?arena2:arena1,second=forestArenaDirection==="up"?arena1:arena2;
+  first[ROWS-15][9]=0;second[0][9]=0;
+  const connector=Array.from({length:COLS},(_,x)=>x===9?0:1);
+  map=[...first,connector,...second];
+  forestMainOffsetY=forestArenaDirection==="up"?14:0;forestExtraOffsetY=forestArenaDirection==="up"?0:14;
+  forestMainOffsetX=0;forestExtraOffsetX=0;
+ }else{
+  COLS=39;ROWS=13;
+  const first=forestArenaDirection==="left"?arena2:arena1,second=forestArenaDirection==="left"?arena1:arena2;
+  map=Array.from({length:ROWS},(_,y)=>[...first[y],y===6?0:1,...second[y]]);
+  map[6][18]=0;map[6][19]=0;map[6][20]=0;
+  forestMainOffsetX=forestArenaDirection==="left"?20:0;forestExtraOffsetX=forestArenaDirection==="left"?0:20;
+  forestMainOffsetY=0;forestExtraOffsetY=0;
+ }
+ for(const enemy of forestMainEnemies)forestShiftEntity(enemy,forestMainOffsetX,forestMainOffsetY);
+ for(const enemy of forestExtraEnemies)forestShiftEntity(enemy,forestExtraOffsetX,forestExtraOffsetY);
+ const mainLists=[coinsOnMap,waterPuddles,treasureChests,burningCrates,bombs,flames,dirtParticles,waterParticles,builderBuildAnimations,treasureEffects,destroyedBlockEffects,diamondChargerParticles];
+ forestShiftLists(mainLists,forestMainOffsetX,forestMainOffsetY);
+ forestShiftLists([extraCoins,extraPuddles],forestExtraOffsetX,forestExtraOffsetY);
+ coinsOnMap.push(...extraCoins);waterPuddles.push(...extraPuddles);
+ if(typeof spiderDisguises!=="undefined"){forestShiftList(spiderDisguises,forestMainOffsetX,forestMainOffsetY)}
+ if(typeof forestWorms!=="undefined")forestShiftList(forestWorms,forestMainOffsetX,forestMainOffsetY);
+ if(typeof forestWormParticles!=="undefined")forestShiftList(forestWormParticles,forestMainOffsetX,forestMainOffsetY);
+ waterPuddleCells.clear();
+ for(const key of originalPuddleKeys){
+  const parts=key.split(",").map(Number);if(parts.length!==2)continue;
+  waterPuddleCells.add(cellKey(parts[0]+forestMainOffsetX,parts[1]+forestMainOffsetY));
+  waterPuddleCells.add(cellKey(parts[0]+forestExtraOffsetX,parts[1]+forestExtraOffsetY));
+ }
+ coinDrops={};
+ for(const key of Object.keys(originalCoinDrops)){
+  const parts=key.split(",").map(Number);if(parts.length!==2)continue;
+  coinDrops[cellKey(parts[0]+forestMainOffsetX,parts[1]+forestMainOffsetY)]=originalCoinDrops[key];
+  coinDrops[cellKey(parts[0]+forestExtraOffsetX,parts[1]+forestExtraOffsetY)]=originalCoinDrops[key];
+ }
+ enemies=forestMainEnemies;
+ player.x=1.5+forestMainOffsetX;player.y=1.5+forestMainOffsetY;
+ forestArenaArea="main";forestDoubleArenaActive=true;
+ const camera=forestCameraForArea("main");
+ forestCameraTargetOx=camera.x;forestCameraTargetOy=camera.y;forestCameraTransition=null;ox=camera.x;oy=camera.y;
+ forestEnsureArenaRows();rebuildStaticMapCache();
+};
+const forestDoubleArenaAllEnemiesBase=allEnemiesDefeated;
+allEnemiesDefeated=function(){
+ if(!forestDoubleArenaActive)return forestDoubleArenaAllEnemiesBase();
+ const total=forestMainEnemies.length+forestExtraEnemies.length;
+ return total>0&&forestMainEnemies.every(enemy=>!enemy.alive)&&forestExtraEnemies.every(enemy=>!enemy.alive);
+};
+function forestClampEnemyToArena(enemy,area){
+ if(!enemy||!Number.isFinite(enemy.x)||!Number.isFinite(enemy.y))return;
+ if(forestArenaOrientation==="vertical"){
+  const offset=area==="main"?forestMainOffsetY:forestExtraOffsetY;
+  if(offset===0&&enemy.y>12.5){forestShiftEntity(enemy,0,12.5-enemy.y)}
+  else if(offset===14&&enemy.y<14.5){forestShiftEntity(enemy,0,14.5-enemy.y)}
+ }else{
+  const offset=area==="main"?forestMainOffsetX:forestExtraOffsetX;
+  if(offset===0&&enemy.x>18.5){forestShiftEntity(enemy,18.5-enemy.x,0)}
+  else if(offset===20&&enemy.x<20.5){forestShiftEntity(enemy,20.5-enemy.x,0)}
+ }
+ enemy.path=[];enemy.repath=0;enemy.patrolTarget=null;enemy.patrolWait=0;enemy.evadeRepath=0;
+}
+function forestClampEnemyArenaBoundaries(){
+ if(!forestDoubleArenaActive)return;
+ for(const enemy of forestMainEnemies)forestClampEnemyToArena(enemy,"main");
+ for(const enemy of forestExtraEnemies)forestClampEnemyToArena(enemy,"extra");
+}
+const forestDoubleArenaUpdateBase=update;
+update=function(dt){
+ forestDoubleArenaUpdateBase(dt);
+ if(!forestDoubleArenaActive||!player)return;
+ forestClampEnemyArenaBoundaries();
+ let nextArea="main";
+ if(forestArenaOrientation==="vertical"){
+  const inMain=forestMainOffsetY===0?player.y>13.5:player.y<13.5;
+  nextArea=inMain?"main":"extra";
+ }else{
+  const inMain=forestMainOffsetX===0?player.x<19.5:player.x>19.5;
+  nextArea=inMain?"main":"extra";
+ }
+ if(nextArea!==forestArenaArea){
+  if(nextArea==="main"){forestExtraEnemies=enemies;enemies=forestMainEnemies}
+  else{forestMainEnemies=enemies;enemies=forestExtraEnemies}
+  forestArenaArea=nextArea;forestMoveCameraToArena(nextArea);
+ }
+ if(forestCameraTransition){
+  const transition=forestCameraTransition;
+  transition.elapsed=Math.min(transition.duration,transition.elapsed+Math.max(0,dt));
+  const progress=transition.duration>0?transition.elapsed/transition.duration:1,eased=1-Math.pow(1-progress,3);
+  ox=transition.fromX+(transition.toX-transition.fromX)*eased;
+  oy=transition.fromY+(transition.toY-transition.fromY)*eased;
+  if(progress>=1){ox=transition.toX;oy=transition.toY;forestCameraTransition=null}
+ }else{ox=forestCameraTargetOx;oy=forestCameraTargetOy}
+};
+const forestDoubleArenaRespawnBase=restorePlayerAtSafeSpawn;
+restorePlayerAtSafeSpawn=function(){
+ if(!forestDoubleArenaActive){forestDoubleArenaRespawnBase();return}
+ if(forestArenaArea==="extra"){forestExtraEnemies=enemies;enemies=forestMainEnemies;forestArenaArea="main"}
+ forestDoubleArenaRespawnBase();
+ for(const [x,y] of [[0,0],[1,0],[0,1],[1,1],[2,0],[0,2]]){
+  const mx=x+forestMainOffsetX,my=y+forestMainOffsetY;if(map[my])map[my][mx]=0;
+ }
+ player.x=1.5+forestMainOffsetX;player.y=1.5+forestMainOffsetY;
+ const camera=forestCameraForArea("main");
+ forestCameraTargetOx=camera.x;forestCameraTargetOy=camera.y;forestCameraTransition=null;ox=camera.x;oy=camera.y;
+ rebuildStaticMapCache();
+};'''
+s = s[:start] + forest_section + s[end:]
+
 p.write_text(s, encoding="utf-8")
 print("Otimizações de alocação e atualização aplicadas ao motor do Bombardeiro.")
