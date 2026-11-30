@@ -356,15 +356,10 @@ replace_once(
 ''' for(const e of enemies)if(e.alive&&!e.burrowing&&!e.isStarfishFake&&!e.isSwampLog&&!e.isSpider&&!(e.isDiamondCharger''',
 "starfish fake player collision")
 replace_once(
+'''function drawEnemy(e){''',
 '''function drawEnemy(e){
- if(currentWorld==="ocean")drawOceanEnemyBubbleTrail(e);
- const px=ox+e.x*TILE,py=oy+e.y*TILE,isDying=''',
-'''function drawEnemy(e){
- if(currentWorld==="ocean")drawOceanEnemyBubbleTrail(e);
- if(e&&e.isOceanStarfish){const module=window.BombardeiroOceanStarfishModule;if(module){module.drawStarfish(e,ctx,{ox,oy,tile:TILE});return}}
- const px=ox+e.x*TILE,py=oy+e.y*TILE,isDying=''',
-"starfish draw hook")
-replace_once(
+ if(e&&e.isOceanStarfish){const module=window.BombardeiroOceanStarfishModule;if(module){module.drawStarfish(e,ctx,{ox,oy,tile:TILE});return}}''',
+"starfish draw hook")replace_once(
 '''</body>''',
 '''<script src="game-assets/scripts/enemies/ocean-starfish.js"></script>
 </body>''',
