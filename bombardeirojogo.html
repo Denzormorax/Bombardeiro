@@ -17988,6 +17988,41 @@ function drawOceanCrustaceanBubbleBursts(){
  const module=window.BombardeiroOceanCrustaceanModule;
  if(module&&currentWorld==="ocean"&&oceanCrustaceanBubbleBurstParticles.length)module.drawBubbles(ctx,[],[],{...oceanCrustaceanBubbleOptions(),bubbleBursts:oceanCrustaceanBubbleBurstParticles});
 }
+const OCEAN_RAGE_ELITE_PALETTE={
+ calm:{deep:"#102b59",body:"#176fc1",mid:"#28b9e8",light:"#a4f4ff",fin:"#1762a8",gold:"#ffe08a",glow:"#51e7ff"},
+ enraged:{deep:"#54152b",body:"#bd2948",mid:"#ed4b54",light:"#ffc0a2",fin:"#8d203c",gold:"#ffe08a",glow:"#ff654f"}
+};
+function drawOceanRageEliteEnemy(e){
+ const p=e.isEnraged?OCEAN_RAGE_ELITE_PALETTE.enraged:OCEAN_RAGE_ELITE_PALETTE.calm;
+ ctx.save();ctx.lineJoin="round";ctx.lineCap="round";
+ // Guardião-serpente abissal: crista de coral, nadadeiras laterais e placas oceânicas.
+ ctx.fillStyle=p.deep;ctx.strokeStyle="#102039";ctx.lineWidth=1.7;
+ ctx.beginPath();ctx.moveTo(-7,8);ctx.lineTo(-13,17);ctx.lineTo(-4,14);ctx.lineTo(0,20);ctx.lineTo(4,14);ctx.lineTo(13,17);ctx.lineTo(7,8);ctx.closePath();ctx.fill();ctx.stroke();
+ const fin=ctx.createLinearGradient(-17,0,17,8);fin.addColorStop(0,p.fin);fin.addColorStop(.5,p.mid);fin.addColorStop(1,p.deep);
+ for(const side of [-1,1]){
+  ctx.fillStyle=fin;ctx.strokeStyle=p.deep;ctx.lineWidth=1.4;
+  ctx.beginPath();ctx.moveTo(side*8,-1);ctx.lineTo(side*19,-8);ctx.lineTo(side*17,7);ctx.lineTo(side*7,9);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.strokeStyle=p.light;ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(side*10,1);ctx.lineTo(side*15,-3);ctx.stroke();
+ }
+ const body=ctx.createLinearGradient(-10,-15,10,13);body.addColorStop(0,p.light);body.addColorStop(.28,p.mid);body.addColorStop(.72,p.body);body.addColorStop(1,p.deep);
+ ctx.fillStyle=body;ctx.strokeStyle=p.deep;ctx.lineWidth=2;
+ ctx.beginPath();ctx.moveTo(0,-19);ctx.quadraticCurveTo(13,-15,12,-2);ctx.quadraticCurveTo(11,11,0,15);ctx.quadraticCurveTo(-11,11,-12,-2);ctx.quadraticCurveTo(-13,-15,0,-19);ctx.closePath();ctx.fill();ctx.stroke();
+ // Armadura em placas e crista tripla de coral.
+ ctx.fillStyle=p.fin;ctx.strokeStyle=p.deep;ctx.lineWidth=1.2;
+ ctx.beginPath();ctx.moveTo(-7,-12);ctx.lineTo(-10,-21);ctx.lineTo(-2,-16);ctx.lineTo(0,-25);ctx.lineTo(3,-16);ctx.lineTo(10,-21);ctx.lineTo(7,-10);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.fillStyle=p.gold;ctx.beginPath();ctx.moveTo(0,-20);ctx.lineTo(2.1,-16);ctx.lineTo(0,-13);ctx.lineTo(-2.1,-16);ctx.closePath();ctx.fill();
+ for(let row=0;row<3;row++){
+  const y=-4+row*5;ctx.fillStyle=row===0?p.light:p.mid;ctx.strokeStyle=p.deep;ctx.lineWidth=.65;
+  ctx.beginPath();ctx.moveTo(-7,y);ctx.quadraticCurveTo(0,y-3,7,y);ctx.quadraticCurveTo(0,y+3,-7,y);ctx.closePath();ctx.fill();ctx.stroke();
+ }
+ // Olhos brilhantes e mandíbula com dentes pequenos.
+ ctx.fillStyle=p.gold;for(const x of [-5.5,5.5]){ctx.beginPath();ctx.arc(x,-5,2.15,0,Math.PI*2);ctx.fill();ctx.fillStyle="#172033";ctx.beginPath();ctx.arc(x,-5, .85,0,Math.PI*2);ctx.fill();ctx.fillStyle=p.gold}
+ ctx.fillStyle=p.deep;ctx.beginPath();ctx.moveTo(-6,7);ctx.quadraticCurveTo(0,12,6,7);ctx.quadraticCurveTo(0,15,-6,7);ctx.fill();
+ ctx.fillStyle="#fff4d8";for(const x of [-3.2,0,3.2]){ctx.beginPath();ctx.moveTo(x-1,8);ctx.lineTo(x,11);ctx.lineTo(x+1,8);ctx.closePath();ctx.fill()}
+ // Pequenos pontos luminosos, sem partículas persistentes ou sombras pesadas.
+ ctx.fillStyle=p.glow;ctx.globalAlpha=.82;for(const dot of [[-8,2],[8,2],[-4,12],[4,12]]){ctx.beginPath();ctx.arc(dot[0],dot[1],1.05,0,Math.PI*2);ctx.fill()}
+ ctx.restore();
+}
 function drawEnemyFace(e,color,helmetColor,deathProgress=0){
  const templeActive=currentWorld==="temples"&&level>=1&&level<=9;
  const isTempleBrute=templeActive&&!!e.isBrute,isTempleHunter=templeActive&&!!e.isHunter,isTempleHorned=templeActive&&!!e.isHorned;
@@ -18072,6 +18107,7 @@ function drawEnemyFace(e,color,helmetColor,deathProgress=0){
   // Sprite pré-renderizado por fase/variante: mantém a carapaça detalhada sem repetir dezenas de paths por quadro.
   ctx.drawImage(getOceanCrabSprite(oceanThemeIndex(),e.oceanCrabVariant||0),-22,-20,44,32);
  }
+ if(currentWorld==="ocean"&&e.isHorned)drawOceanRageEliteEnemy(e);
  ctx.restore();
 }
 function drawSnowmanBreath(e){
