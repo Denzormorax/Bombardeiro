@@ -75,3 +75,11 @@ test("a direção da Arena 2 não entra em zona temporal morta durante a criaç�
  assert.match(html,/var forestArenaDirection="down";let forestArenaOrientation="vertical"/);
  assert.match(html,/const direction=typeof forestArenaDirection==="undefined"\?"down":forestArenaDirection/);
 });
+
+
+test("o nascimento e o renascimento usam sempre o ponto fixo da Arena 1, respeitando o deslocamento",()=>{
+ assert.match(html,/function forestPlacePlayerAtMainSpawn\(\)/);
+ assert.match(html,/player\.x=1\.5\+forestMainOffsetX;player\.y=1\.5\+forestMainOffsetY/);
+ assert.match(html,/forestPlacePlayerAtMainSpawn\(\);/);
+ assert.match(html,/forestCameraForArea\("main"\)/);
+});
