@@ -434,7 +434,7 @@ start = s.index(forest_start)
 end = s.index(forest_end, start)
 forest_section = r'''/* FLORESTA — ARENA 2 AUTOMÁTICA, SORTEADA ENTRE CIMA, BAIXO, ESQUERDA E DIREITA. */
 let forestDoubleArenaActive=false,forestMainEnemies=[],forestExtraEnemies=[],forestArenaArea="main";
-let forestArenaDirection="down",forestArenaOrientation="vertical";
+var forestArenaDirection="down";let forestArenaOrientation="vertical";
 let forestMainOffsetX=0,forestMainOffsetY=0,forestExtraOffsetX=0,forestExtraOffsetY=0;
 let forestCameraTargetOx=forestArenaBaseOx,forestCameraTargetOy=8,forestCameraTransition=null;
 function forestShiftEntity(entity,dx,dy){
