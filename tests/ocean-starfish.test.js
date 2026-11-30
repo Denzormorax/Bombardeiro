@@ -119,3 +119,24 @@ test("o desenho tem barra segmentada de duas vidas e não usa blur pesado",()=>{
  assert.match(optimizer,/module\.damageEnemy\(enemy,\{world:currentWorld,enemies,player,cols:COLS,rows:ROWS,tileAt,bombAt,danger:getAllBombDangerCells\(\),findEnemyRoute,followEnemyPath\}\)/);
  assert.match(optimizer,/!e\.isStarfishFake/);
 });
+
+
+test("atingir um clone falso faz a estrela verdadeira perseguir o jogador",()=>{
+ const real=enemy(),enemies=[real],ctx=context(enemies);
+ starfish.updateAll(.016,ctx);
+ const fake=enemies.find(e=>e.isStarfishFake);
+ assert.ok(fake);
+ assert.equal(starfish.damageEnemy(fake,ctx),"fake");
+ assert.equal(enemies.length,1);
+ assert.equal(real.starfishState,"chase");
+ assert.equal(real.mode,"chase");
+});
+
+test("a perseguição não abandona o jogador só porque ele está longe",()=>{
+ const real=enemy(2.5,2.5),enemies=[real],ctx=context(enemies,{x:15.5,y:9.5});
+ real.starfishState="chase";
+ starfish.updateAll(.2,ctx);
+ assert.equal(real.starfishState,"chase");
+ assert.ok(real.speed>=2.45);
+ assert.ok(real.path.length>0);
+});
