@@ -359,7 +359,8 @@ replace_once(
 '''function drawEnemy(e){''',
 '''function drawEnemy(e){
  if(e&&e.isOceanStarfish){const module=window.BombardeiroOceanStarfishModule;if(module){module.drawStarfish(e,ctx,{ox,oy,tile:TILE});return}}''',
-"starfish draw hook")replace_once(
+"starfish draw hook")
+replace_once(
 '''</body>''',
 '''<script src="game-assets/scripts/enemies/ocean-starfish.js"></script>
 </body>''',
