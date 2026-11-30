@@ -83,7 +83,8 @@ test("o Guardião dos Braços Fortes explode em fragmentos da própria paleta ao
 
 test("dois Guardiões Elite aparecem das fases 5 a 9, têm cinco golpes de vida e preservam os demais inimigos",()=>{
  assert.match(html,/templeEliteCount=currentWorld==="temples"&&level>=5&&level<=9\?2:0/);
- assert.match(html,/isBrute,isTempleElite,isEnraged:false/);\n assert.match(html,/hp:isOceanCrustacean\?3:isTempleElite\?5/);
+ assert.match(html,/isBrute,isTempleElite,isEnraged:false/);
+ assert.match(html,/hp:isOceanCrustacean\?3:isTempleElite\?5/);
  assert.match(html,/maxHp:isTempleElite\?5/);
  assert.match(html,/isBrute=templeBruteSlots\.has\(index\)\|\|isTempleElite/);
  assert.match(html,/templeBruteCount=currentWorld==="temples"&&level>=3&&level<=6\?2\+Math\.floor\(Math\.random\(\)\*2\):0/);
