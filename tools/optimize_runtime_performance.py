@@ -650,5 +650,52 @@ replace_once(
   for(const crate of burningCrates)burningCrateCells.add(crate.y*COLS+crate.x);''',
 "reuse ocean burning-crate lookup")
 
+
+# Coleta de moedas: compacta a lista existente, sem criar um novo array a cada movimento.
+# Som, pontuação, HUD e mensagens continuam sendo disparados no mesmo instante.
+replace_once(
+'''function collectCoins(){
+ coinsOnMap=coinsOnMap.filter(c=>{
+  if(distance(player.x,player.y,c.x,c.y)>.58)return true;
+  // O efeito sonoro é disparado no primeiro ponto da detecção da coleta,
+  // antes de atualizar o saldo ou exibir qualquer aviso visual.
+  playSfx("coin");
+  const value=Number.isFinite(c.value)?c.value:coinValue(c.type);coins+=value;
+  updateHUD();message("+"+value+" MOEDAS!");
+  return false;
+ });
+}''',
+'''function collectCoins(){
+ let coinWrite=0;
+ for(let i=0;i<coinsOnMap.length;i++){
+  const c=coinsOnMap[i];
+  if(distance(player.x,player.y,c.x,c.y)>.58){coinsOnMap[coinWrite++]=c;continue}
+  // O efeito sonoro é disparado no primeiro ponto da detecção da coleta,
+  // antes de atualizar o saldo ou exibir qualquer aviso visual.
+  playSfx("coin");
+  const value=Number.isFinite(c.value)?c.value:coinValue(c.type);coins+=value;
+  updateHUD();message("+"+value+" MOEDAS!");
+ }
+ coinsOnMap.length=coinWrite;
+}''',
+"coin list in-place compaction")
+
+# Desenho dos tiros de bolha: reutiliza a lista filtrada entre inimigos e quadros.
+# drawBubbles consome o array sincronamente e não o modifica.
+replace_once(
+'''function drawOceanCrustaceanBubbleShots(enemy){
+ const module=window.BombardeiroOceanCrustaceanModule;if(!module||currentWorld!=="ocean")return;
+ const shots=oceanCrustaceanBubbleShots.filter(shot=>shot.enemy===enemy);
+ if(shots.length)module.drawBubbles(ctx,shots,[],oceanCrustaceanBubbleOptions());
+}''',
+'''const oceanCrustaceanBubbleShotScratch=[];
+function drawOceanCrustaceanBubbleShots(enemy){
+ const module=window.BombardeiroOceanCrustaceanModule;if(!module||currentWorld!=="ocean")return;
+ const shots=oceanCrustaceanBubbleShotScratch;shots.length=0;
+ for(const shot of oceanCrustaceanBubbleShots)if(shot.enemy===enemy)shots.push(shot);
+ if(shots.length)module.drawBubbles(ctx,shots,[],oceanCrustaceanBubbleOptions());
+}''',
+"reuse ocean crustacean shot draw list")
+
 p.write_text(s, encoding="utf-8")
 print("Otimizações de alocação e atualização aplicadas ao motor do Bombardeiro.")
