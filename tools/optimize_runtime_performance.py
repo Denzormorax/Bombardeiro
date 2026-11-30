@@ -271,10 +271,7 @@ replace_once(
 
 # Rastro compartilhado e limitado de bolhas para qualquer inimigo do Reino das Águas.
 # A chamada fica no ponto comum de desenho: inimigos atuais e futuros recebem o efeito automaticamente.
-bubble_trail_anchor = "function drawEnemy(e){"
-if s.count(bubble_trail_anchor) != 1:
-    raise SystemExit(f"Rastros oceânicos: esperado 1 drawEnemy comum, encontrado {s.count(bubble_trail_anchor)}")
-bubble_trail_code = """function drawOceanEnemyBubbleTrail(e){
+bubble_trail_helper = """function drawOceanEnemyBubbleTrail(e){
  if(!e)return;
  const now=gameClock||0;
  let particles=e._oceanBubbleTrail;
@@ -308,10 +305,19 @@ bubble_trail_code = """function drawOceanEnemyBubbleTrail(e){
   ctx.globalAlpha=.62*fade;ctx.fillStyle="#ffffff";ctx.beginPath();ctx.arc(x-r*.28,y-r*.3,Math.max(.45,r*.2),0,Math.PI*2);ctx.fill();
  }
  ctx.restore();
-}
-function drawEnemy(e){
- if(currentWorld==="ocean")drawOceanEnemyBubbleTrail(e);"""
-s = s.replace(bubble_trail_anchor, bubble_trail_code, 1)
+}"""
+if "function drawOceanEnemyBubbleTrail(e)" not in s:
+    bubble_trail_anchor = "function drawEnemy(e){"
+    if s.count(bubble_trail_anchor) != 1:
+        raise SystemExit(f"Rastros oceânicos: esperado 1 drawEnemy comum, encontrado {s.count(bubble_trail_anchor)}")
+    s = s.replace(bubble_trail_anchor, bubble_trail_helper + "\\n" + bubble_trail_anchor, 1)
+
+trail_call = 'if(currentWorld==="ocean")drawOceanEnemyBubbleTrail(e);'
+s = s.replace(trail_call, "")
+starfish_draw_hook = 'if(e&&e.isOceanStarfish){const module=window.BombardeiroOceanStarfishModule;if(module){module.drawStarfish(e,ctx,{ox,oy,tile:TILE});return}}'
+if s.count(starfish_draw_hook) != 1:
+    raise SystemExit(f"Rastros oceânicos: ponto de desenho da estrela não é único ({s.count(starfish_draw_hook)}).")
+s = s.replace(starfish_draw_hook, starfish_draw_hook + "\\n if(currentWorld===\\"ocean\\")drawOceanEnemyBubbleTrail(e);", 1)
 
 
 # Estrela-do-mar imitadora: integração controlada no motor principal.
@@ -376,19 +382,15 @@ replace_once(
 
 replace_once(
 '''function isForestPassageSpawnBuffer(x,y){
- // Na fase 1 da Floresta, reserva três fileiras e cinco colunas
- // ao redor das duas entradas do corredor entre as arenas.
- return currentWorld==="forest"&&level===1&&Math.abs(x-9)<=2&&(y<=2||y>=ROWS-3);
-}''',
-'''function isForestPassageSpawnBuffer(x,y){
  if(currentWorld!=="forest"||level!==1)return false;
  const direction=typeof forestArenaDirection==="undefined"?"down":forestArenaDirection;
  if(direction==="up")return Math.abs(x-9)<=2&&y<=2;
  if(direction==="down")return Math.abs(x-9)<=2&&y>=ROWS-3;
  if(direction==="left")return Math.abs(y-6)<=2&&x<=2;
  return Math.abs(y-6)<=2&&x>=COLS-3;
-}''',
-"arena 2 directional spawn buffer")
+}'''
+'''function isForestPassageSpawnBuffer(x,y){return false;}'''
+"single forest arena spawn buffer")
 
 replace_once(
 '''function rebuildStaticMapCache(){
@@ -424,143 +426,19 @@ replace_once(
 ''' for(let y=0;y<ROWS;y++)ctx.drawImage(staticRowCanvases[y],ox-forestArenaBaseOx,oy+y*TILE);''',
 "arena 2 row camera")
 
-forest_start = "/* FLORESTA — duas arenas empilhadas apenas na fase 1, com uma única arena ativa por vez. */"
+forest_start = "/* FLORESTA — MUNDO ABERTO 3x2: SEIS ARENAS CONECTADAS COM CÂMERA SUAVE. */"
 forest_end = "\n\n})();"
 if s.count(forest_start) != 1:
-    if "/* FLORESTA — ARENA 2 AUTOMÁTICA" not in s:
-        raise SystemExit(f"Arena 2: bloco antigo não localizado de forma única ({s.count(forest_start)}).")
-    forest_start = "/* FLORESTA — ARENA 2 AUTOMÁTICA"
+    if "/* FLORESTA — ARENA 2 AUTOMÁTICA" in s:
+        forest_start = "/* FLORESTA — ARENA 2 AUTOMÁTICA"
+    elif "/* FLORESTA — duas arenas empilhadas apenas na fase 1" in s:
+        forest_start = "/* FLORESTA — duas arenas empilhadas apenas na fase 1"
+    else:
+        raise SystemExit("Floresta: bloco de expansão não localizado de forma única.")
 start = s.index(forest_start)
 end = s.index(forest_end, start)
-forest_section = r'''/* FLORESTA — MUNDO ABERTO 3x2: SEIS ARENAS CONECTADAS COM CÂMERA SUAVE. */
-let forestOpenWorldActive=false;
-let forestOpenWorldOriginalEnemyCount=0;
-function forestShiftEntity(entity,dx,dy){
- if(!entity||typeof entity!=="object")return;
- for(const key of ["x","renderX","startX","toX","fromX","_previousX","lastX"])if(Number.isFinite(entity[key]))entity[key]+=dx;
- for(const key of ["y","renderY","startY","toY","fromY","_previousY","lastY"])if(Number.isFinite(entity[key]))entity[key]+=dy;
- for(const key of ["lastSeen","patrolTarget","target","origin"])if(entity[key]){
-  if(Number.isFinite(entity[key].x))entity[key].x+=dx;
-  if(Number.isFinite(entity[key].y))entity[key].y+=dy;
- }
- if(Array.isArray(entity.path))for(const point of entity.path)if(point){
-  if(Number.isFinite(point.x))point.x+=dx;
-  if(Number.isFinite(point.y))point.y+=dy;
- }
-}
-function forestCloneEntity(entity,dx,dy){
- const copy={...entity};
- for(const key of ["path","_oceanBubbleTrail","particles","points"])if(Array.isArray(entity[key]))copy[key]=entity[key].map(item=>item&&typeof item==="object"?{...item}:item);
- for(const key of ["lastSeen","patrolTarget","target","origin"])if(entity[key]&&typeof entity[key]==="object")copy[key]={...entity[key]};
- forestShiftEntity(copy,dx,dy);
- return copy;
-}
-function forestReplicateList(list,offsets){
- if(!Array.isArray(list))return;
- const originals=list.slice();list.length=0;
- for(const offset of offsets)for(const item of originals)list.push(forestCloneEntity(item,offset.x,offset.y));
-}
-function forestEnsureOpenWorldCaches(){
- while(staticRowCanvases.length<ROWS){const canvas=document.createElement("canvas");canvas.width=W;canvas.height=TILE;staticRowCanvases.push(canvas);staticRowCtx.push(canvas.getContext("2d"))}
- while(enemyDrawRows.length<ROWS)enemyDrawRows.push([]);
- for(const rows of drawRowBucketGroups)while(rows.length<ROWS)rows.push([]);
- const cacheWidth=forestArenaBaseOx+COLS*TILE,cacheHeight=ROWS*TILE;
- if(staticFloorCanvas.width!==cacheWidth)staticFloorCanvas.width=cacheWidth;
- if(staticFloorCanvas.height!==cacheHeight)staticFloorCanvas.height=cacheHeight;
- for(const canvas of staticRowCanvases)if(canvas.width!==cacheWidth)canvas.width=cacheWidth;
-}
-function forestOpenWorldOffsets(){
- return [
-  {x:0,y:0},{x:20,y:0},{x:40,y:0},
-  {x:0,y:14},{x:20,y:14},{x:40,y:14}
- ];
-}
-function forestBuildOpenWorldMap(originalMap){
- const offsets=forestOpenWorldOffsets();
- COLS=59;ROWS=27;
- map=Array.from({length:ROWS},()=>Array(COLS).fill(1));
- for(const offset of offsets)for(let y=0;y<13;y++)for(let x=0;x<19;x++)map[offset.y+y][offset.x+x]=originalMap[y][x];
- // Duas passagens horizontais de três blocos entre cada par de arenas.
- for(const baseY of [0,14])for(const wallX of [19,39])for(let y=baseY+5;y<=baseY+7;y++)for(let x=wallX-1;x<=wallX+1;x++)map[y][x]=0;
- // Três passagens verticais conectam a fileira superior à inferior.
- for(const centerX of [9,29,49])for(let x=centerX-1;x<=centerX+1;x++)for(let y=12;y<=14;y++)map[y][x]=0;
- return offsets;
-}
-function forestOpenWorldCameraTarget(){
- const desiredX=W*.5-player.x*TILE,desiredY=H*.5-player.y*TILE;
- const minX=Math.min(forestArenaBaseOx,W-COLS*TILE),maxX=forestArenaBaseOx;
- const minY=H-ROWS*TILE,maxY=(H-13*TILE)/2;
- return {x:Math.max(minX,Math.min(maxX,desiredX)),y:Math.max(minY,Math.min(maxY,desiredY))};
-}
-function forestResetOpenWorldCamera(){
- const target=forestOpenWorldCameraTarget();
- ox=target.x;oy=target.y;
-}
-const forestOpenWorldNewLevelBase=newLevel;
-newLevel=function(preservePowerUps=false){
- COLS=19;ROWS=13;ox=forestArenaBaseOx;oy=(H-ROWS*TILE)/2;
- forestOpenWorldActive=false;forestOpenWorldOriginalEnemyCount=0;
- forestOpenWorldNewLevelBase(preservePowerUps);
- if(currentWorld!=="forest"||level!==1)return;
- const originalMap=map.map(row=>row.slice());
- const offsets=forestBuildOpenWorldMap(originalMap);
- const originalEnemies=enemies.slice();
- forestOpenWorldOriginalEnemyCount=originalEnemies.length;
- enemies.length=0;
- for(let i=0;i<offsets.length;i++){
-  const offset=offsets[i];
-  for(const enemy of originalEnemies)enemies.push(forestCloneEntity(enemy,offset.x,offset.y));
- }
- // Repete os elementos de cenário e itens em cada arena, preservando suas propriedades.
- for(const list of [coinsOnMap,waterPuddles,treasureChests,burningCrates])forestReplicateList(list,offsets);
- // Efeitos transitórios começam vazios numa fase nova; se algum já existir, replica-se sem perder estado.
- for(const list of [bombs,flames,dirtParticles,waterParticles,builderBuildAnimations,treasureEffects,destroyedBlockEffects,diamondChargerParticles])forestReplicateList(list,offsets);
- if(typeof spiderDisguises!=="undefined")forestReplicateList(spiderDisguises,offsets);
- if(typeof forestWorms!=="undefined")forestReplicateList(forestWorms,offsets);
- if(typeof forestWormParticles!=="undefined")forestReplicateList(forestWormParticles,offsets);
- const originalPuddleKeys=Array.from(waterPuddleCells),puddleCoords=originalPuddleKeys.map(key=>key.split(",").map(Number));
- waterPuddleCells.clear();
- for(const offset of offsets)for(const parts of puddleCoords)if(parts.length===2&&parts.every(Number.isFinite))waterPuddleCells.add(cellKey(parts[0]+offset.x,parts[1]+offset.y));
- const originalCoinDrops={...coinDrops};coinDrops={};
- for(const key of Object.keys(originalCoinDrops)){
-  const parts=key.split(",").map(Number);if(parts.length!==2||!parts.every(Number.isFinite))continue;
-  for(const offset of offsets)coinDrops[cellKey(parts[0]+offset.x,parts[1]+offset.y)]=originalCoinDrops[key];
- }
- forestOpenWorldActive=true;
- player.x=1.5;player.y=1.5;player.passBomb=null;
- const safeCells=[[1,1],[2,1],[1,2],[2,2],[3,1],[1,3]];
- for(const [x,y] of safeCells)if(map[y]&&map[y][x]!==undefined)map[y][x]=0;
- forestEnsureOpenWorldCaches();
- rebuildStaticMapCache();
- forestResetOpenWorldCamera();
-};
-const forestOpenWorldAllEnemiesBase=allEnemiesDefeated;
-allEnemiesDefeated=function(){
- if(!forestOpenWorldActive)return forestOpenWorldAllEnemiesBase();
- return enemies.length>0&&enemies.every(enemy=>!enemy.alive);
-};
-const forestOpenWorldUpdateBase=update;
-update=function(dt){
- forestOpenWorldUpdateBase(dt);
- if(!forestOpenWorldActive||!player)return;
- const target=forestOpenWorldCameraTarget();
- const blend=1-Math.exp(-Math.max(0,Math.min(.08,dt))*9);
- ox+=(target.x-ox)*blend;oy+=(target.y-oy)*blend;
- if(Math.abs(target.x-ox)<.025)ox=target.x;
- if(Math.abs(target.y-oy)<.025)oy=target.y;
-};
-const forestOpenWorldRespawnBase=restorePlayerAtSafeSpawn;
-restorePlayerAtSafeSpawn=function(){
- if(!forestOpenWorldActive){forestOpenWorldRespawnBase();return}
- forestOpenWorldRespawnBase();
- player.x=1.5;player.y=1.5;player.passBomb=null;
- const safeCells=[[1,1],[2,1],[1,2],[2,2],[3,1],[1,3]];
- for(const [x,y] of safeCells)if(map[y]&&map[y][x]!==undefined)map[y][x]=0;
- forestResetOpenWorldCamera();
- rebuildStaticMapCache();
-};'''
+forest_section = r'''/* FLORESTA — ARENA ÚNICA ORIGINAL: fase 1 sem duplicação, sem corredor extra e sem câmera entre arenas. */'''
 s = s[:start] + forest_section + s[end:]
-
 
 # Pools de colisão: reutilizam os arrays temporários de chamas entre quadros.
 # Não alteram duração, posição, dano ou desenho das chamas; apenas evitam lixo de memória.
