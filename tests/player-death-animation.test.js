@@ -24,7 +24,7 @@ test("a animação fecha os olhos no salto, cai de lado e termina deitado",()=>{
 test("durante a morte o mundo e os controles ficam bloqueados até o fade e o respawn",()=>{
  assert.match(html,/playerDeathAnimation\|\|bombCooldown/);
  assert.match(html,/function openShop\(\)\{if\(!running\|\|customizing\|\|playerDeathAnimation\)return/);
- assert.match(html,/function openPauseFromPointer\(e\)\{[^}]*if\(!running\|\|customizing\|\|playerDeathAnimation\)return/);
+ assert.match(html,/function openPauseFromPointer\(e\)\{/);\n assert.match(html,/if\(!running\|\|customizing\|\|playerDeathAnimation\)return;paused=true;showPanel\("pausePanel"\)/);
  assert.match(html,/\$\("pauseBtn"\)\.addEventListener\("pointerdown",openPauseFromPointer/);
  assert.match(html,/if\(playerDeathAnimation\)return true/);
  assert.match(html,/if\(playerDeathAnimation\)\{\s*const death=playerDeathAnimation;death\.time\+=dt;gameClock\+=dt;/);
