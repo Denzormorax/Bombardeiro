@@ -18031,6 +18031,12 @@ function drawEnemy(e){
  drawEnemyFace(e,bodyColor,helmetColor,deathProgress);
  if(e.isSnowman&&!isDying)drawSnowmanBreath(e);
  if((e.isSnowman||e.isHunter||e.isHorned||e.isBuilder||e.isBrute||e.isOceanCrustacean)&&!isDying){const barWidth=34,barHeight=5,barX=px-barWidth/2,barY=py-(e.isSnowman?43:e.isBrute?36:e.isOceanCrustacean?36:31);ctx.fillStyle="#160d20";ctx.fillRect(barX-1,barY-1,barWidth+2,barHeight+2);ctx.fillStyle="#57252c";ctx.fillRect(barX,barY,barWidth,barHeight);const ratio=Math.max(0,e.hp/e.maxHp);ctx.fillStyle=e.isOceanCrustacean?(ratio>.66?"#62e8e3":ratio>.33?"#28b8c0":"#16718e"):e.isSnowman?(ratio>.66?"#a5edff":ratio>.33?"#64c9f2":"#3c8dbf"):e.isBrute?(ratio>.5?"#b9f5e8":ratio>.25?"#7ed7c8":"#4b9e9c"):e.isBuilder?(ratio>.66?"#f5d36c":ratio>.33?"#e6a83e":"#ff6555"):ratio>.5?"#65ed78":"#ff5555";ctx.fillRect(barX,barY,barWidth*ratio,barHeight);ctx.strokeStyle="#ffffffaa";ctx.lineWidth=1;ctx.strokeRect(barX-.5,barY-.5,barWidth+1,barHeight+1)}
+ if(e.isOceanCrustacean&&!isDying){
+  const y=py-36,segmentWidth=9,gap=2,start=px-(segmentWidth*3+gap*2)/2;
+  ctx.fillStyle="rgba(5,28,43,.94)";ctx.fillRect(start-2,y-2,segmentWidth*3+gap*2+4,8);
+  for(let i=0;i<3;i++){ctx.fillStyle=i<e.hp?"#52e4dc":"#315d70";ctx.fillRect(start+i*(segmentWidth+gap),y,segmentWidth,4)}
+  ctx.strokeStyle="#d8ffff";ctx.lineWidth=.8;ctx.strokeRect(start-2,y-2,segmentWidth*3+gap*2+4,8);
+ }
  drawOceanCrustaceanBubbleShots(e);
 }
 
