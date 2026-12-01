@@ -64,3 +64,29 @@ test("fase 10 recebe uma caveira SVG própria em todos os mapas de seleção", (
   assert.match(game, /bossLevelNodeObserver\.observe\(document\.body,\{childList:true,subtree:true\}\)/);
   assert.match(game, /\.mapNode\.bossLevelNode \.bossSkullIcon/);
 });
+
+
+test("a criação assíncrona de fase no Reino das Águas reaplica a regra global da fase 10", () => {
+  const start = game.indexOf("let oceanPendingLevelStartToken=0;");
+  const end = game.indexOf("worldLevelNumber=function(){return level};", start);
+  assert.ok(start >= 0 && end > start, "controlador assíncrono do Mundo 8 não encontrado");
+  const oceanStart = game.slice(start, end);
+  assert.match(oceanStart, /prepareOceanPhaseAssets\(oceanThemeIndex\(\)\)\.then\(\(\)=>\{/);
+  assert.match(oceanStart, /newLevel\(preservePowerUps\);/);
+  assert.doesNotMatch(oceanStart, /originalNewLevel\(preservePowerUps\);draw\(\);beginPhaseIntro\(\)/);
+  assert.match(game, /const bossArenaNewLevelBase=newLevel;[\s\S]*?bossArenaNewLevelBase\(preservePowerUps\);[\s\S]*?if\(level!==TOTAL_LEVELS\)return;[\s\S]*?enemies=\[\]/);
+});
+
+test("o letreiro do Reino das Águas identifica o mundo 8, sem cair no mundo 1", () => {
+  assert.match(game, /temples:7,ocean:8\)\[currentWorld\]\|\|1/);
+});
+
+test("Templos e Águas reutilizam o mascote padrão do mapa com cores próprias de cada mundo", () => {
+  assert.match(game, /const mascot=panel\.querySelector\("#templeMapMascot"\),referenceMascot=\$\("mapMascot"\);if\(mascot&&referenceMascot\)mascot\.innerHTML=referenceMascot\.innerHTML/);
+  assert.match(game, /const mascot=panel\.querySelector\("#oceanMapMascot"\),referenceMascot=\$\("mapMascot"\);if\(mascot&&referenceMascot\)mascot\.innerHTML=referenceMascot\.innerHTML/);
+  assert.match(game, /#templeMapMascot \.miniBody\{[^}]*border:4px solid #c7a45d/);
+  assert.match(game, /#templeMapMascot \.miniHelmet\{[^}]*#fff0c7/);
+  assert.match(game, /#oceanMapMascot \.miniBody\{[^}]*border:4px solid #37c9c2/);
+  assert.match(game, /#oceanMapMascot \.miniHelmet\{[^}]*#c7fff8/);
+  assert.doesNotMatch(game, /mascot\.innerHTML='<svg viewBox="0 0 64 64"/);
+});
