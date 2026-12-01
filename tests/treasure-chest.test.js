@@ -4,13 +4,18 @@ const fs = require("node:fs");
 const path = require("node:path");
 const game = fs.readFileSync(path.join(__dirname, "..", "bombardeirojogo.html"), "utf8");
 
-test("baú é raro: no máximo um por mundo, somente nas fases 1 a 9", () => {
+test("existem exatamente dois baús por mundo, em duas fases aleatórias distintas entre 1 e 9", () => {
   const explode = game.slice(game.indexOf("function explode(b)"), game.indexOf("function hurtPlayer"));
-  assert.match(explode, /level>=1&&level<=9&&treasureSpawnWorld===currentWorld&&!treasureSpawnedThisWorld&&Math\.random\(\)<\.006/);
-  assert.match(explode, /treasureSpawnedThisWorld=true;treasureChests\.push\(\{x,y,hp:4,maxHp:4/);
+  const schedule = game.slice(game.indexOf("function resetTreasureWorldSchedule"), game.indexOf("function newLevel"));
+  assert.match(schedule, /const phases=\[1,2,3,4,5,6,7,8,9\]/);
+  assert.match(schedule, /treasureSpawnPhases=phases\.slice\(0,2\)/);
+  assert.match(schedule, /treasureSpawnedWorldCount=0/);
+  assert.match(explode, /level>=1&&level<=9&&treasureSpawnWorld===currentWorld&&treasureSpawnPhases\.includes\(level\)&&!treasureSpawnedThisLevel&&treasureSpawnedWorldCount<2/);
+  assert.match(explode, /treasureSpawnedThisLevel=true;treasureSpawnedWorldCount\+\+;treasureSpawnedThisWorld=treasureSpawnedWorldCount>=2/);
   assert.match(explode, /spawnTreasureEffect\(x\+\.5,y\+\.5,"reveal"\)/);
-  assert.match(game, /treasureSpawnWorld=currentWorld;treasureSpawnedThisWorld=false/);
-  assert.match(game, /treasureSpawnWorld=null/);
+  assert.match(game, /function startGame\(startLevel=1\)\{\s*resetTreasureWorldSchedule\(\)/);
+  assert.match(game, /currentWorld=worldOrder\[index\+1\][\s\S]*?resetTreasureWorldSchedule\(\)/);
+  assert.doesNotMatch(explode, /Math\.random\(\)<\.006/);
 });
 
 test("baú exige quatro explosões e sorteia moeda azul de 100 ou vermelha de 50, favorecendo a vermelha", () => {
