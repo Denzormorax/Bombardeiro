@@ -16261,30 +16261,6 @@ function makeMap(){
 /* TESTE FLORESTA — FASE 1:
    Reposiciona pedras indestrutíveis em cada reinício, sem bloquear o nascimento
    do jogador, sem criar células de piso totalmente cercadas e permitindo pequenos agrupamentos. */
-function addForestPhaseOneIndestructibles(){
- if(currentWorld!=="forest"||level!==1)return 0;
- // Nesta fase, transforma blocos destrutíveis já existentes em pedras indestrutíveis.
- // A ocupação do mapa não muda: assim, nenhum corredor ou rota de inimigo é fechado.
- const target=18+Math.floor(Math.random()*7),candidates=[],placed=[];
- for(let y=1;y<ROWS-1;y++)for(let x=1;x<COLS-1;x++){
-  if(map[y][x]!==2||isStartSafeCell(x,y))continue;
-  if(distance(x+.5,y+.5,1.5,1.5)<4.4)continue;
-  candidates.push({x,y});
- }
- while(placed.length<target&&candidates.length){
-  let pool=candidates;
-  if(placed.length&&Math.random()<.68){
-   const clustered=candidates.filter(p=>placed.some(q=>Math.abs(p.x-q.x)+Math.abs(p.y-q.y)===1));
-   if(clustered.length)pool=clustered;
-  }
-  const pick=pool[Math.floor(Math.random()*pool.length)];
-  candidates.splice(candidates.indexOf(pick),1);
-  map[pick.y][pick.x]=1;
-  placed.push(pick);
- }
- console.info("[Floresta Fase 1] blocos convertidos em pedras indestrutíveis:",placed.length);
- return placed.length;
-}
 function createForestPuddles(){
  waterPuddles=[];waterPuddleCells.clear();
  const candidates=[];
@@ -16407,7 +16383,7 @@ let currentWorld="forest",desertDetails=[];
 
 function newLevel(preservePowerUps=false){
  const savedBombs=bombPowerUps,savedFire=firePowerUps,savedSpeed=speedPowerUps,savedPush=pushBombOwned;
- makeMap();addForestPhaseOneIndestructibles();createForestPuddles();rebuildStaticMapCache();bombs=[];flames=[];burningCrates.length=0;coinsOnMap=[];enemies=[];dirtParticles=[];waterParticles=[];builderBuildAnimations=[];treasureChests.length=0;treasureEffects.length=0;treasureSpawnedThisLevel=false;
+ makeMap();createForestPuddles();rebuildStaticMapCache();bombs=[];flames=[];burningCrates.length=0;coinsOnMap=[];enemies=[];dirtParticles=[];waterParticles=[];builderBuildAnimations=[];treasureChests.length=0;treasureEffects.length=0;treasureSpawnedThisLevel=false;
  basePlayerSpeed=3.6+Math.min(level*.06,.8);player={x:1.5,y:1.5,speed:basePlayerSpeed,inv:1.5,passBomb:null,facingX:0,facingY:1,hurtTimer:0};playerDeathAnimation=null;screenFadeAlpha=0;heartPurchases=0;
  if(preservePowerUps){bombPowerUps=savedBombs;firePowerUps=savedFire;speedPowerUps=savedSpeed;pushBombOwned=savedPush;maxBombs=1+bombPowerUps;firePower=1+firePowerUps;player.speed=Math.min(6,basePlayerSpeed+speedPowerUps*.45)}
  else resetPowerUps();
