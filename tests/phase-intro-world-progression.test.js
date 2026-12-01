@@ -68,6 +68,8 @@ function runIntro(world, level = 1) {
     paused: false,
     level,
     currentWorld: world,
+    oceanPhasePrepared: Array(10).fill(true),
+    oceanThemeIndex() { return 0; },
     move: { x: 1, y: 1 },
     pointerMove: 7,
     keys: { ArrowRight: true },
@@ -99,7 +101,7 @@ function runIntro(world, level = 1) {
   return { sandbox, body, rafQueue, restartButton, stickKnob };
 }
 
-test("a introdução é acionada ao criar uma fase em cada um dos cinco mundos", () => {
+test("a introdução é acionada ao criar uma fase em cada um dos oito mundos", () => {
   const worlds = ["forest", "desert", "volcano", "ice", "swamp", "diamonds", "temples", "ocean"];
   const expected = ["1-1", "1-2", "1-3", "1-4", "1-5", "1-6", "1-7", "1-8"];
   for (let i = 0; i < worlds.length; i++) {
