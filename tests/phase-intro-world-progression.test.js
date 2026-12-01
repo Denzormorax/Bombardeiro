@@ -75,6 +75,7 @@ function runIntro(world, level = 1) {
     keys: { ArrowRight: true },
     dpadDirections: { up: true, down: false, left: false, right: false },
     updateHUD() {},
+    draw() {},
     newLevel() {},
     showPhaseToast() {},
     worldLevelNumber() { return this.level; },
