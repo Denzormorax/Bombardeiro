@@ -10,8 +10,14 @@ test("existem exatamente dois baús por mundo, em duas fases aleatórias distint
   assert.match(schedule, /const phases=\[1,2,3,4,5,6,7,8,9\]/);
   assert.match(schedule, /treasureSpawnPhases=phases\.slice\(0,2\)/);
   assert.match(schedule, /treasureSpawnedWorldCount=0/);
-  assert.match(explode, /level>=1&&level<=9&&treasureSpawnWorld===currentWorld&&treasureSpawnPhases\.includes\(level\)&&!treasureSpawnedThisLevel&&treasureSpawnedWorldCount<2/);
-  assert.match(explode, /treasureSpawnedThisLevel=true;treasureSpawnedWorldCount\+\+;treasureSpawnedThisWorld=treasureSpawnedWorldCount>=2/);
+  assert.match(explode, /treasureHiddenBlock&&treasureHiddenBlock\.x===x&&treasureHiddenBlock\.y===y&&level>=1&&level<=9&&treasureSpawnWorld===currentWorld&&treasureSpawnPhases\.includes\(level\)&&!treasureSpawnedThisLevel&&treasureSpawnedWorldCount<2/);
+  assert.match(explode, /treasureSpawnedThisLevel=true;treasureSpawnedWorldCount\+\+;treasureSpawnedThisWorld=treasureSpawnedWorldCount>=2;treasureChests\.push/);
+  const level = game.slice(game.indexOf("function newLevel"), game.indexOf("function gameOver"));
+  assert.match(level, /treasureHiddenBlock=null/);
+  assert.match(level, /if\(level>=1&&level<=9&&treasureSpawnWorld===currentWorld&&treasureSpawnPhases\.includes\(level\)\)\{const hiddenCandidates=\[\]/);
+  assert.match(level, /if\(map\[y\]\[x\]===2\)hiddenCandidates\.push\(\{x,y\}\)/);
+  assert.match(level, /treasureHiddenBlock=hiddenCandidates\[Math\.floor\(Math\.random\(\)\*hiddenCandidates\.length\)\]/);
+  assert.match(level, /delete coinDrops\[cellKey\(treasureHiddenBlock\.x,treasureHiddenBlock\.y\)\]/);
   assert.match(explode, /spawnTreasureEffect\(x\+\.5,y\+\.5,"reveal"\)/);
   assert.match(game, /function startGame\(startLevel=1\)\{\s*resetTreasureWorldSchedule\(\)/);
   assert.match(game, /currentWorld=worldOrder\[index\+1\][\s\S]*?resetTreasureWorldSchedule\(\)/);
