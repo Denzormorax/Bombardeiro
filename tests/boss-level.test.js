@@ -78,7 +78,7 @@ test("a criação assíncrona de fase no Reino das Águas reaplica a regra globa
 });
 
 test("o letreiro do Reino das Águas identifica o mundo 8, sem cair no mundo 1", () => {
-  assert.match(game, /temples:7,ocean:8\)\[currentWorld\]\|\|1/);
+  assert.match(game, /temples:7,ocean:8\}\)\[currentWorld\]\|\|1/);
 });
 
 test("Templos e Águas reutilizam o mascote padrão do mapa com cores próprias de cada mundo", () => {
