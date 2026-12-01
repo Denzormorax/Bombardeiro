@@ -100,8 +100,8 @@ function runIntro(world, level = 1) {
 }
 
 test("a introdução é acionada ao criar uma fase em cada um dos cinco mundos", () => {
-  const worlds = ["forest", "desert", "volcano", "ice", "swamp"];
-  const expected = ["1-1", "1-2", "1-3", "1-4", "1-5"];
+  const worlds = ["forest", "desert", "volcano", "ice", "swamp", "diamonds", "temples", "ocean"];
+  const expected = ["1-1", "1-2", "1-3", "1-4", "1-5", "1-6", "1-7", "1-8"];
   for (let i = 0; i < worlds.length; i++) {
     const run = runIntro(worlds[i]);
     const overlay = run.body.children.find(element => element.id === "phaseIntroOverlay");
