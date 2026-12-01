@@ -15917,7 +15917,7 @@ let flameBucketPoolUsed=0;
 let dirtParticles=[],waterPuddles=[],waterParticles=[],builderBuildAnimations=[];
 const destroyedBlockEffects=[];
 const diamondChargerParticles=[];
-const treasureChests=[],treasureEffects=[];let treasureSpawnedThisLevel=false,treasureSpawnedThisWorld=false,treasureSpawnWorld=null,treasureVisualsReady=false;
+const treasureChests=[],treasureEffects=[];let treasureSpawnedThisLevel=false,treasureSpawnedThisWorld=false,treasureSpawnWorld=null,treasureSpawnPhases=[],treasureSpawnedWorldCount=0,treasureVisualsReady=false;
 let treasureChestBodyCanvas=null,treasureChestLidCanvas=null,treasureAuraCanvas=null,treasureGoldSparkCanvas=null,treasureBlueFlameCanvas=null,treasureBlueCoinCanvas=null,treasureRedCoinCanvas=null;
 const waterPuddleCells=new Set(),waterPuddleFrames=[],desertWaterPuddleFrames=[],volcanoWaterPuddleFrames=[],iceWaterPuddleFrames=[];let waterPuddleFramesReady=false;
 let player={x:1.5,y:1.5,speed:3.6,inv:0,passBomb:null,facingX:0,facingY:1,hurtTimer:0};
@@ -16380,6 +16380,16 @@ function createEnemySpawnPositions(count){
  return selected;
 }
 let currentWorld="forest",desertDetails=[];
+
+function resetTreasureWorldSchedule(){
+ treasureSpawnWorld=currentWorld;
+ const phases=[1,2,3,4,5,6,7,8,9];
+ for(let i=phases.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[phases[i],phases[j]]=[phases[j],phases[i]]}
+ treasureSpawnPhases=phases.slice(0,2).sort((a,b)=>a-b);
+ treasureSpawnedWorldCount=0;
+ treasureSpawnedThisWorld=false;
+ treasureSpawnedThisLevel=false;
+}
 
 function newLevel(preservePowerUps=false){
  const savedBombs=bombPowerUps,savedFire=firePowerUps,savedSpeed=speedPowerUps,savedPush=pushBombOwned;
@@ -17078,7 +17088,7 @@ function explode(b){
    const frozenBomb=bombs.find(other=>other!==b&&(other.freezing||other.frozen||other.extinguished)&&Math.floor(other.x)===x&&Math.floor(other.y)===y);
    if(frozenBomb){frozenBomb.chainTriggered=true;frozenBomb.t=0;break}
    if(treasureChests.some(chest=>chest.x===x&&chest.y===y))break;
-   if(tile===2){if(currentWorld==="ocean")spawnOceanBubbleBurst(x+.5,y+.5);else spawnTempleBlockDebris(x+.5,y+.5,currentWorld);map[y][x]=0;brokeBlock=true;const key=cellKey(x,y);if(level>=1&&level<=9&&treasureSpawnWorld===currentWorld&&!treasureSpawnedThisWorld&&Math.random()<.006){treasureSpawnedThisLevel=true;treasureSpawnedThisWorld=true;treasureChests.push({x,y,hp:4,maxHp:4,animTime:0,phase:Math.random()*Math.PI*2,hitFlash:0,sparkTimer:0,ambientParticles:[]});spawnTreasureEffect(x+.5,y+.5,"reveal");delete coinDrops[key]}else if(coinDrops[key]){createCoin(x+.5,y+.5,coinDrops[key]);delete coinDrops[key]}break}
+   if(tile===2){if(currentWorld==="ocean")spawnOceanBubbleBurst(x+.5,y+.5);else spawnTempleBlockDebris(x+.5,y+.5,currentWorld);map[y][x]=0;brokeBlock=true;const key=cellKey(x,y);if(level>=1&&level<=9&&treasureSpawnWorld===currentWorld&&treasureSpawnPhases.includes(level)&&!treasureSpawnedThisLevel&&treasureSpawnedWorldCount<2){treasureSpawnedThisLevel=true;treasureSpawnedWorldCount++;treasureSpawnedThisWorld=treasureSpawnedWorldCount>=2;treasureChests.push({x,y,hp:4,maxHp:4,animTime:0,phase:Math.random()*Math.PI*2,hitFlash:0,sparkTimer:0,ambientParticles:[]});spawnTreasureEffect(x+.5,y+.5,"reveal");delete coinDrops[key]}else if(coinDrops[key]){createCoin(x+.5,y+.5,coinDrops[key]);delete coinDrops[key]}break}
   }
  }
  if(brokeBlock){rebuildStaticMapCache();}
@@ -17191,7 +17201,7 @@ function gameOver(win){
  showPanel("endPanel");
 }
 function startGame(startLevel=1){
- treasureSpawnWorld=currentWorld;treasureSpawnedThisWorld=false;treasureSpawnedThisLevel=false;
+ resetTreasureWorldSchedule();
  if(mapMoveTimer){clearTimeout(mapMoveTimer);mapMoveTimer=null}
  finishPositioning();$("game").style.display="flex";level=startLevel;selectedMapLevel=startLevel;score=0;lives=3;coins=0;
  bombPowerUps=0;firePowerUps=0;speedPowerUps=0;pushBombOwned=false;heartPurchases=0;maxBombs=1;firePower=1;
@@ -21349,7 +21359,7 @@ const worldOrder=["forest","desert","volcano","ice","swamp"];
      currentWorld=worldOrder[index+1];
      loadProgress();
      level=1;selectedMapLevel=1;
-     treasureSpawnWorld=currentWorld;treasureSpawnedThisWorld=false;treasureSpawnedThisLevel=false;
+     resetTreasureWorldSchedule();
      newLevel(true);
      return;
     }
