@@ -22953,6 +22953,8 @@ function buildTempleGrassSpriteCache(){
 }
 function createTempleGrassTufts(){
  templeGrassTufts.length=0;
+  // A lista mantém a mesma identidade entre fases; invalida o índice para não reutilizar moitas carbonizadas do mapa anterior.
+  templeGrassLookup.clear();templeGrassLookupSource=null;
  if(currentWorld!=="temples"||level<1||level>10||!map||!map.length)return;
  buildTempleGrassSpriteCache();
  const candidates=[];

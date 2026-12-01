@@ -89,6 +89,7 @@ test("blocos destrutíveis flutuam e fazem gangorra com sombra PNG separada e fi
 
 test("as poças do Reino dos Templos são substituídas por exatamente 20 moitas animadas por vento em cada fase",()=>{
  assert.match(html,/function createTempleGrassTufts\(\)/);
+ assert.match(html,/templeGrassTufts\.length=0;[\s\S]{0,260}templeGrassLookup\.clear\(\);templeGrassLookupSource=null/);
  assert.match(html,/candidates\.slice\(0,30\)/);
  assert.match(html,/function drawTempleGrassTufts\(\)/);
  assert.match(html,/Math\.sin\(frame\/TEMPLE_GRASS_FRAMES\*Math\.PI\*2\)/);
