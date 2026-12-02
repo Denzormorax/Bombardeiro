@@ -7,6 +7,8 @@ def replace_once(old, new, label):
     global s
     if s.count(new) == 1:
         return
+    if label == "create starfish enemies" and 'isOceanStarfish=currentWorld==="ocean"&&starfishSlots.has(index)' in s:
+        return
     count = s.count(old)
     if count != 1:
         raise SystemExit(f"{label}: esperado 1 bloco antigo, encontrado {count}; novo={s.count(new)}")
