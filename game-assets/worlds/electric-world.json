@@ -33,12 +33,14 @@
     "frameRate": 18,
     "transparentBackground": true,
     "animation": {
-      "type": "rapid_internal_branching_lightning",
-      "axis": "sprite_frames",
+      "type": "continuous_multi_branch_lightning",
+      "inside": "Several bright branching bolts move and cross inside the glass sphere, changing position every frame.",
+      "outside": "A glowing electric corona surrounds the sphere, with short branching arcs jumping outward from its rim.",
+      "frameRate": 18,
       "continuous": true
     },
     "sameGameplayAsExistingDestructibleBlocks": true,
-    "description": "Esfera elétrica translúcida com raios ramificados brilhantes que mudam de posição continuamente. Uma cor exclusiva por fase; preserva colisão, dano, pontuação e drops dos blocos destrutíveis."
+    "description": "Transparent glass energy sphere with a luminous outer corona and several bright branching lightning streams moving and crossing inside. One color per phase."
   },
   "enemyRoster": {
     "source": "common_world_1",
