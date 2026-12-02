@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - 'design-previews/electric-kingdom/**'
+      - 'tools/generate_electric_orbs.py'
       - '.github/workflows/gerar-orbes-eletricos.yml'
   workflow_dispatch:
 permissions:
