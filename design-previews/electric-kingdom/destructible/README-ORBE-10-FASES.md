@@ -11,3 +11,6 @@ O workflow `Gerar orbes eletricos do Reino Eletrico` gera dez spritesheets PNG, 
 Arquivos gerados pelo GitHub Actions neste diretório: `orbe-eletrico-fase-01-azul-8frames.png` até `orbe-eletrico-fase-10-branco-8frames.png`.
 
 Este material é uma prévia de arte. Ainda não está integrado ao jogo.
+
+
+Geração solicitada em 2026-12-02: executar o workflow para publicar as dez spritesheets PNG.
