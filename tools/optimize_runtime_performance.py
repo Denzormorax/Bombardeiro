@@ -358,7 +358,7 @@ s = s.replace(draw_enemy_anchor, draw_enemy_anchor + "\n " + starfish_draw_hook 
 replace_once(
 ''' const baseEnemyCount=4+Math.floor(Math.random()*3),
    count=currentWorld==="forest"&&level>=4&&level<=9?Math.max(2,baseEnemyCount-2):baseEnemyCount,''',
-''' const baseEnemyCount=4+Math.floor(Math.random()*3),
+''' const baseEnemyCount=currentWorld==="electric"&&level===10?0:4+Math.floor(Math.random()*3),
    oceanStarfishCount=currentWorld==="ocean"&&level>=5&&level<=9?3:0,
    count=(currentWorld==="ocean"&&level>=5&&level<=9)?Math.max(1,baseEnemyCount-2):currentWorld==="forest"&&level>=4&&level<=9?Math.max(2,baseEnemyCount-2):baseEnemyCount,''',
 "starfish spawn count")
