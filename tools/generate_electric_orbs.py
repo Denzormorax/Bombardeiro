@@ -37,9 +37,9 @@ def orb_frame(rgb, frame, seed):
             px=x+math.cos(angle)*length*t+math.cos(angle+math.pi/2)*bend+rng.uniform(-3,3)
             py=y+math.sin(angle)*length*t+math.sin(angle+math.pi/2)*bend+rng.uniform(-3,3)
             pts.append((px,py))
-        b.line(pts,fill=(*rgb,75),width=width*7,joint="curve")
-        b.line(pts,fill=(100,230,255,245),width=width*3,joint="curve")
-        b.line(pts,fill=(255,255,255,245),width=max(2,width),joint="curve")
+        b.line(pts,fill=(*rgb,75),width=max(1,int(round(width*7))),joint="curve")
+        b.line(pts,fill=(100,230,255,245),width=max(1,int(round(width*3))),joint="curve")
+        b.line(pts,fill=(255,255,255,245),width=max(2,int(round(width))),joint="curve")
         if depth:
             for j in (3,6):
                 px,py=pts[j]
