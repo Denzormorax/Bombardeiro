@@ -24,7 +24,7 @@ test("o Mundo 9 usa o elenco comum do Mundo 1 até a fase 9 e não cria inimigos
  assert.equal(world.enemyRoster.phase10,"boss_only");
  assert.match(html,/const baseEnemyCount=currentWorld==="electric"&&level===10\?0:/);
  assert.match(html,/electricVariant:Math\.floor\(Math\.random\(\)\*4\)/);
- assert.match(html,/ELECTRIC_ENEMY_PALETTES\[e\.electricVariant\|\|0\]/);
+ assert.match(html,/electricEnemyPalette\(e\)\.body/);
 });
 test("o mundo tem painel próprio, progresso separado e entra na ordem como nono mundo",()=>{
  assert.match(html,/bomberquest-electric-unlocked/);
