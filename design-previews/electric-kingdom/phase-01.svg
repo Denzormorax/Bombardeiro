@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<title>Reino Elétrico — Fase 01: Planície de Cobalto</title>
+<defs>
+ <linearGradient id="base" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#06152f"/><stop offset=".52" stop-color="#123d83"/><stop offset="1" stop-color="#06152f"/></linearGradient>
+ <radialGradient id="light"><stop stop-color="#38d9ff" stop-opacity=".55"/><stop offset=".38" stop-color="#1468ff" stop-opacity=".24"/><stop offset="1" stop-color="#06152f" stop-opacity="0"/></radialGradient>
+ <linearGradient id="metal" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#b4f7ff"/><stop offset=".22" stop-color="#38d9ff"/><stop offset=".5" stop-color="#123d83"/><stop offset=".78" stop-color="#1468ff"/><stop offset="1" stop-color="#06152f"/></linearGradient>
+ <pattern id="grid" width="64" height="64" patternUnits="userSpaceOnUse"><path d="M64 0H0V64" fill="none" stroke="#38d9ff" stroke-opacity=".14" stroke-width="2"/><path d="M0 32H64M32 0V64" stroke="#b4f7ff" stroke-opacity=".07" stroke-width="1"/></pattern>
+ <filter id="glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="22"/></filter>
+ <pattern id="grain" width="38" height="38" patternUnits="userSpaceOnUse"><circle cx="5" cy="7" r="1.6" fill="#b4f7ff" opacity=".28"/><circle cx="27" cy="22" r="1.2" fill="#38d9ff" opacity=".35"/><path d="M14 32l4-3" stroke="#b4f7ff" stroke-opacity=".18" stroke-width="2"/></pattern>
+</defs>
+<rect width="512" height="512" fill="url(#base)"/>
+<rect width="512" height="512" fill="url(#light)"/>
+<rect width="512" height="512" fill="url(#grid)"/>
+<g opacity=".42" filter="url(#soft)"><ellipse cx="256" cy="256" rx="185" ry="120" fill="#38d9ff"/></g>
+<g opacity=".72"><g fill="none" stroke="#38d9ff" opacity=".35"><circle cx="256" cy="256" r="188" stroke-width="8"/><circle cx="256" cy="256" r="132" stroke-width="5"/><circle cx="256" cy="256" r="72" stroke-width="4"/></g></g>
+<path d="M0 0H512V512H0Z" fill="none" stroke="url(#metal)" stroke-width="18" opacity=".7"/>
+<path d="M0 0L512 512M512 0L0 512" stroke="#b4f7ff" stroke-opacity=".08" stroke-width="22"/>
+<g><path d="M 65 25 L 142 110 L 112 160 L 210 220 L 164 275 L 257 334 L 221 405 L 305 485" transform="translate(0 0)" fill="none" stroke="#38d9ff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" opacity="0.8" filter="url(#glow)"/><path d="M 470 35 L 390 105 L 420 160 L 325 216 L 360 280 L 270 340 L 305 400 L 228 485" transform="translate(-8 0)" fill="none" stroke="#38d9ff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" opacity="0.8" filter="url(#glow)"/><path d="M 20 300 L 105 270 L 145 315 L 205 285 L 265 345 L 330 315 L 390 365 L 490 330" transform="translate(3 -8)" fill="none" stroke="#38d9ff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.45" filter="url(#glow)"/></g>
+<g fill="#b4f7ff" filter="url(#glow)">
+ <circle cx="72" cy="82" r="4"/><circle cx="440" cy="100" r="5"/><circle cx="88" cy="420" r="5"/><circle cx="420" cy="430" r="4"/>
+ <circle cx="256" cy="70" r="3"/><circle cx="256" cy="442" r="4"/><circle cx="45" cy="255" r="3"/><circle cx="468" cy="260" r="3"/>
+</g>
+<g fill="none" stroke="#b4f7ff" stroke-width="2" opacity=".28"><path d="M24 24H112M24 24V112M488 24H400M488 24V112M24 488H112M24 488V400M488 488H400M488 488V400"/></g>
+<rect width="512" height="512" fill="url(#grain)" opacity=".72"/>
+<rect x="7" y="7" width="498" height="498" rx="18" fill="none" stroke="#38d9ff" stroke-opacity=".45" stroke-width="3"/>
+</svg>
