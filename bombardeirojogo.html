@@ -16398,7 +16398,7 @@ function newLevel(preservePowerUps=false){
  if(preservePowerUps){bombPowerUps=savedBombs;firePowerUps=savedFire;speedPowerUps=savedSpeed;pushBombOwned=savedPush;maxBombs=1+bombPowerUps;firePower=1+firePowerUps;player.speed=Math.min(6,basePlayerSpeed+speedPowerUps*.45)}
  else resetPowerUps();
  activeBombs=0;bombCooldown=0;gameClock=0;levelTransition=false;
- const baseEnemyCount=4+Math.floor(Math.random()*3),
+ const baseEnemyCount=currentWorld==="electric"&&level===10?0:4+Math.floor(Math.random()*3),
    oceanStarfishCount=currentWorld==="ocean"&&level>=5&&level<=9?3:0,
    count=(currentWorld==="ocean"&&level>=5&&level<=9)?Math.max(1,baseEnemyCount-2):currentWorld==="forest"&&level>=4&&level<=9?Math.max(2,baseEnemyCount-2):baseEnemyCount,
    builderCount=currentWorld==="desert"&&level>=1&&level<=9?2+Math.floor(Math.random()*2):0,
@@ -16409,7 +16409,7 @@ function newLevel(preservePowerUps=false){
    templeEliteCount=currentWorld==="temples"&&level>=5&&level<=9?2:0,
    spawnPositions=createEnemySpawnPositions(count+oceanStarfishCount+builderCount+snowmanCount+templeBruteCount+templeEliteCount);prepareCoinDrops();if(level>=1&&level<=9&&treasureSpawnWorld===currentWorld&&treasureSpawnPhases.includes(level)){const hiddenCandidates=[];for(let y=1;y<ROWS-1;y++)for(let x=1;x<COLS-1;x++)if(map[y][x]===2)hiddenCandidates.push({x,y});if(hiddenCandidates.length){treasureHiddenBlock=hiddenCandidates[Math.floor(Math.random()*hiddenCandidates.length)];delete coinDrops[cellKey(treasureHiddenBlock.x,treasureHiddenBlock.y)]}}
   const slots=shuffleArray(Array.from({length:spawnPositions.length},(_,i)=>i)),starfishSlots=new Set(slots.splice(0,oceanStarfishCount)),builderSlots=new Set(slots.splice(0,builderCount)),mushroomSlots=new Set(slots.splice(0,mushroomCount)),hornedSlots=new Set(slots.splice(0,hornedCount)),snowmanSlots=new Set(slots.splice(0,snowmanCount)),templeBruteSlots=new Set(slots.splice(0,templeBruteCount)),templeEliteSlots=new Set(slots.splice(0,templeEliteCount)),hunterSlots=new Set(slots.slice(0,Math.min(3,slots.length)));
-   spawnPositions.forEach((p,index)=>{const isOceanStarfish=currentWorld==="ocean"&&starfishSlots.has(index),isBuilder=currentWorld!=="diamonds"&&builderSlots.has(index),isMushroom=currentWorld!=="diamonds"&&mushroomSlots.has(index),isHorned=currentWorld!=="diamonds"&&hornedSlots.has(index),isSnowman=snowmanSlots.has(index),isTempleElite=templeEliteSlots.has(index),isBrute=templeBruteSlots.has(index)||isTempleElite,isHunter=!isOceanStarfish&&(isSnowman||(!isBuilder&&!isMushroom&&!isHorned&&(level>=5&&level<=9?true:hunterSlots.has(index)))),isOceanCrustacean=currentWorld==="ocean"&&!isOceanStarfish&&Math.random()<OCEAN_CRAB_SPAWN_CHANCE,baseSpeed=1.35+Math.min(level*.07,.9);enemies.push({x:p.x+.5,y:p.y+.5,forestColorIndex:Math.floor(Math.random()*4),isOceanStarfish,isStarfishFake:false,starfishState:"idle",starfishGroup:0,starfishFloatPhase:Math.random()*Math.PI*2,starfishTriggerCooldown:0,isOceanCrustacean,oceanCrabVariant:Math.floor(Math.random()*4),speed:isOceanStarfish?0:baseSpeed*(isBrute?.92:1),baseSpeed:baseSpeed*(isBrute?.92:1),huntSpeed:baseSpeed*(isBuilder?1.62:isSnowman?1.55:isHorned?1.72:isHunter&&!isBrute?1.55:isBrute?1.35:1.28),isBuilder,isHunter:isHunter&&!isBrute,isHorned,isMushroom,isSnowman,isBrute,isTempleElite,isEnraged:false,hp:isOceanStarfish?2:isOceanCrustacean?3:isTempleElite?5:isSnowman?3:isBuilder?3:isBrute?4:isHunter||isHorned?2:1,maxHp:isOceanStarfish?2:isOceanCrustacean?3:isTempleElite?5:isSnowman?3:isBuilder?3:isBrute?4:isHunter||isHorned?2:1,hitFlash:0,hurtTimer:0,deathTimer:0,facingX:0,facingY:1,path:[],repath:0,alive:true,mode:"patrol",alert:0,lastSeen:null,patrolTarget:null,patrolWait:Math.random()*.8,patrolDirection:Math.random()<.5?1:-1,visionTimer:Math.random()*.08,seesPlayer:false,teleportTimer:7+Math.random()*5,burrowTimer:0,burrowDuration:.72,emergeTimer:0,burrowing:false,evadeTimer:0,evadeRepath:0,bombEscapePending:false,bombReactionTimer:0,building:false,buildTimer:0,buildCheckTimer:0,freezingBomb:null,freezeCooldown:0,templeBruteAttackState:"idle",templeBruteAttackTimer:0})})
+   spawnPositions.forEach((p,index)=>{const isOceanStarfish=currentWorld==="ocean"&&starfishSlots.has(index),isBuilder=currentWorld!=="diamonds"&&builderSlots.has(index),isMushroom=currentWorld!=="diamonds"&&mushroomSlots.has(index),isHorned=currentWorld!=="diamonds"&&hornedSlots.has(index),isSnowman=snowmanSlots.has(index),isTempleElite=templeEliteSlots.has(index),isBrute=templeBruteSlots.has(index)||isTempleElite,isHunter=!isOceanStarfish&&(isSnowman||(!isBuilder&&!isMushroom&&!isHorned&&(level>=5&&level<=9?true:hunterSlots.has(index)))),isOceanCrustacean=currentWorld==="ocean"&&!isOceanStarfish&&Math.random()<OCEAN_CRAB_SPAWN_CHANCE,baseSpeed=1.35+Math.min(level*.07,.9);enemies.push({x:p.x+.5,y:p.y+.5,forestColorIndex:Math.floor(Math.random()*4),electricVariant:Math.floor(Math.random()*4),isOceanStarfish,isStarfishFake:false,starfishState:"idle",starfishGroup:0,starfishFloatPhase:Math.random()*Math.PI*2,starfishTriggerCooldown:0,isOceanCrustacean,oceanCrabVariant:Math.floor(Math.random()*4),speed:isOceanStarfish?0:baseSpeed*(isBrute?.92:1),baseSpeed:baseSpeed*(isBrute?.92:1),huntSpeed:baseSpeed*(isBuilder?1.62:isSnowman?1.55:isHorned?1.72:isHunter&&!isBrute?1.55:isBrute?1.35:1.28),isBuilder,isHunter:isHunter&&!isBrute,isHorned,isMushroom,isSnowman,isBrute,isTempleElite,isEnraged:false,hp:isOceanStarfish?2:isOceanCrustacean?3:isTempleElite?5:isSnowman?3:isBuilder?3:isBrute?4:isHunter||isHorned?2:1,maxHp:isOceanStarfish?2:isOceanCrustacean?3:isTempleElite?5:isSnowman?3:isBuilder?3:isBrute?4:isHunter||isHorned?2:1,hitFlash:0,hurtTimer:0,deathTimer:0,facingX:0,facingY:1,path:[],repath:0,alive:true,mode:"patrol",alert:0,lastSeen:null,patrolTarget:null,patrolWait:Math.random()*.8,patrolDirection:Math.random()<.5?1:-1,visionTimer:Math.random()*.08,seesPlayer:false,teleportTimer:7+Math.random()*5,burrowTimer:0,burrowDuration:.72,emergeTimer:0,burrowing:false,evadeTimer:0,evadeRepath:0,bombEscapePending:false,bombReactionTimer:0,building:false,buildTimer:0,buildCheckTimer:0,freezingBomb:null,freezeCooldown:0,templeBruteAttackState:"idle",templeBruteAttackTimer:0})})
  updateHUD();
 }
 
@@ -18340,7 +18340,7 @@ function drawEnemy(e){
  if(currentWorld==="temples"&&level>=1&&level<=9){const p=e.isBrute?(e.isTempleElite?TEMPLE_ELITE_ENEMY_PALETTE:TEMPLE_BRUTE_ENEMY_PALETTE):e.isHunter?templeHunterEnemyPalette(e):e.isHorned?templeHornedEnemyPalette(e):(!e.isSnowman&&!e.isBuilder&&!e.isMushroom?templeCommonEnemyPalette():null);if(p){bodyColor=p.body;helmetColor=p.crown}}
  if(currentWorld==="ocean"){const t=oceanThemes[oceanThemeIndex()];bodyColor=e.isSnowman?"#eaffff":e.isBuilder?"#d7b77b":e.isMushroom?OCEAN_MUSHROOM_ENEMY_PALETTE.body:e.isBrute?"#f0a0c5":e.isHorned?t.accent:e.isHunter?OCEAN_HUNTER_ELITE_PALETTE.body:t.wall[1];helmetColor=e.isSnowman?"#73d8ef":e.isBuilder?t.near:e.isMushroom?OCEAN_MUSHROOM_ENEMY_PALETTE.edge:e.isBrute?t.near:e.isHorned?t.near:e.isHunter?OCEAN_HUNTER_ELITE_PALETTE.gold:t.far}
  if(e.hitFlash>0&&Math.sin(gameClock*65)>.25){bodyColor=e.isHorned&&e.isEnraged?"#ff6262":"#ef7777";helmetColor="#a92727"}
- if(!false&&(e.isSnowman||e.isHunter||e.isHorned||e.isBuilder)&&!isDying){ctx.save();ctx.globalAlpha=e.isSnowman?.38+.16*Math.sin(gameClock*9):e.isBuilder?.42+.16*Math.sin(gameClock*9):e.isHorned?.32+.12*Math.sin(gameClock*8):.45+.2*Math.sin(gameClock*9);ctx.strokeStyle=e.isSnowman?"#8deaff":e.isBuilder?"#ffd36a":currentWorld==="temples"&&e.isHunter?(e.mode==="chase"||e.alert>0?"#ffe09a":"#5de0d0"):currentWorld==="temples"&&e.isHorned?(e.isEnraged?"#f3bd79":"#d8b5ee"):currentWorld==="volcano"?(e.isHorned?"#ff8b48":"#ff9d5b"):e.isHorned?(e.isEnraged?"#ff6b55":"#65baff"):currentWorld==="diamonds"?currentForestTheme().glow:currentWorld==="forest"?"#8cc77b":"#d78aff";ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(px,py-(e.isSnowman?5:0),e.isSnowman?28:20,0,Math.PI*2);ctx.stroke();ctx.restore()}
+ if(!false&&(e.isSnowman||e.isHunter||e.isHorned||e.isBuilder)&&!isDying){ctx.save();ctx.globalAlpha=e.isSnowman?.38+.16*Math.sin(gameClock*9):e.isBuilder?.42+.16*Math.sin(gameClock*9):e.isHorned?.32+.12*Math.sin(gameClock*8):.45+.2*Math.sin(gameClock*9);ctx.strokeStyle=e.isSnowman?"#8deaff":e.isBuilder?"#ffd36a":currentWorld==="temples"&&e.isHunter?(e.mode==="chase"||e.alert>0?"#ffe09a":"#5de0d0"):currentWorld==="temples"&&e.isHorned?(e.isEnraged?"#f3bd79":"#d8b5ee"):currentWorld==="volcano"?(e.isHorned?"#ff8b48":"#ff9d5b"):e.isHorned?(e.isEnraged?"#ff6b55":"#65baff"):currentWorld==="electric"?ELECTRIC_ENEMY_PALETTES[e.electricVariant||0].body:currentWorld==="diamonds"?currentForestTheme().glow:currentWorld==="forest"?"#8cc77b":"#d78aff";ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(px,py-(e.isSnowman?5:0),e.isSnowman?28:20,0,Math.PI*2);ctx.stroke();ctx.restore()}
  drawEnemyFace(e,bodyColor,helmetColor,deathProgress);
  if(e.isSnowman&&!isDying)drawSnowmanBreath(e);
  if((e.isSnowman||e.isHunter||e.isHorned||e.isBuilder||e.isBrute||e.isOceanCrustacean)&&!isDying){const barWidth=34,barHeight=5,barX=px-barWidth/2,barY=py-(e.isSnowman?43:e.isBrute?36:e.isOceanCrustacean?36:31);ctx.fillStyle="#160d20";ctx.fillRect(barX-1,barY-1,barWidth+2,barHeight+2);ctx.fillStyle="#57252c";ctx.fillRect(barX,barY,barWidth,barHeight);const ratio=Math.max(0,e.hp/e.maxHp);ctx.fillStyle=e.isOceanCrustacean?(ratio>.66?"#62e8e3":ratio>.33?"#28b8c0":"#16718e"):e.isSnowman?(ratio>.66?"#a5edff":ratio>.33?"#64c9f2":"#3c8dbf"):e.isBrute?(ratio>.5?"#b9f5e8":ratio>.25?"#7ed7c8":"#4b9e9c"):e.isBuilder?(ratio>.66?"#f5d36c":ratio>.33?"#e6a83e":"#ff6555"):ratio>.5?"#65ed78":"#ff5555";ctx.fillRect(barX,barY,barWidth*ratio,barHeight);ctx.strokeStyle="#ffffffaa";ctx.lineWidth=1;ctx.strokeRect(barX-.5,barY-.5,barWidth+1,barHeight+1)}
@@ -18804,6 +18804,7 @@ function draw(){
  if(currentWorld==="ocean")drawOceanFloorBubbles();
  if(currentWorld==="ocean")drawOceanSeaweedBlocks();
  if(currentWorld==="ocean")drawOceanDestructibleBlocks();
+ if(currentWorld==="electric")drawElectricBlocks();
  if(currentWorld==="temples")drawTempleIndestructibleShadows();
  for(const puddle of waterPuddles)drawWaterPuddle(puddle);
  if(currentWorld==="temples")drawTempleGrassTufts();
@@ -21260,7 +21261,7 @@ const worldOrder=["forest","desert","volcano","ice","swamp"];
  "use strict";
  let introToken=0,activeOverlay=null,activeBlocker=null;
  function worldNumber(){
-  return ({forest:1,desert:2,volcano:3,ice:4,swamp:5,diamonds:6,temples:7,ocean:8})[currentWorld]||1;
+  return ({forest:1,desert:2,volcano:3,ice:4,swamp:5,diamonds:6,temples:7,ocean:8,electric:9})[currentWorld]||1;
  }
  function clearMovementInput(){
   move={x:0,y:0};pointerMove=null;
@@ -24013,8 +24014,238 @@ syncThemedBackdrop=function(){
  }
 };
 if(!worldOrder.includes("ocean"))worldOrder.push("ocean");
+if(!worldOrder.includes("electric"))worldOrder.push("electric");
 
 
+
+
+/* MUNDO 9 — REINO ELÉTRICO: campanha independente, orbes animados e inimigos comuns tematizados. */
+const electricWorldProgressKey="bomberquest-electric-unlocked";
+const electricThemes=[
+ {name:"Núcleo Azul",sky:["#071a46","#103f82","#03091f"],floor:"#101f3b",floor2:"#1d4770",wall:"#1b4d83",glow:"#68caff",accent:"#d9f7ff",spark:"#ffffff"},
+ {name:"Circuito Ciano",sky:["#032c46","#087a91","#021321"],floor:"#0a2d3e",floor2:"#155b70",wall:"#087b91",glow:"#42f2ef",accent:"#d8ffff",spark:"#ffffff"},
+ {name:"Tempestade Violeta",sky:["#1a1047","#51328b","#09051f"],floor:"#21143f",floor2:"#482b70",wall:"#593a91",glow:"#b49aff",accent:"#f2eaff",spark:"#ffffff"},
+ {name:"Arco Roxo",sky:["#260b48","#762b91","#10051f"],floor:"#301343",floor2:"#5a2478",wall:"#792e9b",glow:"#e28aff",accent:"#ffe5ff",spark:"#ffffff"},
+ {name:"Reator Esmeralda",sky:["#062b2a","#087d66","#031713"],floor:"#0d332c",floor2:"#17694d",wall:"#137d5b",glow:"#7dffad",accent:"#e3ffed",spark:"#ffffff"},
+ {name:"Alta Voltagem",sky:["#3a2a08","#9a7414","#171006"],floor:"#493512",floor2:"#89651b",wall:"#a47a1d",glow:"#ffe36a",accent:"#fff7d1",spark:"#ffffff"},
+ {name:"Forja de Plasma",sky:["#401a08","#a64b16","#1d0904"],floor:"#4a2412",floor2:"#87401b",wall:"#a94d1e",glow:"#ffb36b",accent:"#fff0d9",spark:"#ffffff"},
+ {name:"Tempestade Carmesim",sky:["#3b071d","#9a183c","#18030d"],floor:"#421026",floor2:"#821d40",wall:"#a5224b",glow:"#ff7b9e",accent:"#ffe6ed",spark:"#ffffff"},
+ {name:"Pulso Magenta",sky:["#390c37","#8a1e78","#18051b"],floor:"#43123f",floor2:"#79236d",wall:"#922d82",glow:"#ff8be7",accent:"#ffe7fa",spark:"#ffffff"},
+ {name:"Coração da Aurora",sky:["#152b43","#527c9c","#071321"],floor:"#20364a",floor2:"#486b87",wall:"#6b91b0",glow:"#f4fbff",accent:"#ffffff",spark:"#ffffff"}
+];
+const ELECTRIC_ENEMY_PALETTES=[
+ {body:"#1676c9",light:"#a7edff",deep:"#082e69",metal:"#e1fbff",spark:"#ffffff"},
+ {body:"#087e9b",light:"#a8ffff",deep:"#034154",metal:"#d8ffff",spark:"#ffffff"},
+ {body:"#7042bd",light:"#e1c9ff",deep:"#2b145e",metal:"#f7eaff",spark:"#ffffff"},
+ {body:"#9b35a8",light:"#ffd0ff",deep:"#45104e",metal:"#fff0ff",spark:"#ffffff"},
+ {body:"#168d59",light:"#b9ffd4",deep:"#06452d",metal:"#e4ffed",spark:"#ffffff"},
+ {body:"#b17b13",light:"#fff2a1",deep:"#543506",metal:"#fffbe0",spark:"#ffffff"},
+ {body:"#bd4b19",light:"#ffd0a0",deep:"#5c1e0b",metal:"#fff0d9",spark:"#ffffff"},
+ {body:"#b3234d",light:"#ffc2d2",deep:"#5b0c27",metal:"#fff0f4",spark:"#ffffff"},
+ {body:"#a52a91",light:"#ffcafa",deep:"#4b1245",metal:"#fff0ff",spark:"#ffffff"},
+ {body:"#648aa8",light:"#ffffff",deep:"#243e5a",metal:"#ffffff",spark:"#ffffff"}
+];
+function electricThemeIndex(){return Math.max(0,Math.min(9,(Number(level)||1)-1))}
+const electricOrbPaths=[
+ "design-previews/electric-kingdom/destructible/orbe-eletrico-fase-01-azul-8frames.png",
+ "design-previews/electric-kingdom/destructible/orbe-eletrico-fase-02-ciano-8frames.png",
+ "design-previews/electric-kingdom/destructible/orbe-eletrico-fase-03-violeta-8frames.png",
+ "design-previews/electric-kingdom/destructible/orbe-eletrico-fase-04-roxo-8frames.png",
+ "design-previews/electric-kingdom/destructible/orbe-eletrico-fase-05-verde-8frames.png",
+ "design-previews/electric-kingdom/destructible/orbe-eletrico-fase-06-amarelo-8frames.png",
+ "design-previews/electric-kingdom/destructible/orbe-eletrico-fase-07-laranja-8frames.png",
+ "design-previews/electric-kingdom/destructible/orbe-eletrico-fase-08-vermelho-8frames.png",
+ "design-previews/electric-kingdom/destructible/orbe-eletrico-fase-09-magenta-8frames.png",
+ "design-previews/electric-kingdom/destructible/orbe-eletrico-fase-10-branco-8frames.png"
+];
+const electricOrbImages=Array(10).fill(null),electricOrbPromises=Array(10).fill(null);
+function loadElectricOrb(stage){
+ stage=Math.max(0,Math.min(9,stage|0));
+ if(electricOrbImages[stage]&&electricOrbImages[stage].complete&&electricOrbImages[stage].naturalWidth)return Promise.resolve(electricOrbImages[stage]);
+ if(electricOrbPromises[stage])return electricOrbPromises[stage];
+ const image=new Image();electricOrbImages[stage]=image;
+ electricOrbPromises[stage]=new Promise(resolve=>{
+  const finish=()=>{image.onload=null;image.onerror=null;electricOrbPromises[stage]=null;resolve(image)};
+  image.onload=finish;image.onerror=finish;image.src=electricOrbPaths[stage];
+ });
+ return electricOrbPromises[stage];
+}
+function prepareElectricPhaseAssets(stage){
+ stage=Math.max(0,Math.min(9,stage|0));
+ return loadElectricOrb(stage).then(image=>{
+  if(currentWorld==="electric"){electricBlockCacheTime=-1;rebuildStaticMapCache()}
+  for(let i=0;i<10;i++)if(i!==stage&&i!==stage-1){electricOrbImages[i]=null;electricOrbPromises[i]=null}
+  return !!(image&&image.naturalWidth);
+ });
+}
+const electricBlockCanvas=document.createElement("canvas");electricBlockCanvas.width=W;electricBlockCanvas.height=H;
+const electricBlockCtx=electricBlockCanvas.getContext("2d");
+let electricBlockCacheTime=-1,electricBlockCacheStage=-1,electricBlockCacheMap=null,electricBlockCacheDestructibles=-1,electricBlockCacheIndestructibles=-1;
+const electricIndestructibleSprites=Array(10).fill(null);
+function buildElectricIndestructibleSprite(stage){
+ if(electricIndestructibleSprites[stage])return electricIndestructibleSprites[stage];
+ const t=electricThemes[stage],c=document.createElement("canvas");c.width=64;c.height=64;
+ const q=c.getContext("2d");q.imageSmoothingEnabled=true;
+ q.fillStyle="#071326";q.fillRect(4,4,56,56);
+ const g=q.createLinearGradient(7,6,57,58);g.addColorStop(0,t.wall);g.addColorStop(.48,t.floor2);g.addColorStop(1,"#071326");
+ q.fillStyle=g;q.fillRect(7,7,50,50);
+ q.strokeStyle=t.glow;q.lineWidth=3;q.strokeRect(9,9,46,46);
+ q.strokeStyle=t.accent;q.lineWidth=1.5;q.strokeRect(14,14,36,36);
+ q.fillStyle="#071326";q.fillRect(23,7,18,50);q.fillRect(7,23,50,18);
+ q.strokeStyle=t.glow;q.lineWidth=2.4;q.beginPath();q.moveTo(13,32);q.lineTo(25,32);q.lineTo(31,19);q.lineTo(37,45);q.lineTo(43,32);q.lineTo(51,32);q.stroke();
+ q.fillStyle=t.spark;for(const p of [[13,13],[51,13],[13,51],[51,51]]){q.beginPath();q.arc(p[0],p[1],2,0,Math.PI*2);q.fill()}
+ electricIndestructibleSprites[stage]=c;return c;
+}
+function drawElectricBlocks(){
+ if(currentWorld!=="electric")return;
+ const stage=electricThemeIndex(),image=electricOrbImages[stage],layer=electricBlockCtx;
+ const stale=electricBlockCacheTime<0||gameClock<electricBlockCacheTime||gameClock-electricBlockCacheTime>=1/18||electricBlockCacheStage!==stage||electricBlockCacheMap!==map||electricBlockCacheDestructibles!==destructibleTilePositions.length||electricBlockCacheIndestructibles!==indestructibleTilePositions.length;
+ if(stale){
+  layer.clearRect(0,0,W,H);
+  const metal=buildElectricIndestructibleSprite(stage);
+  for(const tile of indestructibleTilePositions)layer.drawImage(metal,ox+tile.x*TILE-3,oy+tile.y*TILE-3,TILE+6,TILE+6);
+  if(image&&image.complete&&image.naturalWidth){
+   const frame=Math.floor(gameClock*18)%8,sx=(frame%4)*256,sy=Math.floor(frame/4)*256;
+   for(const tile of destructibleTilePositions){
+    if(electricBurningCells.has(tile.y*COLS+tile.x))continue;
+    const px=ox+tile.x*TILE,py=oy+tile.y*TILE;
+    layer.save();layer.globalAlpha=.28;layer.fillStyle="#020a1b";layer.beginPath();layer.ellipse(px+TILE*.5,py+TILE*.86,TILE*.37,TILE*.105,0,0,Math.PI*2);layer.fill();layer.restore();
+    layer.drawImage(image,sx,sy,256,256,px-4,py-5,TILE+8,TILE+8);
+   }
+  }else{
+   const t=electricThemes[stage];
+   for(const tile of destructibleTilePositions){
+    const px=ox+tile.x*TILE+TILE/2,py=oy+tile.y*TILE+TILE/2,r=TILE*.38;
+    const g=layer.createRadialGradient(px-r*.35,py-r*.4,2,px,py,r);
+    g.addColorStop(0,"#ffffff");g.addColorStop(.25,t.glow);g.addColorStop(.72,t.wall);g.addColorStop(1,"#06152b");
+    layer.fillStyle=g;layer.beginPath();layer.arc(px,py,r,0,Math.PI*2);layer.fill();
+    layer.strokeStyle=t.accent;layer.lineWidth=2;layer.stroke();
+    layer.strokeStyle="#ffffff";layer.lineWidth=1.8;layer.beginPath();layer.moveTo(px-12,py-15);layer.lineTo(px-2,py-3);layer.lineTo(px-8,py+3);layer.lineTo(px+12,py+14);layer.stroke();
+   }
+  }
+  electricBlockCacheTime=gameClock;electricBlockCacheStage=stage;electricBlockCacheMap=map;
+  electricBlockCacheDestructibles=destructibleTilePositions.length;electricBlockCacheIndestructibles=indestructibleTilePositions.length;
+ }
+ ctx.drawImage(electricBlockCanvas,0,0);
+}
+const themeBeforeElectric=currentForestTheme,loadBeforeElectric=loadProgress,saveBeforeElectric=saveProgress;
+const numberBeforeElectric=worldLevelNumber,backgroundBeforeElectric=drawForestBackground,tileBeforeElectric=drawTileTo;
+const mapBeforeElectric=buildForestMap,selectBeforeElectric=selectMapLevel,menuBeforeElectric=showMenuScreen,startBeforeElectric=startGame;
+const hudBeforeElectric=updateHUD,overBeforeElectric=gameOver,drawEnemyBeforeElectric=drawEnemy;
+const newLevelBeforeElectric=newLevel;
+currentForestTheme=function(){return currentWorld==="electric"?electricThemes[electricThemeIndex()]:themeBeforeElectric()};
+loadProgress=function(){
+ if(currentWorld==="electric"){try{const n=Number(localStorage.getItem(electricWorldProgressKey)||1);unlockedLevel=Math.max(1,Math.min(TOTAL_LEVELS,n||1))}catch(e){unlockedLevel=1}}
+ else loadBeforeElectric();
+};
+saveProgress=function(){if(currentWorld==="electric"){try{localStorage.setItem(electricWorldProgressKey,String(unlockedLevel))}catch(e){}}else saveBeforeElectric()};
+worldLevelNumber=function(){return currentWorld==="electric"?level+80:numberBeforeElectric()};
+drawForestBackground=function(target){
+ if(currentWorld!=="electric")return backgroundBeforeElectric(target);
+ const c=target||ctx,t=electricThemes[electricThemeIndex()],g=c.createLinearGradient(0,0,0,H);
+ syncThemedBackdrop();g.addColorStop(0,t.sky[0]);g.addColorStop(.48,t.sky[1]);g.addColorStop(1,t.sky[2]);c.fillStyle=g;c.fillRect(0,0,W,H);
+ const halo=c.createRadialGradient(W*.5,H*.28,3,W*.5,H*.28,Math.max(W,H)*.78);halo.addColorStop(0,t.glow+"55");halo.addColorStop(.55,t.glow+"12");halo.addColorStop(1,"#00000000");c.fillStyle=halo;c.fillRect(0,0,W,H);
+ c.save();c.globalAlpha=.22;c.strokeStyle=t.glow;c.lineWidth=3;
+ for(let i=0;i<7;i++){const x=(i*151+Math.sin(gameClock*.7+i)*18)%W;c.beginPath();c.moveTo(x,0);c.lineTo(x+22,H*.24);c.lineTo(x-16,H*.39);c.stroke()}
+ c.restore();
+ c.save();c.globalAlpha=.22;c.fillStyle=t.wall;
+ for(let i=0;i<9;i++){const x=i*122-25,w=42+(i%3)*9,base=H*.83,h=100+(i%4)*24;c.fillRect(x+w*.42,base-h*.1,w*.16,h*.72);c.beginPath();c.moveTo(x,base-h*.1);c.lineTo(x+w*.5,base-h);c.lineTo(x+w,base-h*.1);c.closePath();c.fill()}
+ c.restore();
+ c.fillStyle="#020817";c.globalAlpha=.34;c.fillRect(0,H*.82,W,H*.18);c.globalAlpha=1;
+ c.save();c.globalCompositeOperation="screen";c.lineCap="round";
+ for(let i=0;i<4;i++){const x=(i*263+gameClock*37)%W,y=H*(.12+(i%3)*.17),f=Math.sin(gameClock*4+i*2.3);c.globalAlpha=.12+.12*Math.max(0,f);c.strokeStyle=i%2?t.accent:t.glow;c.lineWidth=2.2;c.beginPath();c.moveTo(x,y);c.lineTo(x+13,y+9);c.lineTo(x+4,y+20);c.lineTo(x+29,y+33);c.stroke()}
+ c.restore();
+};
+drawTileTo=function(target,x,y,type,offsetY=0){
+ if(currentWorld!=="electric")return tileBeforeElectric(target,x,y,type,offsetY);
+ const px=ox+x*TILE,py=oy+y*TILE-offsetY,t=electricThemes[electricThemeIndex()];
+ if(type===1||type===2)return;
+ const g=target.createLinearGradient(px,py,px+TILE,py+TILE);g.addColorStop(0,t.floor2);g.addColorStop(.52,t.floor);g.addColorStop(1,"#061326");
+ target.fillStyle=g;target.fillRect(px,py,TILE,TILE);
+ target.strokeStyle=t.glow;target.globalAlpha=.13;target.lineWidth=1;target.strokeRect(px+1,py+1,TILE-2,TILE-2);target.globalAlpha=1;
+ if((x*13+y*7+level)%7===0){target.fillStyle=t.accent;target.globalAlpha=.5;target.fillRect(px+10+(x%3)*7,py+13+(y%3)*5,3,3);target.globalAlpha=1}
+};
+function buildElectricMap(){
+ const nodes=$("electricLevelNodes");nodes.innerHTML="";
+ for(let i=1;i<=TOTAL_LEVELS;i++){
+  const p=mapPoint(i),n=document.createElement("button");n.type="button";n.className="mapNode";n.dataset.level=String(i);n.style.left=p.x+"%";n.style.top=p.y+"%";n.style.pointerEvents="auto";n.style.touchAction="manipulation";n.textContent=i;
+  if(i<unlockedLevel){n.classList.add("completed");n.innerHTML="✓"}else if(i===unlockedLevel)n.classList.add("available");else{n.classList.add("locked");n.innerHTML=i+'<span style="position:absolute;font-size:10px;right:-2px;top:-5px">🔒</span>';n.disabled=true}
+  n.addEventListener("click",()=>selectMapLevel(i));nodes.appendChild(n);
+ }
+ const p=mapPoint(Math.min(Math.max(1,selectedMapLevel),unlockedLevel)),m=$("electricMapMascot");m.style.left=p.x+"%";m.style.top=p.y+"%";
+ $("electricProgressText").textContent="FASES CONCLUÍDAS: "+(unlockedLevel-1)+"/10";
+}
+function addElectricWorldUI(){
+ if(!$("electricBtn")){
+  const card=$("oceanBtn").cloneNode(true);card.id="electricBtn";card.className="worldCard electricWorldCard";
+  card.querySelector(".worldName").textContent="⚡ REINO ELÉTRICO";
+  const art=card.querySelector(".oceanArt")||card.querySelector("span");
+  if(art){art.className="electricArt";art.style.cssText="position:absolute;inset:0;overflow:hidden;background:radial-gradient(ellipse at 50% 25%,#b7f4ff 0%,#2865a8 34%,#08152e 100%)";art.innerHTML='<svg viewBox="0 0 240 150" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><radialGradient id="electricCore"><stop stop-color="#fff"/><stop offset=".25" stop-color="#b8f4ff"/><stop offset=".62" stop-color="#329bdf"/><stop offset="1" stop-color="#07152f"/></radialGradient></defs><circle cx="120" cy="67" r="48" fill="url(#electricCore)" stroke="#dffaff" stroke-width="3"/><path d="M112 20L91 66H116L103 111L151 55H124L139 20Z" fill="#fff" stroke="#8cecff" stroke-width="3" stroke-linejoin="round"/><path d="M28 45L53 57L42 74M184 27L168 48L190 61M35 100L60 87M203 91L180 81" fill="none" stroke="#dffaff" stroke-width="3" stroke-linecap="round"/><text x="120" y="143" text-anchor="middle" font-size="11" font-weight="900" letter-spacing="1" fill="#fff" stroke="#07152f" stroke-width="2" paint-order="stroke">REINO ELÉTRICO</text></svg>'}
+  card.style.cssText="border:2px solid #b8f4ff;border-radius:18px;background:linear-gradient(180deg,#8eeaff 0%,#2865a8 55%,#08152e 100%);box-shadow:0 7px 0 #071a38,0 12px 18px #0008;overflow:hidden";
+  $("oceanBtn").parentNode.appendChild(card);card.addEventListener("click",()=>showMenuScreen("electric"));
+ }
+ if(!$("electricPanel")){
+  const panel=$("oceanPanel").cloneNode(true);panel.id="electricPanel";
+  const ids={"oceanBackArrowBtn":"electricBackArrowBtn","oceanMap":"electricMap","oceanPath":"electricPath","oceanLevelNodes":"electricLevelNodes","oceanMapMascot":"electricMapMascot","oceanProgressText":"electricProgressText"};
+  panel.querySelectorAll("[id]").forEach(el=>{if(ids[el.id])el.id=ids[el.id]});
+  panel.querySelector(".menuTitle").textContent="⚡ REINO ELÉTRICO";
+  panel.querySelector("#electricProgressText").textContent="FASES CONCLUÍDAS: 0/10";
+  panel.style.cssText="position:fixed;inset:0;z-index:13;width:100%;height:100dvh;margin:0;padding:clamp(12px,2vh,18px) clamp(12px,3vw,35px);border:0;border-radius:0;display:none;flex-direction:column;align-items:center;justify-content:flex-start;overflow:hidden;background:radial-gradient(ellipse at 50% 78%,#1d5a8a 0%,#102c57 48%,#050d22 100%)";
+  $("oceanPanel").parentNode.appendChild(panel);
+  $("electricBackArrowBtn").onclick=()=>showMenuScreen("worlds");
+ }
+ const style=document.createElement("style");
+ style.textContent="#worldsPanel #electricBtn{border:2px solid #b8f4ff!important;background:linear-gradient(180deg,#8eeaff 0%,#2865a8 55%,#08152e 100%)!important;box-shadow:0 7px 0 #071a38,0 12px 18px #0008!important}#electricPanel .menuTitle{color:#f1fcff;text-shadow:0 0 14px #65dfff}#electricPanel #electricMap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100%,1100px);height:min(48vh,290px);min-height:170px;overflow:hidden}#electricPanel #electricPath{position:absolute;inset:0;width:100%;height:100%}#electricPanel #electricLevelNodes{position:absolute;inset:0}#electricPanel #electricMapMascot{filter:drop-shadow(0 0 8px #8eeaff)}#electricPanel #electricLevelNodes .mapNode{border-color:#b8f4ff;background:radial-gradient(circle at 30% 22%,#fff,#64c9ef 58%,#1a4e83);box-shadow:0 4px 0 #102c57,0 0 14px #8eeaff;color:#08213c}#electricPanel #electricLevelNodes .mapNode.completed{background:linear-gradient(145deg,#eaffff,#4ab6df)}#electricPanel #electricLevelNodes .mapNode.locked{background:linear-gradient(145deg,#526a85,#1a2e4c);color:#e8faff}#electricPanel #electricProgressText{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);padding:8px 16px;border:1px solid #b8f4ff;border-radius:18px;background:#071a38db;color:#f1fcff;font-weight:900;white-space:nowrap}";
+ document.head.appendChild(style);
+}
+addElectricWorldUI();
+buildForestMap=function(){if(currentWorld==="electric")buildElectricMap();else mapBeforeElectric()};
+selectMapLevel=function(i){
+ if(currentWorld!=="electric")return selectBeforeElectric(i);
+ if(i>unlockedLevel||i<1)return;
+ if(mapMoveTimer)clearTimeout(mapMoveTimer);selectedMapLevel=i;
+ document.querySelectorAll("#electricLevelNodes .mapNode").forEach(n=>n.classList.toggle("selected",Number(n.dataset.level)===i));
+ const p=mapPoint(i),m=$("electricMapMascot");m.style.left=p.x+"%";m.style.top=p.y+"%";
+ prepareElectricPhaseAssets(i-1);
+ mapMoveTimer=setTimeout(()=>{mapMoveTimer=null;startGame(i)},430);
+};
+showMenuScreen=function(which){
+ if(which==="electric"){
+  $("overlay").style.display="none";$("worldsPanel").classList.add("hidden");
+  ["forestPanel","desertPanel","volcanoPanel","icePanel","swampPanel","diamondPanel","templePanel","oceanPanel"].forEach(id=>{const el=$(id);if(el)el.classList.add("hidden")});
+  $("electricPanel").classList.remove("hidden");$("electricPanel").style.display="flex";
+  $("menuContent").classList.add("hidden");$("menuHud").classList.add("hidden");$("menuBackdrop").classList.add("hidden");
+  $("hud").style.display="none";$("controls").style.display="none";
+  currentWorld="electric";loadProgress();selectedMapLevel=Math.min(Math.max(1,selectedMapLevel),unlockedLevel);buildElectricMap();prepareElectricPhaseAssets(selectedMapLevel-1);menuReturn="electric";return;
+ }
+ $("electricPanel").style.display="none";$("electricPanel").classList.add("hidden");
+ return menuBeforeElectric(which);
+};
+startGame=function(n=1){
+ if(currentWorld!=="electric"){$("electricPanel").style.display="none";$("electricPanel").classList.add("hidden");return startBeforeElectric(n)}
+ prepareElectricPhaseAssets(n-1).then(()=>{if(currentWorld!=="electric")return;$("electricPanel").style.display="none";$("electricPanel").classList.add("hidden");startBeforeElectric(n)});
+};
+updateHUD=function(){hudBeforeElectric();if(currentWorld==="electric"){$("level").textContent=worldLevelNumber();$("forestThemeName").textContent=currentForestTheme().name}};
+gameOver=function(win){overBeforeElectric(win);if(currentWorld==="electric")$("endText").textContent=win?"Parabéns! Você completou as 10 fases do Reino Elétrico! Pontuação: "+score+" -- Moedas: "+coins:"Pontuação: "+score+" -- Fase: "+worldLevelNumber()+" -- Moedas: "+coins};
+newLevel=function(preservePowerUps=false){newLevelBeforeElectric(preservePowerUps);if(currentWorld==="electric"&&level===10)enemies.length=0;electricBlockCacheTime=-1};
+drawEnemy=function(e){
+ if(currentWorld!=="electric")return drawEnemyBeforeElectric(e);
+ drawEnemyBeforeElectric(e);
+ if(!e||!e.alive)return;
+ const p=ELECTRIC_ENEMY_PALETTES[e.electricVariant||0],x=ox+e.x*TILE,y=oy+e.y*TILE,bob=Math.sin(gameClock*3.8+e.x*1.7+e.y)*2.7;
+ ctx.save();ctx.translate(x,y-bob);ctx.globalCompositeOperation="screen";ctx.globalAlpha=.82;
+ ctx.strokeStyle=p.light;ctx.lineWidth=2.2;ctx.lineCap="round";ctx.lineJoin="round";
+ const phase=gameClock*13+(e.electricVariant||0)*1.7;
+ for(let i=0;i<3;i++){const a=phase+i*Math.PI*2/3,dx=Math.cos(a)*19,dy=Math.sin(a)*13;ctx.beginPath();ctx.moveTo(dx,dy);ctx.lineTo(dx+Math.cos(a+.7)*5,dy+Math.sin(a+.7)*5);ctx.lineTo(dx+Math.cos(a-.5)*4,dy+Math.sin(a-.5)*4);ctx.stroke()}
+ ctx.globalCompositeOperation="source-over";ctx.globalAlpha=1;ctx.fillStyle=p.deep;ctx.strokeStyle=p.light;ctx.lineWidth=1.8;
+ if(e.isHorned){for(const side of [-1,1]){ctx.beginPath();ctx.moveTo(side*8,-10);ctx.lineTo(side*14,-23);ctx.lineTo(side*4,-16);ctx.closePath();ctx.fill();ctx.stroke()}}
+ else if(e.isMushroom){ctx.beginPath();ctx.arc(0,-16,5,Math.PI,Math.PI*2);ctx.lineTo(5,-14);ctx.lineTo(-5,-14);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle=p.spark;ctx.fillRect(-2,-22,4,2)}
+ else if(e.isHunter){ctx.beginPath();ctx.moveTo(-8,-12);ctx.lineTo(-5,-23);ctx.lineTo(0,-27);ctx.lineTo(5,-23);ctx.lineTo(8,-12);ctx.stroke();ctx.fillStyle=p.spark;ctx.beginPath();ctx.arc(0,-27,2.4,0,Math.PI*2);ctx.fill()}
+ else{ctx.beginPath();ctx.moveTo(-7,-12);ctx.lineTo(-3,-19);ctx.lineTo(3,-19);ctx.lineTo(7,-12);ctx.stroke()}
+ ctx.restore();
+};
+const electricBackBefore=window.handleAndroidBack;
+window.handleAndroidBack=function(){if($("electricPanel")&&!$("electricPanel").classList.contains("hidden")){showMenuScreen("worlds");return true}return electricBackBefore()};
 
 /* FLORESTA — ARENA ÚNICA ORIGINAL: fase 1 sem duplicação, sem corredor extra e sem câmera entre arenas. */
 
