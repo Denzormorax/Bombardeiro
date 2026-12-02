@@ -1,0 +1,26 @@
+name: Gerar orbes eletricos do Reino Eletrico
+on:
+  push:
+    paths:
+      - 'design-previews/electric-kingdom/**'
+      - '.github/workflows/gerar-orbes-eletricos.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  gerar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pillow
+      - run: python tools/generate_electric_orbs.py
+      - name: Commit PNG spritesheets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add design-previews/electric-kingdom/destructible/*.png
+          git diff --cached --quiet || git commit -m "Gera orbes eletricos transparentes para as dez fases"
+          git push
