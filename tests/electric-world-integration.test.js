@@ -1,0 +1,43 @@
+const test=require("node:test");
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const path=require("node:path");
+const root=path.resolve(__dirname,"..");
+const html=fs.readFileSync(path.join(root,"bombardeirojogo.html"),"utf8");
+const world=JSON.parse(fs.readFileSync(path.join(root,"game-assets/worlds/electric-world.json"),"utf8"));
+
+test("Reino Elétrico é o Mundo 9 e possui dez fases, com chefe exclusivo na fase 10",()=>{
+ assert.equal(world.world,9);assert.equal(world.id,"electric");assert.equal(world.name,"Reino Elétrico");assert.equal(world.phaseCount,10);
+ assert.equal(world.phases.length,10);assert.equal(new Set(world.phases.map(p=>p.name)).size,10);
+ assert.equal(world.phases[9].bossPhase,true);assert.ok(world.phases.slice(0,9).every(p=>!p.bossPhase));
+});
+test("as dez esferas PNG transparentes estão ligadas ao mundo e têm oito quadros",()=>{
+ assert.equal(world.destructibleBlock.type,"animated_transparent_electric_orb");
+ assert.equal(world.destructibleBlock.frames,8);assert.equal(world.destructibleBlock.columns,4);assert.equal(world.destructibleBlock.rows,2);
+ assert.equal(world.destructibleBlock.transparentBackground,true);
+ assert.equal(world.destructibleBlock.animation.continuous,true);
+ for(const asset of world.destructibleBlock.phaseAssets)assert.equal(fs.existsSync(path.join(root,asset)),true,asset);
+});
+test("o Mundo 9 usa o elenco comum do Mundo 1 até a fase 9 e não cria inimigos comuns na fase 10",()=>{
+ assert.equal(world.enemyRoster.source,"common_world_1");
+ assert.deepEqual(world.enemyRoster.phases,[1,2,3,4,5,6,7,8,9]);
+ assert.equal(world.enemyRoster.phase10,"boss_only");
+ assert.match(html,/const baseEnemyCount=currentWorld==="electric"&&level===10\?0:/);
+ assert.match(html,/electricVariant:Math\.floor\(Math\.random\(\)\*4\)/);
+ assert.match(html,/ELECTRIC_ENEMY_PALETTES\[e\.electricVariant\|\|0\]/);
+});
+test("o mundo tem painel próprio, progresso separado e entra na ordem como nono mundo",()=>{
+ assert.match(html,/bomberquest-electric-unlocked/);
+ assert.match(html,/card\.id="electricBtn"/);
+ assert.match(html,/panel\.id="electricPanel"/);
+ assert.match(html,/showMenuScreen\("electric"\)/);
+ assert.match(html,/worldOrder\.push\("electric"\)/);
+ assert.match(html,/electric:9\}\)\[currentWorld\]/);
+});
+test("as esferas e os blocos indestrutíveis são desenhados em camada cacheada antes dos personagens",()=>{
+ assert.match(html,/function drawElectricBlocks\(\)/);
+ assert.match(html,/electricBlockCacheTime>=1\/18/);
+ assert.match(html,/layer\.drawImage\(image,sx,sy,256,256/);
+ assert.match(html,/if\(currentWorld==="electric"\)drawElectricBlocks\(\)/);
+ assert.match(html,/function buildElectricIndestructibleSprite\(stage\)/);
+});
