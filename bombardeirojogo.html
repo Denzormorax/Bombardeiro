@@ -24081,7 +24081,8 @@ function prepareElectricPhaseAssets(stage){
 const electricBlockCanvas=document.createElement("canvas");electricBlockCanvas.width=W;electricBlockCanvas.height=H;
 const electricBlockCtx=electricBlockCanvas.getContext("2d");
 let electricBlockCacheTime=-1,electricBlockCacheStage=-1,electricBlockCacheMap=null,electricBlockCacheDestructibles=-1,electricBlockCacheIndestructibles=-1;
-const electricIndestructibleSprites=Array(10).fill(null);
+const electricIndestructibleSprites=Array(10).fill(null),electricBurningCells=new Set();
+let electricBlockCacheBurningSignature="";
 function buildElectricIndestructibleSprite(stage){
  if(electricIndestructibleSprites[stage])return electricIndestructibleSprites[stage];
  const t=electricThemes[stage],c=document.createElement("canvas");c.width=64;c.height=64;
@@ -24099,7 +24100,9 @@ function buildElectricIndestructibleSprite(stage){
 function drawElectricBlocks(){
  if(currentWorld!=="electric")return;
  const stage=electricThemeIndex(),image=electricOrbImages[stage],layer=electricBlockCtx;
- const stale=electricBlockCacheTime<0||gameClock<electricBlockCacheTime||gameClock-electricBlockCacheTime>=1/18||electricBlockCacheStage!==stage||electricBlockCacheMap!==map||electricBlockCacheDestructibles!==destructibleTilePositions.length||electricBlockCacheIndestructibles!==indestructibleTilePositions.length;
+ electricBurningCells.clear();for(const crate of burningCrates)electricBurningCells.add(crate.y*COLS+crate.x);
+ const burningSignature=Array.from(electricBurningCells).sort((a,b)=>a-b).join(",");
+ const stale=electricBlockCacheTime<0||gameClock<electricBlockCacheTime||gameClock-electricBlockCacheTime>=1/18||electricBlockCacheStage!==stage||electricBlockCacheMap!==map||electricBlockCacheDestructibles!==destructibleTilePositions.length||electricBlockCacheIndestructibles!==indestructibleTilePositions.length||electricBlockCacheBurningSignature!==burningSignature;
  if(stale){
   layer.clearRect(0,0,W,H);
   const metal=buildElectricIndestructibleSprite(stage);
@@ -24124,7 +24127,7 @@ function drawElectricBlocks(){
    }
   }
   electricBlockCacheTime=gameClock;electricBlockCacheStage=stage;electricBlockCacheMap=map;
-  electricBlockCacheDestructibles=destructibleTilePositions.length;electricBlockCacheIndestructibles=indestructibleTilePositions.length;
+  electricBlockCacheDestructibles=destructibleTilePositions.length;electricBlockCacheIndestructibles=indestructibleTilePositions.length;electricBlockCacheBurningSignature=burningSignature;
  }
  ctx.drawImage(electricBlockCanvas,0,0);
 }
