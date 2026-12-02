@@ -293,6 +293,17 @@ jobs:
           PY
           mkdir -p "$GAME_ASSETS/game-assets"
           cp -R game-assets/. "$GAME_ASSETS/game-assets/"
+          # Os spritesheets elétricos são referenciados pelo HTML em design-previews/.
+          # Copiá-los para a mesma raiz do HTML no APK evita que o Android retorne 404
+          # e deixe as esferas sem o contorno luminoso e os raios animados.
+          ELECTRIC_ORBS="design-previews/electric-kingdom/destructible"
+          mkdir -p "$GAME_ASSETS/design-previews/electric-kingdom/destructible"
+          cp "$ELECTRIC_ORBS"/orbe-eletrico-fase-*-12frames.png "$GAME_ASSETS/design-previews/electric-kingdom/destructible/"
+          for phase in {01..10}; do
+            count=$(find "$GAME_ASSETS/design-previews/electric-kingdom/destructible" -maxdepth 1 -type f -name "orbe-eletrico-fase-${phase}-*-12frames.png" | wc -l)
+            test "$count" -eq 1
+          done
+          echo "Spritesheets elétricos incluídos no APK: $(find "$GAME_ASSETS/design-previews/electric-kingdom/destructible" -name '*12frames.png' | wc -l)"
           mkdir -p "$GAME_ASSETS/botoes-mundos"
           cp -R botoes-mundos/. "$GAME_ASSETS/botoes-mundos/"
           for image in \
