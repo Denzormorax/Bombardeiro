@@ -24054,16 +24054,16 @@ const ELECTRIC_ENEMY_PALETTES=[
 function electricThemeIndex(){return Math.max(0,Math.min(9,(Number(level)||1)-1))}
 function electricEnemyPalette(e){const t=electricThemes[electricThemeIndex()],v=(e&&e.electricVariant||0)%4;return{body:[t.wall,t.floor2,t.accent,t.glow][v],light:[t.glow,t.spark,t.accent,"#ffffff"][v],deep:t.floor,metal:t.accent,spark:t.spark}}
 const electricOrbPaths=[
- "design-previews/electric-kingdom/destructible/orbe-eletrico-fase-01-azul-8frames.png",
- "design-previews/electric-kingdom/destructible/orbe-eletrico-fase-02-ciano-8frames.png",
- "design-previews/electric-kingdom/destructible/orbe-eletrico-fase-03-violeta-8frames.png",
- "design-previews/electric-kingdom/destructible/orbe-eletrico-fase-04-roxo-8frames.png",
- "design-previews/electric-kingdom/destructible/orbe-eletrico-fase-05-verde-8frames.png",
- "design-previews/electric-kingdom/destructible/orbe-eletrico-fase-06-amarelo-8frames.png",
- "design-previews/electric-kingdom/destructible/orbe-eletrico-fase-07-laranja-8frames.png",
- "design-previews/electric-kingdom/destructible/orbe-eletrico-fase-08-vermelho-8frames.png",
- "design-previews/electric-kingdom/destructible/orbe-eletrico-fase-09-magenta-8frames.png",
- "design-previews/electric-kingdom/destructible/orbe-eletrico-fase-10-branco-8frames.png"
+ "design-previews/electric-kingdom/destructible/orbe-eletrico-fase-01-azul-12frames.png",
+ "design-previews/electric-kingdom/destructible/orbe-eletrico-fase-02-ciano-12frames.png",
+ "design-previews/electric-kingdom/destructible/orbe-eletrico-fase-03-violeta-12frames.png",
+ "design-previews/electric-kingdom/destructible/orbe-eletrico-fase-04-roxo-12frames.png",
+ "design-previews/electric-kingdom/destructible/orbe-eletrico-fase-05-verde-12frames.png",
+ "design-previews/electric-kingdom/destructible/orbe-eletrico-fase-06-amarelo-12frames.png",
+ "design-previews/electric-kingdom/destructible/orbe-eletrico-fase-07-laranja-12frames.png",
+ "design-previews/electric-kingdom/destructible/orbe-eletrico-fase-08-vermelho-12frames.png",
+ "design-previews/electric-kingdom/destructible/orbe-eletrico-fase-09-magenta-12frames.png",
+ "design-previews/electric-kingdom/destructible/orbe-eletrico-fase-10-branco-12frames.png"
 ];
 const electricOrbImages=Array(10).fill(null),electricOrbPromises=Array(10).fill(null);
 function loadElectricOrb(stage){
@@ -24109,13 +24109,13 @@ function drawElectricBlocks(){
  const stage=electricThemeIndex(),image=electricOrbImages[stage],layer=electricBlockCtx;
  electricBurningCells.clear();for(const crate of burningCrates)electricBurningCells.add(crate.y*COLS+crate.x);
  const burningSignature=Array.from(electricBurningCells).sort((a,b)=>a-b).join(",");
- const stale=electricBlockCacheTime<0||gameClock<electricBlockCacheTime||gameClock-electricBlockCacheTime>=1/18||electricBlockCacheStage!==stage||electricBlockCacheMap!==map||electricBlockCacheDestructibles!==destructibleTilePositions.length||electricBlockCacheIndestructibles!==indestructibleTilePositions.length||electricBlockCacheBurningSignature!==burningSignature;
+ const stale=electricBlockCacheTime<0||gameClock<electricBlockCacheTime||gameClock-electricBlockCacheTime>=1/24||electricBlockCacheStage!==stage||electricBlockCacheMap!==map||electricBlockCacheDestructibles!==destructibleTilePositions.length||electricBlockCacheIndestructibles!==indestructibleTilePositions.length||electricBlockCacheBurningSignature!==burningSignature;
  if(stale){
   layer.clearRect(0,0,W,H);
   const metal=buildElectricIndestructibleSprite(stage);
   for(const tile of indestructibleTilePositions)layer.drawImage(metal,ox+tile.x*TILE-3,oy+tile.y*TILE-3,TILE+6,TILE+6);
   if(image&&image.complete&&image.naturalWidth){
-   const frame=Math.floor(gameClock*18)%8,sx=(frame%4)*256,sy=Math.floor(frame/4)*256;
+   const frame=Math.floor(gameClock*24)%12,sx=(frame%4)*256,sy=Math.floor(frame/4)*256;
    for(const tile of destructibleTilePositions){
     if(electricBurningCells.has(tile.y*COLS+tile.x))continue;
     const px=ox+tile.x*TILE,py=oy+tile.y*TILE;
