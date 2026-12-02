@@ -14,3 +14,5 @@ Este material é uma prévia de arte. Ainda não está integrado ao jogo.
 
 
 Geração solicitada em 2026-12-02: executar o workflow para publicar as dez spritesheets PNG.
+
+Correção do gerador: larguras dos traços elétricos convertidas para inteiros antes da renderização.
