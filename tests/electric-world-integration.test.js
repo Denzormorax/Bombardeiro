@@ -13,7 +13,7 @@ test("Reino Elétrico é o Mundo 9 e possui dez fases, com chefe exclusivo na fa
 });
 test("as dez esferas PNG transparentes estão ligadas ao mundo e têm oito quadros",()=>{
  assert.equal(world.destructibleBlock.type,"animated_transparent_electric_orb");
- assert.equal(world.destructibleBlock.frames,8);assert.equal(world.destructibleBlock.columns,4);assert.equal(world.destructibleBlock.rows,2);
+ assert.equal(world.destructibleBlock.frames,12);assert.equal(world.destructibleBlock.columns,4);assert.equal(world.destructibleBlock.rows,3);
  assert.equal(world.destructibleBlock.transparentBackground,true);
  assert.equal(world.destructibleBlock.animation.continuous,true);
  for(const asset of world.destructibleBlock.phaseAssets)assert.equal(fs.existsSync(path.join(root,asset)),true,asset);
@@ -36,7 +36,7 @@ test("o mundo tem painel próprio, progresso separado e entra na ordem como nono
 });
 test("as esferas e os blocos indestrutíveis são desenhados em camada cacheada antes dos personagens",()=>{
  assert.match(html,/function drawElectricBlocks\(\)/);
- assert.match(html,/electricBlockCacheTime>=1\/18/);
+ assert.match(html,/electricBlockCacheTime>=1\/24/);
  assert.match(html,/layer\.drawImage\(image,sx,sy,256,256/);
  assert.match(html,/if\(currentWorld==="electric"\)drawElectricBlocks\(\)/);
  assert.match(html,/function buildElectricIndestructibleSprite\(stage\)/);
