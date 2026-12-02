@@ -24,4 +24,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add design-previews/electric-kingdom/destructible/*.png
           git diff --cached --quiet || git commit -m "Gera orbes eletricos transparentes para as dez fases"
+          git pull --rebase origin main
           git push
