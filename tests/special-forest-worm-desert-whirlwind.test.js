@@ -103,7 +103,7 @@ test("inimigos especiais recebem dano individual e permanecem na contagem de ini
 });
 
 test("a floresta reserva espaço para o grupo de minhocas sem aumentar o total de inimigos", () => {
-  assert.match(game, /const baseEnemyCount=4\+Math\.floor\(Math\.random\(\)\*3\)/);
+  assert.match(game, /const baseEnemyCount=currentWorld==="electric"&&level===10\?0:4\+Math\.floor\(Math\.random\(\)\*3\)/);
   assert.match(game, /currentWorld==="forest"&&level>=4&&level<=9\?Math\.max\(2,baseEnemyCount-2\):baseEnemyCount/);
 });
 
