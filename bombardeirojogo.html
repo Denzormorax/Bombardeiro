@@ -24175,18 +24175,26 @@ function buildElectricOrbGlowSprite(stage,frame,variant){
  spriteCtx.globalAlpha=.72+.28*slow;spriteCtx.drawImage(base.aura,0,0,TILE,TILE);
  spriteCtx.globalAlpha=.9;spriteCtx.drawImage(base.rim,0,0,TILE,TILE);
  spriteCtx.globalAlpha=.65+.35*slow;spriteCtx.strokeStyle="#ffffff";spriteCtx.lineWidth=1.25;spriteCtx.beginPath();spriteCtx.arc(cx,cy,TILE*.415,-Math.PI*.82,Math.PI*.78);spriteCtx.stroke();
- // Três descargas ramificadas pré-renderizadas por quadro; continuam animadas sem reconstrução por esfera.
+ // Três raios centrais brancos, com núcleo luminoso e ramificações em zigue-zague.
+ // O ângulo muda a cada quadro do spritesheet: os raios giram continuamente como descargas vivas.
  for(let bolt=0;bolt<3;bolt++){
-  const phase=cycle*((1.15+bolt*.13)/(4*Math.PI))+seed*.43+bolt*2.1,dir=bolt*2.094+seed*.017;
-  const reach=TILE*(.17+.07*Math.sin(phase*.7)),sx=cx-Math.cos(dir)*reach,sy=cy-Math.sin(dir)*reach;
-  spriteCtx.globalAlpha=.72+.28*fast;spriteCtx.strokeStyle=colors[(bolt+Math.floor(frame/3)+variant)%colors.length];spriteCtx.lineWidth=1.8;
-  spriteCtx.beginPath();spriteCtx.moveTo(sx,sy);
-  for(let seg=1;seg<=4;seg++){
-   const t=seg/4,side=Math.sin(phase+seg*2.4)*TILE*.075;
-   spriteCtx.lineTo(cx+Math.cos(dir+Math.PI/2)*side*t,cy+Math.sin(dir+Math.PI/2)*side*t);
+  const angle=cycle*.22+seed*.31+bolt*(Math.PI*2/3),dx=Math.cos(angle),dy=Math.sin(angle),px=-dy,py=dx;
+  const phase=cycle*1.7+seed*.53+bolt*2.13;
+  const points=[];
+  for(let seg=0;seg<=5;seg++){
+   const t=seg/5,r=TILE*(.025+t*(.155+.018*Math.sin(phase)));
+   const zig=seg===0||seg===5?0:Math.sin(phase+seg*2.35)*TILE*.027;
+   points.push([cx+dx*r+px*zig,cy+dy*r+py*zig]);
   }
-  spriteCtx.stroke();spriteCtx.globalAlpha=.9;spriteCtx.strokeStyle="#ffffff";spriteCtx.lineWidth=.65;spriteCtx.stroke();
- }
+  spriteCtx.globalAlpha=.72+.28*fast;spriteCtx.strokeStyle=colors[(bolt+Math.floor(frame/3)+variant)%colors.length];spriteCtx.lineWidth=2.5;spriteCtx.lineJoin="round";spriteCtx.lineCap="round";
+  spriteCtx.beginPath();spriteCtx.moveTo(points[0][0],points[0][1]);
+  for(let seg=1;seg<points.length;seg++)spriteCtx.lineTo(points[seg][0],points[seg][1]);
+  spriteCtx.stroke();
+  spriteCtx.globalAlpha=.96;spriteCtx.strokeStyle="#ffffff";spriteCtx.lineWidth=1.05;
+  spriteCtx.beginPath();spriteCtx.moveTo(points[0][0],points[0][1]);
+  for(let seg=1;seg<points.length;seg++)spriteCtx.lineTo(points[seg][0],points[seg][1]);
+  spriteCtx.stroke();
+ } 
  // Nove pontos prismáticos são preservados no sprite, com pulsação e rotação por quadro.
  for(let i=0;i<9;i++){
   const angle=i*Math.PI*2/9-cycle*.00796+seed*.09,bx=cx+Math.cos(angle)*TILE*.365,by=cy+Math.sin(angle)*TILE*.365;
