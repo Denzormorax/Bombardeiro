@@ -80,22 +80,22 @@ test("contato com fogo dos Templos reutiliza dois conjuntos e não aloca Set nos
 
 test("brilhos elétricos são pré-renderizados em cache por quadro e reutilizados sem perder animação",()=>{
  const glowStart=html.indexOf("function drawElectricOrbFestiveGlow");
- const glowEnd=html.indexOf("\\nfunction drawElectricBlocks",glowStart);
+ const glowEnd=html.indexOf("\nfunction drawElectricBlocks",glowStart);
  const spriteStart=html.indexOf("function buildElectricOrbGlowSprite");
- const spriteEnd=html.indexOf("\\nfunction drawElectricOrbFestiveGlow",spriteStart);
+ const spriteEnd=html.indexOf("\nfunction drawElectricOrbFestiveGlow",spriteStart);
  assert.ok(glowStart>=0&&glowEnd>glowStart&&spriteStart>=0&&spriteEnd>spriteStart);
  const glow=html.slice(glowStart,glowEnd),sprite=html.slice(spriteStart,spriteEnd);
- assert.match(html,/electricOrbGlowBaseSprites=Array\\(10\\)\\.fill\\(null\\)/);
- assert.match(html,/electricOrbGlowSpriteCache=Array\\.from\\(\\{length:10\\},\\(\\)=>Array\\(48\\)\\.fill\\(null\\)\\)/);
- assert.match(html,/function buildElectricOrbGlowBase\\(stage\\)/);
- assert.match(sprite,/buildElectricOrbGlowBase\\(stage\\)/);
- assert.match(sprite,/spriteCtx\\.drawImage\\(base\\.aura/);
- assert.match(sprite,/spriteCtx\\.drawImage\\(base\\.rim/);
- assert.match(glow,/buildElectricOrbGlowSprite\\(stage,frame,variant\\)/);
- assert.match(glow,/layer\\.drawImage\\(sprite,px,py,TILE,TILE\\)/);
- assert.doesNotMatch(glow,/createRadialGradient|createLinearGradient|beginPath|arc\\(/);
- assert.match(sprite,/for\\(let bolt=0;bolt<3;bolt\\+\\+\\)/);
- assert.match(sprite,/for\\(let i=0;i<9;i\\+\\+\\)/);
+ assert.match(html,/electricOrbGlowBaseSprites=Array\(10\)\.fill\(null\)/);
+ assert.match(html,/electricOrbGlowSpriteCache=Array\.from\(\{length:10\},\(\)=>Array\(48\)\.fill\(null\)\)/);
+ assert.match(html,/function buildElectricOrbGlowBase\(stage\)/);
+ assert.match(sprite,/buildElectricOrbGlowBase\(stage\)/);
+ assert.match(sprite,/spriteCtx\.drawImage\(base\.aura/);
+ assert.match(sprite,/spriteCtx\.drawImage\(base\.rim/);
+ assert.match(glow,/buildElectricOrbGlowSprite\(stage,frame,variant\)/);
+ assert.match(glow,/layer\.drawImage\(sprite,px,py,TILE,TILE\)/);
+ assert.doesNotMatch(glow,/createRadialGradient|createLinearGradient|beginPath|arc\(/);
+ assert.match(sprite,/for\(let bolt=0;bolt<3;bolt\+\+\)/);
+ assert.match(sprite,/for\(let i=0;i<9;i\+\+\)/);
 });
 test("assinatura dos blocos em chamas evita Set, ordenação e strings temporárias a cada desenho",()=>{
  const start=html.indexOf("function drawElectricBlocks()");
