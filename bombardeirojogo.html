@@ -24314,7 +24314,7 @@ startGame=function(n=1){
 };
 updateHUD=function(){hudBeforeElectric();if(currentWorld==="electric"){$("level").textContent=worldLevelNumber();$("forestThemeName").textContent=currentForestTheme().name}};
 gameOver=function(win){overBeforeElectric(win);if(currentWorld==="electric")$("endText").textContent=win?"Parabéns! Você completou as 10 fases do Reino Elétrico! Pontuação: "+score+" -- Moedas: "+coins:"Pontuação: "+score+" -- Fase: "+worldLevelNumber()+" -- Moedas: "+coins};
-newLevel=function(preservePowerUps=false){newLevelBeforeElectric(preservePowerUps);electricBlockCacheTime=-1};
+newLevel=function(preservePowerUps=false){newLevelBeforeElectric(preservePowerUps);electricBlockCacheTime=-1;electricOrbCacheTime=-1};
 drawEnemy=function(e){
  if(currentWorld!=="electric")return drawEnemyBeforeElectric(e);
  drawEnemyBeforeElectric(e);
