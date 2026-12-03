@@ -24111,7 +24111,7 @@ function prepareElectricPhaseAssets(stage){
  stage=Math.max(0,Math.min(9,stage|0));
  return loadElectricOrb(stage).then(image=>{
   if(currentWorld==="electric"){electricBlockCacheTime=-1;electricOrbCacheTime=-1}
-  for(let i=0;i<10;i++)if(i!==stage&&i!==stage-1){electricOrbImages[i]=null;electricOrbPromises[i]=null}
+  for(let i=0;i<10;i++)if(i!==stage&&i!==stage-1){electricOrbImages[i]=null;electricOrbPromises[i]=null;electricOrbGlowSpriteCache[i].fill(null)}
   return !!(image&&image.naturalWidth);
  });
 }
@@ -24122,6 +24122,7 @@ const electricOrbCtx=electricOrbCanvas.getContext("2d");
 let electricBlockCacheTime=-1,electricBlockCacheStage=-1,electricBlockCacheMap=null,electricBlockCacheDestructibles=-1,electricBlockCacheIndestructibles=-1;
 let electricOrbCacheTime=-1,electricOrbCacheStage=-1,electricOrbCacheMap=null,electricOrbCacheFrame=-1,electricOrbCacheBurningSignature="";
 const electricIndestructibleSprites=Array(10).fill(null),electricBurningCells=new Set(),electricOrbGlowBaseSprites=Array(10).fill(null);
+const electricOrbGlowSpriteCache=Array.from({length:10},()=>Array(48).fill(null));
 let electricBurningSignature=0,electricBurningCount=-1;
 let electricBlockCacheBurningSignature="";
 function buildElectricIndestructibleSprite(stage){
@@ -24157,36 +24158,44 @@ function buildElectricOrbGlowBase(stage){
  rimCtx.strokeStyle=rim;rimCtx.lineWidth=3.8;rimCtx.beginPath();rimCtx.arc(center,center,size*.447,0,Math.PI*2);rimCtx.stroke();rimCtx.restore();
  const result={aura:auraCanvas,rim:rimCanvas};electricOrbGlowBaseSprites[stage]=result;return result;
 }
-function drawElectricOrbFestiveGlow(layer,px,py,stage,tile){
- const colors=ELECTRIC_SPECTRUM[stage],cx=px+TILE*.5,cy=py+TILE*.5,seed=tile.x*7+tile.y*13+stage*3;
- const slow=.5+.5*Math.sin(gameClock*.82+seed*.37),fast=.5+.5*Math.sin(gameClock*2.05+seed*.61);
- layer.save();layer.beginPath();layer.arc(cx,cy,TILE*.485,0,Math.PI*2);layer.clip();
- layer.globalCompositeOperation="lighter";
+function buildElectricOrbGlowSprite(stage,frame,variant){
+ const cache=electricOrbGlowSpriteCache[stage],cacheIndex=frame*4+variant;
+ if(cache[cacheIndex])return cache[cacheIndex];
+ const colors=ELECTRIC_SPECTRUM[stage],seed=variant*7+stage*3,cycle=frame/12*Math.PI*2;
+ const canvas=document.createElement("canvas");canvas.width=TILE;canvas.height=TILE;
+ const spriteCtx=canvas.getContext("2d"),cx=TILE*.5,cy=TILE*.5;
+ spriteCtx.save();spriteCtx.beginPath();spriteCtx.arc(cx,cy,TILE*.485,0,Math.PI*2);spriteCtx.clip();
+ spriteCtx.globalCompositeOperation="lighter";
  const base=buildElectricOrbGlowBase(stage);
- layer.globalAlpha=.72+.28*slow;layer.drawImage(base.aura,px,py,TILE,TILE);
- layer.globalAlpha=.9;layer.drawImage(base.rim,px,py,TILE,TILE);
- layer.globalAlpha=.65+.35*slow;layer.strokeStyle="#ffffff";layer.lineWidth=1.25;layer.beginPath();layer.arc(cx,cy,TILE*.415,-Math.PI*.82,Math.PI*.78);layer.stroke();
- // Descargas ramificadas procedurais: existem em todas as fases, mesmo se a folha PNG variar.
+ const slow=.5+.5*Math.sin(cycle*.065+seed*.37),fast=.5+.5*Math.sin(cycle*.163+seed*.61);
+ spriteCtx.globalAlpha=.72+.28*slow;spriteCtx.drawImage(base.aura,0,0,TILE,TILE);
+ spriteCtx.globalAlpha=.9;spriteCtx.drawImage(base.rim,0,0,TILE,TILE);
+ spriteCtx.globalAlpha=.65+.35*slow;spriteCtx.strokeStyle="#ffffff";spriteCtx.lineWidth=1.25;spriteCtx.beginPath();spriteCtx.arc(cx,cy,TILE*.415,-Math.PI*.82,Math.PI*.78);spriteCtx.stroke();
+ // Três descargas ramificadas pré-renderizadas por quadro; continuam animadas sem reconstrução por esfera.
  for(let bolt=0;bolt<3;bolt++){
-  const phase=gameClock*(1.15+bolt*.13)+seed*.43+bolt*2.1,dir=bolt*2.094+seed*.017;
+  const phase=cycle*((1.15+bolt*.13)/(4*Math.PI))+seed*.43+bolt*2.1,dir=bolt*2.094+seed*.017;
   const reach=TILE*(.17+.07*Math.sin(phase*.7)),sx=cx-Math.cos(dir)*reach,sy=cy-Math.sin(dir)*reach;
-  layer.globalAlpha=.72+.28*fast;layer.strokeStyle=colors[(bolt+Math.floor(gameClock*.55))%colors.length];layer.lineWidth=1.8;
-  layer.beginPath();layer.moveTo(sx,sy);
+  spriteCtx.globalAlpha=.72+.28*fast;spriteCtx.strokeStyle=colors[(bolt+Math.floor(frame/3)+variant)%colors.length];spriteCtx.lineWidth=1.8;
+  spriteCtx.beginPath();spriteCtx.moveTo(sx,sy);
   for(let seg=1;seg<=4;seg++){
    const t=seg/4,side=Math.sin(phase+seg*2.4)*TILE*.075;
-   layer.lineTo(cx+Math.cos(dir+Math.PI/2)*side*t,cy+Math.sin(dir+Math.PI/2)*side*t);
+   spriteCtx.lineTo(cx+Math.cos(dir+Math.PI/2)*side*t,cy+Math.sin(dir+Math.PI/2)*side*t);
   }
-  layer.stroke();
-  layer.globalAlpha=.9;layer.strokeStyle="#ffffff";layer.lineWidth=.65;layer.stroke();
+  spriteCtx.stroke();spriteCtx.globalAlpha=.9;spriteCtx.strokeStyle="#ffffff";spriteCtx.lineWidth=.65;spriteCtx.stroke();
  }
- // Nove pontos de luz multicoloridos, com alternância gradual e brilho intenso.
+ // Nove pontos prismáticos são preservados no sprite, com pulsação e rotação por quadro.
  for(let i=0;i<9;i++){
-  const angle=i*Math.PI*2/9-gameClock*.10+seed*.09,bx=cx+Math.cos(angle)*TILE*.365,by=cy+Math.sin(angle)*TILE*.365;
-  const color=colors[(i+Math.floor(gameClock*.62)+seed)%colors.length],twinkle=.18+.82*(.5+.5*Math.sin(gameClock*2.35+i*1.51+seed*.23));
-  layer.globalAlpha=.32+.68*twinkle;layer.fillStyle=color;layer.beginPath();layer.arc(bx,by,4.1,0,Math.PI*2);layer.fill();
-  layer.globalAlpha=.88;layer.fillStyle="#ffffff";layer.beginPath();layer.arc(bx,by,1.35,0,Math.PI*2);layer.fill();
+  const angle=i*Math.PI*2/9-cycle*.00796+seed*.09,bx=cx+Math.cos(angle)*TILE*.365,by=cy+Math.sin(angle)*TILE*.365;
+  const color=colors[(i+Math.floor(frame/3)+seed)%colors.length],twinkle=.18+.82*(.5+.5*Math.sin(cycle*.187+i*1.51+seed*.23));
+  spriteCtx.globalAlpha=.32+.68*twinkle;spriteCtx.fillStyle=color;spriteCtx.beginPath();spriteCtx.arc(bx,by,4.1,0,Math.PI*2);spriteCtx.fill();
+  spriteCtx.globalAlpha=.88;spriteCtx.fillStyle="#ffffff";spriteCtx.beginPath();spriteCtx.arc(bx,by,1.35,0,Math.PI*2);spriteCtx.fill();
  }
- layer.restore();
+ spriteCtx.restore();cache[cacheIndex]=canvas;return canvas;
+}
+function drawElectricOrbFestiveGlow(layer,px,py,stage,tile){
+ const frame=Math.floor(gameClock*24)%12,variant=(tile.x*7+tile.y*13+stage*3)&3;
+ const sprite=buildElectricOrbGlowSprite(stage,frame,variant);
+ if(sprite)layer.drawImage(sprite,px,py,TILE,TILE);
 }
 function drawElectricBlocks(){
  if(currentWorld!=="electric")return;
