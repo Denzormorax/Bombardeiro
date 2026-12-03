@@ -41,3 +41,14 @@ test("as esferas e os blocos indestrutíveis são desenhados em camada cacheada 
  assert.match(html,/if\(currentWorld==="electric"\)drawElectricBlocks\(\)/);
  assert.match(html,/function buildElectricIndestructibleSprite\(stage\)/);
 });
+
+test("as dez fases elétricas usam paletas prismáticas multicoloridas e pulsação lenta otimizada",()=>{
+ assert.equal(world.visualDirection.phaseColorMix.length,10);
+ assert.equal(world.visualDirection.lighting.bloom.includes("Pulsação lenta"),true);
+ assert.equal(world.visualDirection.lighting.performance.includes("shadowBlur"),true);
+ assert.ok(world.phases.every(p=>p.secondaryColors.length>=5));
+ assert.match(html,/const ELECTRIC_SPECTRUM=/);
+ assert.match(html,/Math\.sin\(gameClock\*\.72\)/);
+ assert.match(html,/createRadialGradient/);
+ assert.doesNotMatch(html,/shadowBlur/);
+});
