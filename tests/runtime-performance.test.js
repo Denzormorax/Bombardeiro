@@ -77,3 +77,27 @@ test("contato com fogo dos Templos reutiliza dois conjuntos e não aloca Set nos
  assert.match(contact,/active\.clear\(\)/);
  assert.doesNotMatch(contact,/entity\._templeGrassFireContacts=new Set/);
 });
+
+test("brilhos elétricos pré-renderizam gradientes por fase e reaproveitam sprites sem perder animação",()=>{
+ const start=html.indexOf("function drawElectricOrbFestiveGlow");
+ const end=html.indexOf("\\nfunction drawElectricBlocks",start);
+ assert.ok(start>=0&&end>start);
+ const glow=html.slice(start,end);
+ assert.match(html,/electricOrbGlowBaseSprites=Array\\(10\\)\\.fill\\(null\\)/);
+ assert.match(html,/function buildElectricOrbGlowBase\\(stage\\)/);
+ assert.match(glow,/buildElectricOrbGlowBase\\(stage\\)/);
+ assert.match(glow,/layer\\.drawImage\\(base\\.aura/);
+ assert.match(glow,/layer\\.drawImage\\(base\\.rim/);
+ assert.doesNotMatch(glow,/createRadialGradient|createLinearGradient/);
+ assert.match(glow,/for\\(let bolt=0;bolt<3;bolt\\+\\+\\)/);
+ assert.match(glow,/for\\(let i=0;i<9;i\\+\\+\\)/);
+});
+test("assinatura dos blocos em chamas evita Set, ordenação e strings temporárias a cada desenho",()=>{
+ const start=html.indexOf("function drawElectricBlocks()");
+ const end=html.indexOf("\\nconst themeBeforeElectric",start);
+ assert.ok(start>=0&&end>start);
+ const draw=html.slice(start,end);
+ assert.match(draw,/Math\\.imul\\(burningSignature,16777619\\)/);
+ assert.match(draw,/if\\(burningSignature!==electricBurningSignature\\|\\|burningCrates\\.length!==electricBurningCount\\)/);
+ assert.doesNotMatch(draw,/Array\\.from\\(electricBurningCells\\)|\\.sort\\(|\\.join\\(/);
+});

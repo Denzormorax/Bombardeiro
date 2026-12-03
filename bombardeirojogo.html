@@ -24119,7 +24119,8 @@ const electricOrbCanvas=document.createElement("canvas");electricOrbCanvas.width
 const electricOrbCtx=electricOrbCanvas.getContext("2d");
 let electricBlockCacheTime=-1,electricBlockCacheStage=-1,electricBlockCacheMap=null,electricBlockCacheDestructibles=-1,electricBlockCacheIndestructibles=-1;
 let electricOrbCacheTime=-1,electricOrbCacheStage=-1,electricOrbCacheMap=null,electricOrbCacheFrame=-1,electricOrbCacheBurningSignature="";
-const electricIndestructibleSprites=Array(10).fill(null),electricBurningCells=new Set();
+const electricIndestructibleSprites=Array(10).fill(null),electricBurningCells=new Set(),electricOrbGlowBaseSprites=Array(10).fill(null);
+let electricBurningSignature=0,electricBurningCount=-1;
 let electricBlockCacheBurningSignature="";
 function buildElectricIndestructibleSprite(stage){
  if(electricIndestructibleSprites[stage])return electricIndestructibleSprites[stage];
@@ -24135,17 +24136,33 @@ function buildElectricIndestructibleSprite(stage){
  q.fillStyle=t.spark;for(const p of [[13,13],[51,13],[13,51],[51,51]]){q.beginPath();q.arc(p[0],p[1],2,0,Math.PI*2);q.fill()}
  electricIndestructibleSprites[stage]=c;return c;
 }
+function buildElectricOrbGlowBase(stage){
+ if(electricOrbGlowBaseSprites[stage])return electricOrbGlowBaseSprites[stage];
+ const colors=ELECTRIC_SPECTRUM[stage],size=TILE,center=size*.5;
+ const auraCanvas=document.createElement("canvas");auraCanvas.width=size;auraCanvas.height=size;
+ const auraCtx=auraCanvas.getContext("2d");
+ auraCtx.save();auraCtx.beginPath();auraCtx.arc(center,center,size*.485,0,Math.PI*2);auraCtx.clip();
+ auraCtx.globalCompositeOperation="lighter";
+ const aura=auraCtx.createRadialGradient(center,center,size*.08,center,center,size*.49);
+ aura.addColorStop(0,colors[0]+"66");aura.addColorStop(.48,colors[2]+"48");aura.addColorStop(.78,colors[1]+"30");aura.addColorStop(1,"#00000000");
+ auraCtx.fillStyle=aura;auraCtx.fillRect(0,0,size,size);auraCtx.restore();
+ const rimCanvas=document.createElement("canvas");rimCanvas.width=size;rimCanvas.height=size;
+ const rimCtx=rimCanvas.getContext("2d");
+ rimCtx.save();rimCtx.beginPath();rimCtx.arc(center,center,size*.485,0,Math.PI*2);rimCtx.clip();
+ rimCtx.globalCompositeOperation="lighter";
+ const rim=rimCtx.createLinearGradient(0,0,size,size);
+ rim.addColorStop(0,colors[0]);rim.addColorStop(.18,colors[2]);rim.addColorStop(.36,colors[4]);rim.addColorStop(.54,colors[1]);rim.addColorStop(.72,colors[3]);rim.addColorStop(1,colors[0]);
+ rimCtx.strokeStyle=rim;rimCtx.lineWidth=3.8;rimCtx.beginPath();rimCtx.arc(center,center,size*.447,0,Math.PI*2);rimCtx.stroke();rimCtx.restore();
+ const result={aura:auraCanvas,rim:rimCanvas};electricOrbGlowBaseSprites[stage]=result;return result;
+}
 function drawElectricOrbFestiveGlow(layer,px,py,stage,tile){
  const colors=ELECTRIC_SPECTRUM[stage],cx=px+TILE*.5,cy=py+TILE*.5,seed=tile.x*7+tile.y*13+stage*3;
  const slow=.5+.5*Math.sin(gameClock*.82+seed*.37),fast=.5+.5*Math.sin(gameClock*2.05+seed*.61);
  layer.save();layer.beginPath();layer.arc(cx,cy,TILE*.485,0,Math.PI*2);layer.clip();
  layer.globalCompositeOperation="lighter";
- const aura=layer.createRadialGradient(cx,cy,TILE*.08,cx,cy,TILE*.49);
- aura.addColorStop(0,colors[0]+"66");aura.addColorStop(.48,colors[2]+"48");aura.addColorStop(.78,colors[1]+"30");aura.addColorStop(1,"#00000000");
- layer.globalAlpha=.72+.28*slow;layer.fillStyle=aura;layer.fillRect(px,py,TILE,TILE);
- const rim=layer.createLinearGradient(px,py,px+TILE,py+TILE);
- rim.addColorStop(0,colors[0]);rim.addColorStop(.18,colors[2]);rim.addColorStop(.36,colors[4]);rim.addColorStop(.54,colors[1]);rim.addColorStop(.72,colors[3]);rim.addColorStop(1,colors[0]);
- layer.globalAlpha=.9;layer.strokeStyle=rim;layer.lineWidth=3.8;layer.beginPath();layer.arc(cx,cy,TILE*.447,0,Math.PI*2);layer.stroke();
+ const base=buildElectricOrbGlowBase(stage);
+ layer.globalAlpha=.72+.28*slow;layer.drawImage(base.aura,px,py,TILE,TILE);
+ layer.globalAlpha=.9;layer.drawImage(base.rim,px,py,TILE,TILE);
  layer.globalAlpha=.65+.35*slow;layer.strokeStyle="#ffffff";layer.lineWidth=1.25;layer.beginPath();layer.arc(cx,cy,TILE*.415,-Math.PI*.82,Math.PI*.78);layer.stroke();
  // Descargas ramificadas procedurais: existem em todas as fases, mesmo se a folha PNG variar.
  for(let bolt=0;bolt<3;bolt++){
@@ -24172,8 +24189,13 @@ function drawElectricOrbFestiveGlow(layer,px,py,stage,tile){
 function drawElectricBlocks(){
  if(currentWorld!=="electric")return;
  const stage=electricThemeIndex(),image=electricOrbImages[stage],staticLayer=electricBlockCtx,orbLayer=electricOrbCtx;
- electricBurningCells.clear();for(const crate of burningCrates)electricBurningCells.add(crate.y*COLS+crate.x);
- const burningSignature=Array.from(electricBurningCells).sort((a,b)=>a-b).join(",");
+ let burningSignature=2166136261;
+ for(const crate of burningCrates){const cell=crate.y*COLS+crate.x;burningSignature^=cell+1;burningSignature=Math.imul(burningSignature,16777619)}
+ burningSignature^=burningCrates.length;burningSignature>>>=0;
+ if(burningSignature!==electricBurningSignature||burningCrates.length!==electricBurningCount){
+  electricBurningCells.clear();for(const crate of burningCrates)electricBurningCells.add(crate.y*COLS+crate.x);
+  electricBurningSignature=burningSignature;electricBurningCount=burningCrates.length;
+ }
  const staticStale=electricBlockCacheTime<0||electricBlockCacheStage!==stage||electricBlockCacheMap!==map||electricBlockCacheDestructibles!==destructibleTilePositions.length||electricBlockCacheIndestructibles!==indestructibleTilePositions.length;
  if(staticStale){
   staticLayer.clearRect(0,0,W,H);
