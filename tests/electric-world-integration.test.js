@@ -36,7 +36,7 @@ test("o mundo tem painel próprio, progresso separado e entra na ordem como nono
 });
 test("as esferas e os blocos indestrutíveis são desenhados em camada cacheada antes dos personagens",()=>{
  assert.match(html,/function drawElectricBlocks\(\)/);
- assert.match(html,/electricOrbCacheTime>=0/);
+ assert.match(html,/electricOrbCacheTime<0\|\|gameClock<electricOrbCacheTime\|\|gameClock-electricOrbCacheTime>=1\/24/);
  assert.match(html,/orbLayer\.drawImage\(image,sx,sy,256,256/);
  assert.match(html,/if\(currentWorld==="electric"\)drawElectricBlocks\(\)/);
  assert.match(html,/function buildElectricIndestructibleSprite\(stage\)/);
