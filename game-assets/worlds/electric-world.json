@@ -33,14 +33,16 @@
     "frameRate": 24,
     "transparentBackground": true,
     "animation": {
-      "type": "continuous_multi_branch_lightning",
-      "inside": "Many medium-sized bright branching lightning bolts cross the center, move rapidly, and change position at 24 frames per second.",
-      "outside": "A luminous color-matched rim and electric corona pulse continuously without turning fully off.",
+      "type": "contained_internal_lightning_and_prismatic_festive_lights",
+      "inside": "Keep all branching lightning completely inside the circular glass sphere; no spikes, rays, or glow may protrude beyond the sphere silhouette.",
+      "outside": "No external lightning spikes. Use a very bright multicolor rim and seven small prism bulbs contained along the inner rim, twinkling with gradual fade in and fade out.",
+      "pulse": "Slow smooth brightness changes, alternating colors like festive Christmas lights; no abrupt flicker.",
       "frameRate": 24,
       "continuous": true
     },
     "sameGameplayAsExistingDestructibleBlocks": true,
-    "description": "Transparent glass energy sphere with a luminous outer corona and several bright branching lightning streams moving and crossing inside. One color per phase."
+    "description": "Transparent glass energy sphere with branching lightning streams moving entirely inside its circular silhouette. A brilliant multicolor inner rim and seven softly twinkling prism lights fade in and out in a slow festive rhythm. The visual treatment applies consistently to all ten phases.",
+    "performance": "Reuse the existing 12-frame sprite sheet and 24 Hz precomposed layer. Clip the sprite to the circular sphere; draw a small fixed number of simple ring strokes and seven deterministic light dots per sphere. No shadowBlur, filters, per-frame allocations, or particles."
   },
   "enemyRoster": {
     "source": "common_world_1",
