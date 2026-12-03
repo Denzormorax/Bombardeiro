@@ -18353,6 +18353,8 @@ function drawEnemy(e){
  
  
  
+ 
+ 
  const px=ox+e.x*TILE,py=oy+e.y*TILE,isDying=!e.alive,deathProgress=isDying?1-Math.max(0,e.deathTimer||0)/ENEMY_DEATH_TIME:0;
  if(e.isMushroom&&(e.burrowing||e.emergeTimer>0)){
   const progress=e.burrowing?1-Math.max(0,e.burrowTimer)/(e.burrowDuration||.72):1-Math.max(0,e.emergeTimer)/.28;
