@@ -36,7 +36,7 @@ test("o mundo tem painel próprio, progresso separado e entra na ordem como nono
 });
 test("as esferas e os blocos indestrutíveis são desenhados em camada cacheada antes dos personagens",()=>{
  assert.match(html,/function drawElectricBlocks\(\)/);
- assert.match(html,/electricOrbCacheTime<0\|\|gameClock<electricOrbCacheTime\|\|gameClock-electricOrbCacheTime>=1\/24/);
+ assert.match(html,/electricOrbCacheTime<0\|\|electricOrbCacheStage!==stage\|\|electricOrbCacheMap!==map\|\|electricOrbCacheFrame!==frame\|\|electricOrbCacheBurningSignature!==burningSignature/);
  assert.match(html,/orbLayer\.drawImage\(image,sx,sy,256,256/);
  assert.match(html,/if\(currentWorld==="electric"\)drawElectricBlocks\(\)/);
  assert.match(html,/function buildElectricIndestructibleSprite\(stage\)/);
@@ -70,7 +70,7 @@ test("efeitos internos e contorno prismático são gerados para todas as dez fas
  assert.match(html,/for\(let i=0;i<9;i\+\+\)/);
  assert.match(html,/electricOrbCacheStage!==stage/);
  assert.match(html,/electricOrbCacheTime=-1/);
- assert.match(html,/newLevelBeforeElectric\(preservePowerUps\);electricBlockCacheTime=-1;electricOrbCacheTime=-1/);
+ assert.match(html,/newLevelBeforeElectric\(preservePowerUps\);electricBlockCacheTime=-1;electricOrbCacheTime=-1/);\n assert.match(html,/if\(currentWorld==="electric"\)\{electricBlockCacheTime=-1;electricOrbCacheTime=-1\}/);\n assert.doesNotMatch(html,/gameClock-electricOrbCacheTime>=1\/24/);
  assert.equal(world.destructibleBlock.phaseAssets.length,10);
  assert.ok(world.phases.every((phase,index)=>world.destructibleBlock.phaseAssets[index].includes(String(index+1).padStart(2,"0"))));
 });
