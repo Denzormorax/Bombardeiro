@@ -95,6 +95,8 @@ test("brilhos elétricos são pré-renderizados em cache por quadro e reutilizad
  assert.match(glow,/layer\.drawImage\(sprite,px,py,TILE,TILE\)/);
  assert.doesNotMatch(glow,/createRadialGradient|createLinearGradient|beginPath|arc\(/);
  assert.match(sprite,/for\(let bolt=0;bolt<3;bolt\+\+\)/);
+ assert.match(sprite,/const angle=cycle\*\.22\+seed\*\.31\+bolt\*\(Math\.PI\*2\/3\)/);
+ assert.match(sprite,/spriteCtx\.strokeStyle="#ffffff";spriteCtx\.lineWidth=1\.05/);
  assert.match(sprite,/for\(let i=0;i<9;i\+\+\)/);
 });
 test("assinatura dos blocos em chamas evita Set, ordenação e strings temporárias a cada desenho",()=>{
