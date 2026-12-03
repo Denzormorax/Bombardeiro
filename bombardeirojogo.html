@@ -18843,6 +18843,7 @@ function draw(){
  if(currentWorld==="ocean")drawOceanSeaweedBlocks();
  if(currentWorld==="ocean")drawOceanDestructibleBlocks();
  if(currentWorld==="electric")drawElectricBlocks();
+ if(currentWorld==="electric")drawElectricArenaBorder();
  if(currentWorld==="temples")drawTempleIndestructibleShadows();
  for(const puddle of waterPuddles)drawWaterPuddle(puddle);
  if(currentWorld==="temples")drawTempleGrassTufts();
@@ -24218,6 +24219,36 @@ function drawElectricOrbFestiveGlow(layer,px,py,stage,tile){
  const frame=Math.floor(gameClock*24)%12,variant=(tile.x*7+tile.y*13+stage*3)&3;
  const sprite=buildElectricOrbGlowSprite(stage,frame,variant);
  if(sprite)layer.drawImage(sprite,px,py,TILE,TILE);
+}
+/* BORDA ELÉTRICA DA ARENA — uma linha contínua percorre os quatro lados em todas as 10 fases.
+   Geometria calculada em poucos segmentos por quadro; sem partículas, filtros ou shadowBlur. */
+function drawElectricArenaBorder(){
+ if(currentWorld!=="electric")return;
+ const left=ox+1.5,top=oy+1.5,right=ox+COLS*TILE-1.5,bottom=oy+ROWS*TILE-1.5;
+ const width=right-left,height=bottom-top,step=12,travel=gameClock*18;
+ const points=[];
+ function edge(x1,y1,x2,y2,nx,ny,length,offset){
+  const count=Math.max(2,Math.ceil(length/step));
+  for(let i=0;i<=count;i++){
+   if(points.length&&i===0)continue;
+   const u=i/count,dist=offset+u*length;
+   const wave=Math.sin(dist*.075-travel)*2.8+Math.sin(dist*.19-travel*1.37)*1.25+Math.sin(dist*.41-travel*1.9)*.65;
+   points.push([x1+(x2-x1)*u+nx*wave,y1+(y2-y1)*u+ny*wave]);
+  }
+ }
+ edge(left,top,right,top,0,1,width,0);
+ edge(right,top,right,bottom,-1,0,height,width);
+ edge(right,bottom,left,bottom,0,-1,width,width+height);
+ edge(left,bottom,left,top,1,0,height,width*2+height);
+ if(points.length<4)return;
+ ctx.save();ctx.lineJoin="round";ctx.lineCap="round";
+ ctx.beginPath();ctx.moveTo(points[0][0],points[0][1]);
+ for(let i=1;i<points.length;i++)ctx.lineTo(points[i][0],points[i][1]);
+ ctx.closePath();
+ ctx.globalAlpha=.9;ctx.strokeStyle="#087cff";ctx.lineWidth=6;ctx.stroke();
+ ctx.globalAlpha=.95;ctx.strokeStyle="#39baff";ctx.lineWidth=3.2;ctx.stroke();
+ ctx.globalAlpha=1;ctx.strokeStyle="#f5fdff";ctx.lineWidth=1.35;ctx.stroke();
+ ctx.restore();
 }
 function drawElectricBlocks(){
  if(currentWorld!=="electric")return;
