@@ -24111,7 +24111,10 @@ function prepareElectricPhaseAssets(stage){
 }
 const electricBlockCanvas=document.createElement("canvas");electricBlockCanvas.width=W;electricBlockCanvas.height=H;
 const electricBlockCtx=electricBlockCanvas.getContext("2d");
+const electricOrbCanvas=document.createElement("canvas");electricOrbCanvas.width=W;electricOrbCanvas.height=H;
+const electricOrbCtx=electricOrbCanvas.getContext("2d");
 let electricBlockCacheTime=-1,electricBlockCacheStage=-1,electricBlockCacheMap=null,electricBlockCacheDestructibles=-1,electricBlockCacheIndestructibles=-1;
+let electricOrbCacheTime=-1,electricOrbCacheStage=-1,electricOrbCacheMap=null,electricOrbCacheFrame=-1,electricOrbCacheBurningSignature="";
 const electricIndestructibleSprites=Array(10).fill(null),electricBurningCells=new Set();
 let electricBlockCacheBurningSignature="";
 function buildElectricIndestructibleSprite(stage){
@@ -24129,67 +24132,81 @@ function buildElectricIndestructibleSprite(stage){
  electricIndestructibleSprites[stage]=c;return c;
 }
 function drawElectricOrbFestiveGlow(layer,px,py,stage,tile){
- const colors=ELECTRIC_SPECTRUM[stage],cx=px+TILE*.5,cy=py+TILE*.5;
- const seed=(tile.x*7+tile.y*13+stage*3),slow=.5+.5*Math.sin(gameClock*1.15+seed*.37);
- // Tudo é recortado pela silhueta circular: nenhum raio ou brilho ultrapassa a esfera.
- layer.save();layer.beginPath();layer.arc(cx,cy,TILE*.49,0,Math.PI*2);layer.clip();
- layer.globalCompositeOperation="screen";
- const aura=layer.createRadialGradient(cx,cy,2,cx,cy,TILE*.49);
- aura.addColorStop(0,colors[0]+"20");aura.addColorStop(.58,colors[1]+"18");aura.addColorStop(1,"#00000000");
- layer.globalAlpha=.55+.35*slow;layer.fillStyle=aura;layer.beginPath();layer.arc(cx,cy,TILE*.49,0,Math.PI*2);layer.fill();
- const rim=layer.createLinearGradient(cx-TILE*.45,cy-TILE*.35,cx+TILE*.45,cy+TILE*.35);
- rim.addColorStop(0,colors[0]);rim.addColorStop(.24,colors[2]);rim.addColorStop(.5,colors[4]);rim.addColorStop(.76,colors[1]);rim.addColorStop(1,colors[3]);
- layer.globalAlpha=.72+.28*slow;layer.strokeStyle=rim;layer.lineWidth=2.35;layer.beginPath();layer.arc(cx,cy,TILE*.445,0,Math.PI*2);layer.stroke();
- layer.globalAlpha=.38+.34*slow;layer.strokeStyle="#ffffff";layer.lineWidth=.8;layer.beginPath();layer.arc(cx,cy,TILE*.414,-Math.PI*.82,Math.PI*.76);layer.stroke();
- // Pequenas lâmpadas prismáticas alternam o brilho em ritmo lento, como pisca-pisca natalino.
- for(let i=0;i<7;i++){
-  const angle=(i/7)*Math.PI*2-gameClock*.12+seed*.11;
-  const bx=cx+Math.cos(angle)*TILE*.365,by=cy+Math.sin(angle)*TILE*.365;
-  const color=colors[(i+Math.floor(gameClock*.72)+seed)%colors.length];
-  const twinkle=.24+.76*(.5+.5*Math.sin(gameClock*2.15+i*1.73+seed*.29));
-  layer.globalAlpha=.18+.48*twinkle;layer.fillStyle=color;layer.beginPath();layer.arc(bx,by,3.1,0,Math.PI*2);layer.fill();
-  layer.globalAlpha=.58+.42*twinkle;layer.fillStyle="#ffffff";layer.beginPath();layer.arc(bx,by,1.05,0,Math.PI*2);layer.fill();
+ const colors=ELECTRIC_SPECTRUM[stage],cx=px+TILE*.5,cy=py+TILE*.5,seed=tile.x*7+tile.y*13+stage*3;
+ const slow=.5+.5*Math.sin(gameClock*.82+seed*.37),fast=.5+.5*Math.sin(gameClock*2.05+seed*.61);
+ layer.save();layer.beginPath();layer.arc(cx,cy,TILE*.485,0,Math.PI*2);layer.clip();
+ layer.globalCompositeOperation="lighter";
+ const aura=layer.createRadialGradient(cx,cy,TILE*.08,cx,cy,TILE*.49);
+ aura.addColorStop(0,colors[0]+"66");aura.addColorStop(.48,colors[2]+"48");aura.addColorStop(.78,colors[1]+"30");aura.addColorStop(1,"#00000000");
+ layer.globalAlpha=.72+.28*slow;layer.fillStyle=aura;layer.fillRect(px,py,TILE,TILE);
+ const rim=layer.createLinearGradient(px,py,px+TILE,py+TILE);
+ rim.addColorStop(0,colors[0]);rim.addColorStop(.18,colors[2]);rim.addColorStop(.36,colors[4]);rim.addColorStop(.54,colors[1]);rim.addColorStop(.72,colors[3]);rim.addColorStop(1,colors[0]);
+ layer.globalAlpha=.9;layer.strokeStyle=rim;layer.lineWidth=3.8;layer.beginPath();layer.arc(cx,cy,TILE*.447,0,Math.PI*2);layer.stroke();
+ layer.globalAlpha=.65+.35*slow;layer.strokeStyle="#ffffff";layer.lineWidth=1.25;layer.beginPath();layer.arc(cx,cy,TILE*.415,-Math.PI*.82,Math.PI*.78);layer.stroke();
+ // Descargas ramificadas procedurais: existem em todas as fases, mesmo se a folha PNG variar.
+ for(let bolt=0;bolt<3;bolt++){
+  const phase=gameClock*(1.15+bolt*.13)+seed*.43+bolt*2.1,dir=bolt*2.094+seed*.017;
+  const reach=TILE*(.17+.07*Math.sin(phase*.7)),sx=cx-Math.cos(dir)*reach,sy=cy-Math.sin(dir)*reach;
+  layer.globalAlpha=.72+.28*fast;layer.strokeStyle=colors[(bolt+Math.floor(gameClock*.55))%colors.length];layer.lineWidth=1.8;
+  layer.beginPath();layer.moveTo(sx,sy);
+  for(let seg=1;seg<=4;seg++){
+   const t=seg/4,side=Math.sin(phase+seg*2.4)*TILE*.075;
+   layer.lineTo(cx+Math.cos(dir+Math.PI/2)*side*t,cy+Math.sin(dir+Math.PI/2)*side*t);
+  }
+  layer.stroke();
+  layer.globalAlpha=.9;layer.strokeStyle="#ffffff";layer.lineWidth=.65;layer.stroke();
+ }
+ // Nove pontos de luz multicoloridos, com alternância gradual e brilho intenso.
+ for(let i=0;i<9;i++){
+  const angle=i*Math.PI*2/9-gameClock*.10+seed*.09,bx=cx+Math.cos(angle)*TILE*.365,by=cy+Math.sin(angle)*TILE*.365;
+  const color=colors[(i+Math.floor(gameClock*.62)+seed)%colors.length],twinkle=.18+.82*(.5+.5*Math.sin(gameClock*2.35+i*1.51+seed*.23));
+  layer.globalAlpha=.32+.68*twinkle;layer.fillStyle=color;layer.beginPath();layer.arc(bx,by,4.1,0,Math.PI*2);layer.fill();
+  layer.globalAlpha=.88;layer.fillStyle="#ffffff";layer.beginPath();layer.arc(bx,by,1.35,0,Math.PI*2);layer.fill();
  }
  layer.restore();
 }
 function drawElectricBlocks(){
  if(currentWorld!=="electric")return;
- const stage=electricThemeIndex(),image=electricOrbImages[stage],layer=electricBlockCtx;
+ const stage=electricThemeIndex(),image=electricOrbImages[stage],staticLayer=electricBlockCtx,orbLayer=electricOrbCtx;
  electricBurningCells.clear();for(const crate of burningCrates)electricBurningCells.add(crate.y*COLS+crate.x);
  const burningSignature=Array.from(electricBurningCells).sort((a,b)=>a-b).join(",");
- const stale=electricBlockCacheTime<0||gameClock<electricBlockCacheTime||gameClock-electricBlockCacheTime>=1/24||electricBlockCacheStage!==stage||electricBlockCacheMap!==map||electricBlockCacheDestructibles!==destructibleTilePositions.length||electricBlockCacheIndestructibles!==indestructibleTilePositions.length||electricBlockCacheBurningSignature!==burningSignature;
- if(stale){
-  layer.clearRect(0,0,W,H);
+ const staticStale=electricBlockCacheTime<0||electricBlockCacheStage!==stage||electricBlockCacheMap!==map||electricBlockCacheDestructibles!==destructibleTilePositions.length||electricBlockCacheIndestructibles!==indestructibleTilePositions.length;
+ if(staticStale){
+  staticLayer.clearRect(0,0,W,H);
   const metal=buildElectricIndestructibleSprite(stage);
-  for(const tile of indestructibleTilePositions)layer.drawImage(metal,ox+tile.x*TILE-3,oy+tile.y*TILE-3,TILE+6,TILE+6);
+  for(const tile of indestructibleTilePositions)staticLayer.drawImage(metal,ox+tile.x*TILE-3,oy+tile.y*TILE-3,TILE+6,TILE+6);
+  electricBlockCacheTime=gameClock;electricBlockCacheStage=stage;electricBlockCacheMap=map;
+  electricBlockCacheDestructibles=destructibleTilePositions.length;electricBlockCacheIndestructibles=indestructibleTilePositions.length;
+ }
+ const frame=Math.floor(gameClock*24)%12;
+ const orbStale=electricOrbCacheTime<0||gameClock<electricOrbCacheTime||gameClock-electricOrbCacheTime>=1/24||electricOrbCacheStage!==stage||electricOrbCacheMap!==map||electricOrbCacheFrame!==frame||electricOrbCacheBurningSignature!==burningSignature;
+ if(orbStale){
+  orbLayer.clearRect(0,0,W,H);
   if(image&&image.complete&&image.naturalWidth){
-   const frame=Math.floor(gameClock*24)%12,sx=(frame%4)*256,sy=Math.floor(frame/4)*256;
+   const sx=(frame%4)*256,sy=Math.floor(frame/4)*256;
    for(const tile of destructibleTilePositions){
     if(electricBurningCells.has(tile.y*COLS+tile.x))continue;
-    const px=ox+tile.x*TILE,py=oy+tile.y*TILE;
-    layer.save();layer.globalAlpha=.28;layer.fillStyle="#020a1b";layer.beginPath();layer.ellipse(px+TILE*.5,py+TILE*.86,TILE*.37,TILE*.105,0,0,Math.PI*2);layer.fill();layer.restore();
-    // Recorte circular aplicado somente ao sprite: mantém os raios internos e elimina as pontas externas.
-    layer.save();layer.beginPath();layer.arc(px+TILE*.5,py+TILE*.5,TILE*.49,0,Math.PI*2);layer.clip();
-    layer.drawImage(image,sx,sy,256,256,px-4,py-5,TILE+8,TILE+8);layer.restore();
-    drawElectricOrbFestiveGlow(layer,px,py,stage,tile);
+    const px=ox+tile.x*TILE,py=oy+tile.y*TILE,cx=px+TILE*.5,cy=py+TILE*.5;
+    orbLayer.save();orbLayer.globalAlpha=.28;orbLayer.fillStyle="#020a1b";orbLayer.beginPath();orbLayer.ellipse(cx,py+TILE*.86,TILE*.37,TILE*.105,0,0,Math.PI*2);orbLayer.fill();orbLayer.restore();
+    orbLayer.save();orbLayer.beginPath();orbLayer.arc(cx,cy,TILE*.49,0,Math.PI*2);orbLayer.clip();
+    orbLayer.drawImage(image,sx,sy,256,256,px-4,py-5,TILE+8,TILE+8);orbLayer.restore();
+    drawElectricOrbFestiveGlow(orbLayer,px,py,stage,tile);
    }
   }else{
    const t=electricThemes[stage];
    for(const tile of destructibleTilePositions){
+    if(electricBurningCells.has(tile.y*COLS+tile.x))continue;
     const px=ox+tile.x*TILE,py=oy+tile.y*TILE,cx=px+TILE/2,cy=py+TILE/2,r=TILE*.38;
-    const g=layer.createRadialGradient(cx-r*.35,cy-r*.4,2,cx,cy,r);
+    const g=orbLayer.createRadialGradient(cx-r*.35,cy-r*.4,2,cx,cy,r);
     g.addColorStop(0,"#ffffff");g.addColorStop(.25,t.glow);g.addColorStop(.72,t.wall);g.addColorStop(1,"#06152b");
-    layer.fillStyle=g;layer.beginPath();layer.arc(cx,cy,r,0,Math.PI*2);layer.fill();
-    layer.strokeStyle=t.accent;layer.lineWidth=2;layer.stroke();
-    layer.save();layer.beginPath();layer.arc(cx,cy,TILE*.49,0,Math.PI*2);layer.clip();
-    layer.strokeStyle="#ffffff";layer.lineWidth=1.8;layer.beginPath();layer.moveTo(cx-12,cy-15);layer.lineTo(cx-2,cy-3);layer.lineTo(cx-8,cy+3);layer.lineTo(cx+12,cy+14);layer.stroke();layer.restore();
-    drawElectricOrbFestiveGlow(layer,px,py,stage,tile);
+    orbLayer.fillStyle=g;orbLayer.beginPath();orbLayer.arc(cx,cy,r,0,Math.PI*2);orbLayer.fill();
+    drawElectricOrbFestiveGlow(orbLayer,px,py,stage,tile);
    }
   }
-  electricBlockCacheTime=gameClock;electricBlockCacheStage=stage;electricBlockCacheMap=map;
-  electricBlockCacheDestructibles=destructibleTilePositions.length;electricBlockCacheIndestructibles=indestructibleTilePositions.length;electricBlockCacheBurningSignature=burningSignature;
+  electricOrbCacheTime=gameClock;electricOrbCacheStage=stage;electricOrbCacheMap=map;electricOrbCacheFrame=frame;electricOrbCacheBurningSignature=burningSignature;
  }
  ctx.drawImage(electricBlockCanvas,0,0);
+ ctx.drawImage(electricOrbCanvas,0,0);
 }
 const themeBeforeElectric=currentForestTheme,loadBeforeElectric=loadProgress,saveBeforeElectric=saveProgress;
 const numberBeforeElectric=worldLevelNumber,backgroundBeforeElectric=drawForestBackground,tileBeforeElectric=drawTileTo;
