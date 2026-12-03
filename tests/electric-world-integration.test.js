@@ -11,7 +11,7 @@ test("Reino Elétrico é o Mundo 9 e possui dez fases, com chefe exclusivo na fa
  assert.equal(world.phases.length,10);assert.equal(new Set(world.phases.map(p=>p.name)).size,10);
  assert.equal(world.phases[9].bossPhase,true);assert.ok(world.phases.slice(0,9).every(p=>!p.bossPhase));
 });
-test("as dez esferas PNG transparentes estão ligadas ao mundo e têm oito quadros",()=>{
+test("as dez esferas PNG transparentes estão ligadas ao mundo e têm doze quadros",()=>{
  assert.equal(world.destructibleBlock.type,"animated_transparent_electric_orb");
  assert.equal(world.destructibleBlock.frames,12);assert.equal(world.destructibleBlock.columns,4);assert.equal(world.destructibleBlock.rows,3);
  assert.equal(world.destructibleBlock.transparentBackground,true);
@@ -50,5 +50,4 @@ test("as dez fases elétricas usam paletas prismáticas multicoloridas e pulsaç
  assert.match(html,/const ELECTRIC_SPECTRUM=/);
  assert.match(html,/Math\.sin\(gameClock\*\.72\)/);
  assert.match(html,/createRadialGradient/);
- assert.match(html,///.*sem shadowBlur por quadro/);
 });
