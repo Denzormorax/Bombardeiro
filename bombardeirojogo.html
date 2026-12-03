@@ -24126,6 +24126,30 @@ function buildElectricIndestructibleSprite(stage){
  q.fillStyle=t.spark;for(const p of [[13,13],[51,13],[13,51],[51,51]]){q.beginPath();q.arc(p[0],p[1],2,0,Math.PI*2);q.fill()}
  electricIndestructibleSprites[stage]=c;return c;
 }
+function drawElectricOrbFestiveGlow(layer,px,py,stage,tile){
+ const colors=ELECTRIC_SPECTRUM[stage],cx=px+TILE*.5,cy=py+TILE*.5;
+ const seed=(tile.x*7+tile.y*13+stage*3),slow=.5+.5*Math.sin(gameClock*1.15+seed*.37);
+ // Tudo é recortado pela silhueta circular: nenhum raio ou brilho ultrapassa a esfera.
+ layer.save();layer.beginPath();layer.arc(cx,cy,TILE*.49,0,Math.PI*2);layer.clip();
+ layer.globalCompositeOperation="screen";
+ const aura=layer.createRadialGradient(cx,cy,2,cx,cy,TILE*.49);
+ aura.addColorStop(0,colors[0]+"20");aura.addColorStop(.58,colors[1]+"18");aura.addColorStop(1,"#00000000");
+ layer.globalAlpha=.55+.35*slow;layer.fillStyle=aura;layer.beginPath();layer.arc(cx,cy,TILE*.49,0,Math.PI*2);layer.fill();
+ const rim=layer.createLinearGradient(cx-TILE*.45,cy-TILE*.35,cx+TILE*.45,cy+TILE*.35);
+ rim.addColorStop(0,colors[0]);rim.addColorStop(.24,colors[2]);rim.addColorStop(.5,colors[4]);rim.addColorStop(.76,colors[1]);rim.addColorStop(1,colors[3]);
+ layer.globalAlpha=.72+.28*slow;layer.strokeStyle=rim;layer.lineWidth=2.35;layer.beginPath();layer.arc(cx,cy,TILE*.445,0,Math.PI*2);layer.stroke();
+ layer.globalAlpha=.38+.34*slow;layer.strokeStyle="#ffffff";layer.lineWidth=.8;layer.beginPath();layer.arc(cx,cy,TILE*.414,-Math.PI*.82,Math.PI*.76);layer.stroke();
+ // Pequenas lâmpadas prismáticas alternam o brilho em ritmo lento, como pisca-pisca natalino.
+ for(let i=0;i<7;i++){
+  const angle=(i/7)*Math.PI*2-gameClock*.12+seed*.11;
+  const bx=cx+Math.cos(angle)*TILE*.365,by=cy+Math.sin(angle)*TILE*.365;
+  const color=colors[(i+Math.floor(gameClock*.72)+seed)%colors.length];
+  const twinkle=.24+.76*(.5+.5*Math.sin(gameClock*2.15+i*1.73+seed*.29));
+  layer.globalAlpha=.18+.48*twinkle;layer.fillStyle=color;layer.beginPath();layer.arc(bx,by,3.1,0,Math.PI*2);layer.fill();
+  layer.globalAlpha=.58+.42*twinkle;layer.fillStyle="#ffffff";layer.beginPath();layer.arc(bx,by,1.05,0,Math.PI*2);layer.fill();
+ }
+ layer.restore();
+}
 function drawElectricBlocks(){
  if(currentWorld!=="electric")return;
  const stage=electricThemeIndex(),image=electricOrbImages[stage],layer=electricBlockCtx;
@@ -24142,17 +24166,22 @@ function drawElectricBlocks(){
     if(electricBurningCells.has(tile.y*COLS+tile.x))continue;
     const px=ox+tile.x*TILE,py=oy+tile.y*TILE;
     layer.save();layer.globalAlpha=.28;layer.fillStyle="#020a1b";layer.beginPath();layer.ellipse(px+TILE*.5,py+TILE*.86,TILE*.37,TILE*.105,0,0,Math.PI*2);layer.fill();layer.restore();
-    layer.drawImage(image,sx,sy,256,256,px-4,py-5,TILE+8,TILE+8);
+    // Recorte circular aplicado somente ao sprite: mantém os raios internos e elimina as pontas externas.
+    layer.save();layer.beginPath();layer.arc(px+TILE*.5,py+TILE*.5,TILE*.49,0,Math.PI*2);layer.clip();
+    layer.drawImage(image,sx,sy,256,256,px-4,py-5,TILE+8,TILE+8);layer.restore();
+    drawElectricOrbFestiveGlow(layer,px,py,stage,tile);
    }
   }else{
    const t=electricThemes[stage];
    for(const tile of destructibleTilePositions){
-    const px=ox+tile.x*TILE+TILE/2,py=oy+tile.y*TILE+TILE/2,r=TILE*.38;
-    const g=layer.createRadialGradient(px-r*.35,py-r*.4,2,px,py,r);
+    const px=ox+tile.x*TILE,py=oy+tile.y*TILE,cx=px+TILE/2,cy=py+TILE/2,r=TILE*.38;
+    const g=layer.createRadialGradient(cx-r*.35,cy-r*.4,2,cx,cy,r);
     g.addColorStop(0,"#ffffff");g.addColorStop(.25,t.glow);g.addColorStop(.72,t.wall);g.addColorStop(1,"#06152b");
-    layer.fillStyle=g;layer.beginPath();layer.arc(px,py,r,0,Math.PI*2);layer.fill();
+    layer.fillStyle=g;layer.beginPath();layer.arc(cx,cy,r,0,Math.PI*2);layer.fill();
     layer.strokeStyle=t.accent;layer.lineWidth=2;layer.stroke();
-    layer.strokeStyle="#ffffff";layer.lineWidth=1.8;layer.beginPath();layer.moveTo(px-12,py-15);layer.lineTo(px-2,py-3);layer.lineTo(px-8,py+3);layer.lineTo(px+12,py+14);layer.stroke();
+    layer.save();layer.beginPath();layer.arc(cx,cy,TILE*.49,0,Math.PI*2);layer.clip();
+    layer.strokeStyle="#ffffff";layer.lineWidth=1.8;layer.beginPath();layer.moveTo(cx-12,cy-15);layer.lineTo(cx-2,cy-3);layer.lineTo(cx-8,cy+3);layer.lineTo(cx+12,cy+14);layer.stroke();layer.restore();
+    drawElectricOrbFestiveGlow(layer,px,py,stage,tile);
    }
   }
   electricBlockCacheTime=gameClock;electricBlockCacheStage=stage;electricBlockCacheMap=map;
