@@ -51,3 +51,14 @@ test("as dez fases elétricas usam paletas prismáticas multicoloridas e pulsaç
  assert.match(html,/Math\.sin\(gameClock\*\.72\)/);
  assert.match(html,/createRadialGradient/);
 });
+
+test("os raios das esferas ficam dentro do contorno e as luzes prismáticas piscam suavemente",()=>{
+ assert.equal(world.destructibleBlock.animation.type,"contained_internal_lightning_and_prismatic_festive_lights");
+ assert.match(world.destructibleBlock.animation.inside,/completely inside/i);
+ assert.match(world.destructibleBlock.animation.outside,/No external lightning spikes/i);
+ assert.match(html,/function drawElectricOrbFestiveGlow\(layer,px,py,stage,tile\)/);
+ assert.match(html,/layer\.arc\(px\+TILE\*\.5,py\+TILE\*\.5,TILE\*\.49,0,Math\.PI\*2\);layer\.clip\(\)/);
+ assert.match(html,/for\(let i=0;i<7;i\+\+\)/);
+ assert.match(html,/Math\.sin\(gameClock\*2\.15\+i\*1\.73\+seed\*\.29\)/);
+ assert.match(html,/drawElectricOrbFestiveGlow\(layer,px,py,stage,tile\)/);
+});
