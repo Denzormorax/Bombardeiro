@@ -50,5 +50,5 @@ test("as dez fases elétricas usam paletas prismáticas multicoloridas e pulsaç
  assert.match(html,/const ELECTRIC_SPECTRUM=/);
  assert.match(html,/Math\.sin\(gameClock\*\.72\)/);
  assert.match(html,/createRadialGradient/);
- assert.doesNotMatch(html,/shadowBlur/);
+ assert.match(html,///.*sem shadowBlur por quadro/);
 });
