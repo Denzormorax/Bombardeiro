@@ -86,3 +86,15 @@ test("os raios e pontos prismáticos são pré-renderizados em cache e reutiliza
  assert.match(html,/for\(let bolt=0;bolt<3;bolt\+\+\)/);
  assert.match(html,/for\(let i=0;i<9;i\+\+\)/);
 });
+
+test("as três descargas centrais avançam em zigue-zague e giram entre os quadros pré-renderizados",()=>{
+ const start=html.indexOf("function buildElectricOrbGlowSprite");
+ const end=html.indexOf("\nfunction drawElectricOrbFestiveGlow",start);
+ assert.ok(start>=0&&end>start);
+ const sprite=html.slice(start,end);
+ assert.match(sprite,/for\(let bolt=0;bolt<3;bolt\+\+\)/);
+ assert.match(sprite,/const angle=cycle\*\.22\+seed\*\.31\+bolt\*\(Math\.PI\*2\/3\)/);
+ assert.match(sprite,/r=TILE\*\(\.025\+t\*\(\.155\+\.018\*Math\.sin\(phase\)\)\)/);
+ assert.match(sprite,/spriteCtx\.strokeStyle="#ffffff";spriteCtx\.lineWidth=1\.05/);
+ assert.match(sprite,/spriteCtx\.lineTo\(points\[seg\]\[0\],points\[seg\]\[1\]\)/);
+});
