@@ -24106,7 +24106,7 @@ function loadElectricOrb(stage){
 function prepareElectricPhaseAssets(stage){
  stage=Math.max(0,Math.min(9,stage|0));
  return loadElectricOrb(stage).then(image=>{
-  if(currentWorld==="electric"){electricBlockCacheTime=-1;rebuildStaticMapCache()}
+  if(currentWorld==="electric"){electricBlockCacheTime=-1;electricOrbCacheTime=-1}
   for(let i=0;i<10;i++)if(i!==stage&&i!==stage-1){electricOrbImages[i]=null;electricOrbPromises[i]=null}
   return !!(image&&image.naturalWidth);
  });
@@ -24181,7 +24181,7 @@ function drawElectricBlocks(){
   electricBlockCacheDestructibles=destructibleTilePositions.length;electricBlockCacheIndestructibles=indestructibleTilePositions.length;
  }
  const frame=Math.floor(gameClock*24)%12;
- const orbStale=electricOrbCacheTime<0||gameClock<electricOrbCacheTime||gameClock-electricOrbCacheTime>=1/24||electricOrbCacheStage!==stage||electricOrbCacheMap!==map||electricOrbCacheFrame!==frame||electricOrbCacheBurningSignature!==burningSignature;
+ const orbStale=electricOrbCacheTime<0||electricOrbCacheStage!==stage||electricOrbCacheMap!==map||electricOrbCacheFrame!==frame||electricOrbCacheBurningSignature!==burningSignature;
  if(orbStale){
   orbLayer.clearRect(0,0,W,H);
   if(image&&image.complete&&image.naturalWidth){
