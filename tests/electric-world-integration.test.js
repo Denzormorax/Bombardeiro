@@ -62,3 +62,15 @@ test("os raios das esferas ficam dentro do contorno e as luzes prismáticas pisc
  assert.match(html,/Math\.sin\(gameClock\*2\.15\+i\*1\.73\+seed\*\.29\)/);
  assert.match(html,/drawElectricOrbFestiveGlow\(layer,px,py,stage,tile\)/);
 });
+
+test("efeitos internos e contorno prismático são gerados para todas as dez fases sem depender do PNG",()=>{
+ assert.match(html,/const electricOrbCanvas=document\.createElement\("canvas"\)/);
+ assert.match(html,/function drawElectricOrbFestiveGlow\(layer,px,py,stage,tile\)/);
+ assert.match(html,/for\(let bolt=0;bolt<3;bolt\+\+\)/);
+ assert.match(html,/for\(let i=0;i<9;i\+\+\)/);
+ assert.match(html,/electricOrbCacheStage!==stage/);
+ assert.match(html,/electricOrbCacheTime=-1/);
+ assert.match(html,/newLevelBeforeElectric\(preservePowerUps\);electricBlockCacheTime=-1;electricOrbCacheTime=-1/);
+ assert.equal(world.destructibleBlock.phaseAssets.length,10);
+ assert.ok(world.phases.every((phase,index)=>world.destructibleBlock.phaseAssets[index].includes(String(index+1).padStart(2,"0"))));
+});
