@@ -5,9 +5,9 @@
   "phaseCount": 10,
   "tileAtlas": "runtime:electric_phase_theme_cache",
   "rendering": "Piso e efeitos atmosféricos primeiro; blocos indestrutíveis e esferas elétricas animadas em camada pré-composta; inimigos, jogador, bombas e entidades por último.",
-  "performance": "Carregar somente a folha PNG da fase atual e manter no máximo a fase atual e a anterior. Cada esfera usa uma única chamada drawImage por atualização da camada, recomposta a 18 Hz. Blocos metálicos indestrutíveis são pré-renderizados por fase. Não criar gradientes, sombras ou caminhos de raios por bloco em cada quadro.",
+  "performance": "Preservar cache da fase atual e anterior, spritesheet atual a 24 FPS e camada pré-composta atualizada no máximo a 24 Hz. Luzes de fundo com poucos gradientes radiais simples, pontos determinísticos e pulsação lenta; sem shadowBlur, filtros pesados ou gradientes por bloco em cada quadro.",
   "ambientEffects": {
-    "description": "Arcos elétricos finos percorrem as estruturas ao fundo e pequenos pulsos luminosos atravessam o piso; efeitos discretos e limitados para preservar FPS."
+    "description": "Auroras elétricas em várias cores, arcos finos em segundo plano e pontos de luz que acendem e apagam lentamente. O brilho é contínuo e suave, com pulsos longos, sem flashes bruscos e sem luz pesada por bloco."
   },
   "indestructibleBlock": {
     "type": "capacitor_fortress_tile",
@@ -64,7 +64,7 @@
       "number": 1,
       "name": "Núcleo Azul",
       "subtitle": "Câmara de Energia",
-      "environment": "Reator azul profundo, bobinas de cobre e descargas azul-celeste",
+      "environment": "Reator azul profundo, bobinas de cobre e descargas azul-celeste; iluminação prismática multicolorida com acentos ciano, violeta, magenta, branco e uma cor complementar quente",
       "palette": {
         "light": "#b7efff",
         "highlight": "#55bfff",
@@ -72,13 +72,20 @@
         "shadow": "#092c63",
         "spark": "#ffffff"
       },
-      "bossPhase": false
+      "bossPhase": false,
+      "secondaryColors": [
+        "#35dfff",
+        "#a45cff",
+        "#ff4fc8",
+        "#ffe36a",
+        "#f5ffff"
+      ]
     },
     {
       "number": 2,
       "name": "Circuito Ciano",
       "subtitle": "Labirinto Condutor",
-      "environment": "Passagens de metal escuro atravessadas por circuitos ciano e arcos frios",
+      "environment": "Passagens de metal escuro atravessadas por circuitos ciano e arcos frios; iluminação prismática multicolorida com acentos ciano, violeta, magenta, branco e uma cor complementar quente",
       "palette": {
         "light": "#c9ffff",
         "highlight": "#45f0ed",
@@ -86,13 +93,20 @@
         "shadow": "#03475e",
         "spark": "#ffffff"
       },
-      "bossPhase": false
+      "bossPhase": false,
+      "secondaryColors": [
+        "#36f4ef",
+        "#397dff",
+        "#aaff65",
+        "#ff5fcb",
+        "#f5ffff"
+      ]
     },
     {
       "number": 3,
       "name": "Tempestade Violeta",
       "subtitle": "Cúpula de Raios",
-      "environment": "Cúpula violeta com descargas ramificadas e cristais de plasma",
+      "environment": "Cúpula violeta com descargas ramificadas e cristais de plasma; iluminação prismática multicolorida com acentos ciano, violeta, magenta, branco e uma cor complementar quente",
       "palette": {
         "light": "#eee0ff",
         "highlight": "#b69aff",
@@ -100,13 +114,20 @@
         "shadow": "#32165f",
         "spark": "#ffffff"
       },
-      "bossPhase": false
+      "bossPhase": false,
+      "secondaryColors": [
+        "#a66bff",
+        "#35eaff",
+        "#ff62dc",
+        "#477cff",
+        "#fff6ff"
+      ]
     },
     {
       "number": 4,
       "name": "Arco Roxo",
       "subtitle": "Forja de Plasma",
-      "environment": "Forja de energia roxa, bobinas pulsantes e trilhas de plasma",
+      "environment": "Forja de energia roxa, bobinas pulsantes e trilhas de plasma; iluminação prismática multicolorida com acentos ciano, violeta, magenta, branco e uma cor complementar quente",
       "palette": {
         "light": "#ffe0ff",
         "highlight": "#e18aff",
@@ -114,13 +135,20 @@
         "shadow": "#4c145c",
         "spark": "#ffffff"
       },
-      "bossPhase": false
+      "bossPhase": false,
+      "secondaryColors": [
+        "#c45cff",
+        "#ff55d8",
+        "#35eaff",
+        "#ffe36a",
+        "#ffffff"
+      ]
     },
     {
       "number": 5,
       "name": "Reator Esmeralda",
       "subtitle": "Jardim de Tesla",
-      "environment": "Reator verde vivo cercado por condutores e campos elétricos",
+      "environment": "Reator verde vivo cercado por condutores e campos elétricos; iluminação prismática multicolorida com acentos ciano, violeta, magenta, branco e uma cor complementar quente",
       "palette": {
         "light": "#d7ffe5",
         "highlight": "#79ffad",
@@ -128,13 +156,20 @@
         "shadow": "#075638",
         "spark": "#ffffff"
       },
-      "bossPhase": false
+      "bossPhase": false,
+      "secondaryColors": [
+        "#5dff9c",
+        "#31e8ef",
+        "#d7ff45",
+        "#a76bff",
+        "#ffffff"
+      ]
     },
     {
       "number": 6,
       "name": "Alta Voltagem",
       "subtitle": "Torre dos Relâmpagos",
-      "environment": "Torres douradas, isoladores e descargas amarelas de alta tensão",
+      "environment": "Torres douradas, isoladores e descargas amarelas de alta tensão; iluminação prismática multicolorida com acentos ciano, violeta, magenta, branco e uma cor complementar quente",
       "palette": {
         "light": "#fff8c9",
         "highlight": "#ffe36a",
@@ -142,13 +177,20 @@
         "shadow": "#67430b",
         "spark": "#ffffff"
       },
-      "bossPhase": false
+      "bossPhase": false,
+      "secondaryColors": [
+        "#ffe35b",
+        "#ffffff",
+        "#39eaff",
+        "#a66bff",
+        "#ff9d45"
+      ]
     },
     {
       "number": 7,
       "name": "Forja de Plasma",
       "subtitle": "Coração Incandescente",
-      "environment": "Câmara laranja com plasma quente e descargas cor de âmbar",
+      "environment": "Câmara laranja com plasma quente e descargas cor de âmbar; iluminação prismática multicolorida com acentos ciano, violeta, magenta, branco e uma cor complementar quente",
       "palette": {
         "light": "#fff0d9",
         "highlight": "#ffb36b",
@@ -156,13 +198,20 @@
         "shadow": "#70260d",
         "spark": "#ffffff"
       },
-      "bossPhase": false
+      "bossPhase": false,
+      "secondaryColors": [
+        "#ff9b42",
+        "#ff4fbf",
+        "#36eaff",
+        "#ffe36a",
+        "#fff4dc"
+      ]
     },
     {
       "number": 8,
       "name": "Tempestade Carmesim",
       "subtitle": "Abismo Rubro",
-      "environment": "Tempestade elétrica vermelha com condutores carmesins",
+      "environment": "Tempestade elétrica vermelha com condutores carmesins; iluminação prismática multicolorida com acentos ciano, violeta, magenta, branco e uma cor complementar quente",
       "palette": {
         "light": "#ffe0e8",
         "highlight": "#ff7b9e",
@@ -170,13 +219,20 @@
         "shadow": "#620f2d",
         "spark": "#ffffff"
       },
-      "bossPhase": false
+      "bossPhase": false,
+      "secondaryColors": [
+        "#ff466f",
+        "#35eaff",
+        "#ff8bd5",
+        "#a66bff",
+        "#ffffff"
+      ]
     },
     {
       "number": 9,
       "name": "Pulso Magenta",
       "subtitle": "Catedral Magnética",
-      "environment": "Catedral magnética magenta com arcos rosa e núcleos brilhantes",
+      "environment": "Catedral magnética magenta com arcos rosa e núcleos brilhantes; iluminação prismática multicolorida com acentos ciano, violeta, magenta, branco e uma cor complementar quente",
       "palette": {
         "light": "#ffe5fa",
         "highlight": "#ff8be7",
@@ -184,13 +240,20 @@
         "shadow": "#59134e",
         "spark": "#ffffff"
       },
-      "bossPhase": false
+      "bossPhase": false,
+      "secondaryColors": [
+        "#ff55d8",
+        "#35eaff",
+        "#ffe36a",
+        "#638cff",
+        "#fff2ff"
+      ]
     },
     {
       "number": 10,
       "name": "Coração da Aurora",
       "subtitle": "Trono da Energia",
-      "environment": "Arena monumental branca e azul-clara reservada exclusivamente ao chefe",
+      "environment": "Arena monumental branca e azul-clara reservada exclusivamente ao chefe; iluminação prismática multicolorida com acentos ciano, violeta, magenta, branco e uma cor complementar quente",
       "palette": {
         "light": "#ffffff",
         "highlight": "#e9f8ff",
@@ -198,7 +261,104 @@
         "shadow": "#345a83",
         "spark": "#ffffff"
       },
-      "bossPhase": true
+      "bossPhase": true,
+      "secondaryColors": [
+        "#ffffff",
+        "#55eaff",
+        "#b477ff",
+        "#ffe36a",
+        "#ff75cf"
+      ]
     }
-  ]
+  ],
+  "visualDirection": {
+    "description": "Todas as dez fases usam cenários prismáticos multicoloridos: a cor principal da fase continua reconhecível, mas é combinada com ciano, violeta, magenta, branco energético e acentos quentes. Nenhuma fase deve ficar monocromática.",
+    "phaseColorMix": [
+      [
+        "#35dfff",
+        "#a45cff",
+        "#ff4fc8",
+        "#ffe36a",
+        "#f5ffff"
+      ],
+      [
+        "#36f4ef",
+        "#397dff",
+        "#aaff65",
+        "#ff5fcb",
+        "#f5ffff"
+      ],
+      [
+        "#a66bff",
+        "#35eaff",
+        "#ff62dc",
+        "#477cff",
+        "#fff6ff"
+      ],
+      [
+        "#c45cff",
+        "#ff55d8",
+        "#35eaff",
+        "#ffe36a",
+        "#ffffff"
+      ],
+      [
+        "#5dff9c",
+        "#31e8ef",
+        "#d7ff45",
+        "#a76bff",
+        "#ffffff"
+      ],
+      [
+        "#ffe35b",
+        "#ffffff",
+        "#39eaff",
+        "#a66bff",
+        "#ff9d45"
+      ],
+      [
+        "#ff9b42",
+        "#ff4fbf",
+        "#36eaff",
+        "#ffe36a",
+        "#fff4dc"
+      ],
+      [
+        "#ff466f",
+        "#35eaff",
+        "#ff8bd5",
+        "#a66bff",
+        "#ffffff"
+      ],
+      [
+        "#ff55d8",
+        "#35eaff",
+        "#ffe36a",
+        "#638cff",
+        "#fff2ff"
+      ],
+      [
+        "#ffffff",
+        "#55eaff",
+        "#b477ff",
+        "#ffe36a",
+        "#ff75cf"
+      ]
+    ],
+    "lighting": {
+      "bloom": "Pulsação lenta e suave de luz ambiente, com acendimento e apagamento graduais, sem flashes abruptos.",
+      "cycleSeconds": {
+        "minimum": 6,
+        "maximum": 12
+      },
+      "layers": [
+        "auroras coloridas no fundo",
+        "arcos elétricos finos em cores alternadas",
+        "pontos luminosos com brilho pulsante",
+        "reflexos coloridos sutis no piso",
+        "filetes de luz nos circuitos e capacitores"
+      ],
+      "performance": "Usar gradientes radiais simples e poucos elementos determinísticos por quadro; proibir shadowBlur, filtros pesados, criação de partículas por quadro e luz individual por bloco. Manter cache dos blocos e spritesheets."
+    }
+  }
 }
