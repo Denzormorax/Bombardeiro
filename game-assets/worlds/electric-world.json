@@ -42,7 +42,7 @@
     },
     "sameGameplayAsExistingDestructibleBlocks": true,
     "description": "Transparent glass energy sphere with branching lightning streams moving entirely inside its circular silhouette. A brilliant multicolor inner rim and seven softly twinkling prism lights fade in and out in a slow festive rhythm. The visual treatment applies consistently to all ten phases.",
-    "performance": "Reuse the existing 12-frame sprite sheet and 24 Hz precomposed layer. Clip the sprite to the circular sphere; draw a small fixed number of simple ring strokes and seven deterministic light dots per sphere. No shadowBlur, filters, per-frame allocations, or particles."
+    "performance": "Reuse the existing 12-frame sprite sheet and a phase-local cache of 48 pre-rendered glow sprites (12 animation frames x 4 visual variants). Each sphere composites its base sheet frame and one cached glow sprite with drawImage; no per-sphere lightning paths, repeated circles, filters, shadowBlur, or frame-time sprite allocations. Keep only the current and previous phase caches in memory."
   },
   "enemyRoster": {
     "source": "common_world_1",
