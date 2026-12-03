@@ -36,8 +36,8 @@ test("o mundo tem painel próprio, progresso separado e entra na ordem como nono
 });
 test("as esferas e os blocos indestrutíveis são desenhados em camada cacheada antes dos personagens",()=>{
  assert.match(html,/function drawElectricBlocks\(\)/);
- assert.match(html,/electricBlockCacheTime>=1\/24/);
- assert.match(html,/layer\.drawImage\(image,sx,sy,256,256/);
+ assert.match(html,/electricOrbCacheTime>=0/);
+ assert.match(html,/orbLayer\.drawImage\(image,sx,sy,256,256/);
  assert.match(html,/if\(currentWorld==="electric"\)drawElectricBlocks\(\)/);
  assert.match(html,/function buildElectricIndestructibleSprite\(stage\)/);
 });
@@ -57,10 +57,10 @@ test("os raios das esferas ficam dentro do contorno e as luzes prismáticas pisc
  assert.match(world.destructibleBlock.animation.inside,/completely inside/i);
  assert.match(world.destructibleBlock.animation.outside,/No external lightning spikes/i);
  assert.match(html,/function drawElectricOrbFestiveGlow\(layer,px,py,stage,tile\)/);
- assert.match(html,/layer\.arc\(px\+TILE\*\.5,py\+TILE\*\.5,TILE\*\.49,0,Math\.PI\*2\);layer\.clip\(\)/);
- assert.match(html,/for\(let i=0;i<7;i\+\+\)/);
- assert.match(html,/Math\.sin\(gameClock\*2\.15\+i\*1\.73\+seed\*\.29\)/);
- assert.match(html,/drawElectricOrbFestiveGlow\(layer,px,py,stage,tile\)/);
+ assert.match(html,/orbLayer\.arc\(cx,cy,TILE\*\.49,0,Math\.PI\*2\);orbLayer\.clip\(\)/);
+ assert.match(html,/for\(let i=0;i<9;i\+\+\)/);
+ assert.match(html,/Math\.sin\(gameClock\*2\.35\+i\*1\.51\+seed\*\.23\)/);
+ assert.match(html,/drawElectricOrbFestiveGlow\(orbLayer,px,py,stage,tile\)/);
 });
 
 test("efeitos internos e contorno prismático são gerados para todas as dez fases sem depender do PNG",()=>{
