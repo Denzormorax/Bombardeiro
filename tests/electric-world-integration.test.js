@@ -57,9 +57,9 @@ test("os raios das esferas ficam dentro do contorno e as luzes prismáticas pisc
  assert.match(world.destructibleBlock.animation.inside,/completely inside/i);
  assert.match(world.destructibleBlock.animation.outside,/No external lightning spikes/i);
  assert.match(html,/function drawElectricOrbFestiveGlow\(layer,px,py,stage,tile\)/);
- assert.match(html,/orbLayer\.arc\(cx,cy,TILE\*\.49,0,Math\.PI\*2\);orbLayer\.clip\(\)/);
+ assert.match(html,/spriteCtx\.arc\(cx,cy,TILE\*\.485,0,Math\.PI\*2\);spriteCtx\.clip\(\)/);
  assert.match(html,/for\(let i=0;i<9;i\+\+\)/);
- assert.match(html,/Math\.sin\(gameClock\*2\.35\+i\*1\.51\+seed\*\.23\)/);
+ assert.match(html,/Math\.sin\(cycle\*\.187\+i\*1\.51\+seed\*\.23\)/);
  assert.match(html,/drawElectricOrbFestiveGlow\(orbLayer,px,py,stage,tile\)/);
 });
 
@@ -75,4 +75,14 @@ test("efeitos internos e contorno prismático são gerados para todas as dez fas
  assert.doesNotMatch(html,/gameClock-electricOrbCacheTime>=1\/24/);
  assert.equal(world.destructibleBlock.phaseAssets.length,10);
  assert.ok(world.phases.every((phase,index)=>world.destructibleBlock.phaseAssets[index].includes(String(index+1).padStart(2,"0"))));
+});
+
+test("os raios e pontos prismáticos são pré-renderizados em cache e reutilizados por esfera",()=>{
+ assert.match(html,/const electricOrbGlowSpriteCache=Array\.from\(\{length:10\},\(\)=>Array\(48\)\.fill\(null\)\)/);
+ assert.match(html,/function buildElectricOrbGlowSprite\(stage,frame,variant\)/);
+ assert.match(html,/const sprite=buildElectricOrbGlowSprite\(stage,frame,variant\)/);
+ assert.match(html,/if\(sprite\)layer\.drawImage\(sprite,px,py,TILE,TILE\)/);
+ assert.match(html,/electricOrbGlowSpriteCache\[i\]\.fill\(null\)/);
+ assert.match(html,/for\(let bolt=0;bolt<3;bolt\+\+\)/);
+ assert.match(html,/for\(let i=0;i<9;i\+\+\)/);
 });
