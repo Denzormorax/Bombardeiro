@@ -377,15 +377,16 @@
       "design-previews/electric-kingdom/phase-09.svg",
       "design-previews/electric-kingdom/phase-10.svg"
     ],
-    "atlas": {
-      "columns": 5,
-      "rows": 2,
-      "tileSize": 24,
-      "variants": 10
-    },
     "material": "cerâmica tecnológica preta e grafite, acabamento fosco acetinado",
     "appearance": "Placas de cerâmica quase pretas, com microtextura mineral, rejunte escuro, chanfros discretos e detalhes geométricos em grafite de baixo contraste. As dez fases mantêm o piso escuro, sem reflexos coloridos fortes.",
-    "scope": "Prévias visuais do piso das dez fases do Reino Elétrico; não altera blocos, inimigos, esferas, bordas, personagens ou efeitos.",
-    "performance": "SVGs estáticos 512x512 para prévia. A integração no motor deve pré-redimensionar uma vez para 48x48 e renderizar por drawImage, sem filtros ou shadowBlur."
+    "scope": "As dez texturas deste piso aplicam-se exclusivamente ao chão do Reino Elétrico; não alteram blocos, inimigos, esferas, bordas, personagens ou efeitos.",
+    "performance": "Cada SVG da fase atual é rasterizado uma única vez em canvas 48x48 e reutilizado no cache estático do mapa. Sem filtros, shadowBlur ou gradientes por bloco.",
+    "runtimeCache": {
+      "variants": 10,
+      "tileSize": 48,
+      "format": "ten independent SVG phase textures",
+      "columns": 5,
+      "rows": 2
+    }
   }
 }

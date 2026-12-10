@@ -294,10 +294,13 @@ jobs:
           PY
           mkdir -p "$GAME_ASSETS/game-assets"
           cp -R game-assets/. "$GAME_ASSETS/game-assets/"
-          # Os spritesheets elétricos são referenciados pelo HTML em design-previews/.
-          mkdir -p "$GAME_ASSETS/design-previews/electric-kingdom/floor"
-          cp design-previews/electric-kingdom/floor/electric-ceramic-floor-atlas.png "$GAME_ASSETS/design-previews/electric-kingdom/floor/"
-          test -s "$GAME_ASSETS/design-previews/electric-kingdom/floor/electric-ceramic-floor-atlas.png"
+          # As dez texturas SVG do piso preto são copiadas para o mesmo caminho usado pelo renderizador.
+          mkdir -p "$GAME_ASSETS/design-previews/electric-kingdom"
+          cp design-previews/electric-kingdom/phase-*.svg "$GAME_ASSETS/design-previews/electric-kingdom/"
+          for phase in {01..10}; do
+            test -s "$GAME_ASSETS/design-previews/electric-kingdom/phase-$phase.svg"
+          done
+          echo "Texturas cerâmicas pretas incluídas no APK: $(find "$GAME_ASSETS/design-previews/electric-kingdom" -maxdepth 1 -name 'phase-*.svg' | wc -l)"
           # Copiá-los para a mesma raiz do HTML no APK evita que o Android retorne 404
           # e deixe as esferas sem o contorno luminoso e os raios animados.
           ELECTRIC_ORBS="design-previews/electric-kingdom/destructible"

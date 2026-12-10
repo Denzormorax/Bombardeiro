@@ -24309,30 +24309,53 @@ drawForestBackground=function(target){
  // Reflexo baixo no piso, mantendo o contraste para leitura dos blocos e personagens.
  const floorGlow=c.createLinearGradient(0,H*.68,0,H);floorGlow.addColorStop(0,"#00000000");floorGlow.addColorStop(1,colors[1]+"18");c.fillStyle=floorGlow;c.fillRect(0,H*.68,W,H*.32);
 };
-const ELECTRIC_FLOOR_ATLAS_PATH="design-previews/electric-kingdom/floor/electric-ceramic-floor-atlas.png";
-const electricFloorAtlas=new Image(),electricFloorTileCache=Array(10).fill(null);
-electricFloorAtlas.onload=()=>{
- for(let i=0;i<10;i++){
-  const tileCanvas=document.createElement("canvas");tileCanvas.width=TILE;tileCanvas.height=TILE;
-  const tileCtx=tileCanvas.getContext("2d");tileCtx.imageSmoothingEnabled=true;tileCtx.imageSmoothingQuality="high";
-  tileCtx.drawImage(electricFloorAtlas,(i%5)*24,Math.floor(i/5)*24,24,24,0,0,TILE,TILE);
-  electricFloorTileCache[i]=tileCanvas;
+const ELECTRIC_FLOOR_PHASE_PATHS=[
+ "design-previews/electric-kingdom/phase-01.svg",
+ "design-previews/electric-kingdom/phase-02.svg",
+ "design-previews/electric-kingdom/phase-03.svg",
+ "design-previews/electric-kingdom/phase-04.svg",
+ "design-previews/electric-kingdom/phase-05.svg",
+ "design-previews/electric-kingdom/phase-06.svg",
+ "design-previews/electric-kingdom/phase-07.svg",
+ "design-previews/electric-kingdom/phase-08.svg",
+ "design-previews/electric-kingdom/phase-09.svg",
+ "design-previews/electric-kingdom/phase-10.svg"
+];
+const electricFloorImages=Array(10).fill(null),electricFloorTileCache=Array(10).fill(null);
+let electricFloorAssetsSettled=0,electricFloorCacheRebuilt=false;
+function finishElectricFloorAssetLoad(){
+ electricFloorAssetsSettled++;
+ if(electricFloorAssetsSettled===10&&!electricFloorCacheRebuilt){
+  electricFloorCacheRebuilt=true;
+  if(currentWorld==="electric")rebuildStaticMapCache();
  }
-};
-electricFloorAtlas.src=ELECTRIC_FLOOR_ATLAS_PATH;
+}
+for(let i=0;i<10;i++){
+ const image=new Image();electricFloorImages[i]=image;
+ image.onload=()=>{
+  const tileCanvas=document.createElement("canvas");tileCanvas.width=TILE;tileCanvas.height=TILE;
+  const tileCtx=tileCanvas.getContext("2d");tileCtx.imageSmoothingEnabled=true;
+  tileCtx.drawImage(image,0,0,TILE,TILE);
+  electricFloorTileCache[i]=tileCanvas;
+  finishElectricFloorAssetLoad();
+ };
+ image.onerror=finishElectricFloorAssetLoad;
+ image.src=ELECTRIC_FLOOR_PHASE_PATHS[i];
+}
 drawTileTo=function(target,x,y,type,offsetY=0){
  if(currentWorld!=="electric")return tileBeforeElectric(target,x,y,type,offsetY);
  const px=ox+x*TILE,py=oy+y*TILE-offsetY,stage=electricThemeIndex();
  if(type===1||type===2)return;
- const variant=((x*7+y*11+stage*3)%10+10)%10,tile=electricFloorTileCache[variant];
+ const tile=electricFloorTileCache[stage];
  if(tile){
   target.drawImage(tile,px,py,TILE,TILE);
-  target.globalAlpha=.075;target.fillStyle="#e8f7ff";target.fillRect(px+2,py+2,TILE-4,2);target.globalAlpha=1;
  }else{
-  const g=target.createLinearGradient(px,py,px+TILE,py+TILE);
-  g.addColorStop(0,"#aeb8c5");g.addColorStop(.48,"#596574");g.addColorStop(1,"#273342");
-  target.fillStyle=g;target.fillRect(px,py,TILE,TILE);
-  target.strokeStyle="#d9e7f3";target.globalAlpha=.35;target.lineWidth=1;target.strokeRect(px+1.5,py+1.5,TILE-3,TILE-3);target.globalAlpha=1;
+  // Fallback cerâmico escuro enquanto a textura SVG da fase termina de carregar.
+  target.fillStyle="#101318";target.fillRect(px,py,TILE,TILE);
+  target.fillStyle="#1a2027";target.fillRect(px+2,py+2,TILE-4,TILE-4);
+  target.strokeStyle="#050608";target.lineWidth=2;target.strokeRect(px+1,py+1,TILE-2,TILE-2);
+  target.strokeStyle="#77818b";target.globalAlpha=.16;target.lineWidth=1;
+  target.strokeRect(px+4,py+4,TILE-8,TILE-8);target.globalAlpha=1;
  }
 };
 /* BORDA ELÉTRICA DA ARENA — uma linha contínua percorre os quatro lados em todas as 10 fases.
