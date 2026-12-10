@@ -1,28 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-<title>Reino Elétrico — Fase 06: Aurora Magnética</title>
+<title>Reino Elétrico — Piso preto de cerâmica — Fase 06: Aurora Magnética</title>
 <defs>
- <linearGradient id="base" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#071d2a"/><stop offset=".52" stop-color="#145d69"/><stop offset="1" stop-color="#071d2a"/></linearGradient>
- <radialGradient id="light"><stop stop-color="#58ffb7" stop-opacity=".55"/><stop offset=".38" stop-color="#23d5ad" stop-opacity=".24"/><stop offset="1" stop-color="#071d2a" stop-opacity="0"/></radialGradient>
- <linearGradient id="metal" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#d4fff0"/><stop offset=".22" stop-color="#58ffb7"/><stop offset=".5" stop-color="#145d69"/><stop offset=".78" stop-color="#23d5ad"/><stop offset="1" stop-color="#071d2a"/></linearGradient>
- <pattern id="grid" width="64" height="64" patternUnits="userSpaceOnUse"><path d="M64 0H0V64" fill="none" stroke="#58ffb7" stroke-opacity=".14" stroke-width="2"/><path d="M0 32H64M32 0V64" stroke="#d4fff0" stroke-opacity=".07" stroke-width="1"/></pattern>
- <filter id="glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
- <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="22"/></filter>
- <pattern id="grain" width="38" height="38" patternUnits="userSpaceOnUse"><circle cx="5" cy="7" r="1.6" fill="#d4fff0" opacity=".28"/><circle cx="27" cy="22" r="1.2" fill="#58ffb7" opacity=".35"/><path d="M14 32l4-3" stroke="#d4fff0" stroke-opacity=".18" stroke-width="2"/></pattern>
+ <linearGradient id="slab" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#2d3937"/><stop offset=".16" stop-color="#151d1d"/><stop offset=".78" stop-color="#151d1d"/><stop offset="1" stop-color="#090b0e"/></linearGradient>
+ <linearGradient id="bevel" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#89939d" stop-opacity=".24"/><stop offset=".12" stop-color="#89939d" stop-opacity=".04"/><stop offset=".88" stop-color="#000" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity=".7"/></linearGradient>
+ <pattern id="tiles" width="128" height="128" patternUnits="userSpaceOnUse"><rect width="128" height="128" fill="url(#slab)"/><rect x="1" y="1" width="126" height="126" fill="none" stroke="#050608" stroke-width="3"/><rect x="3" y="3" width="122" height="122" fill="none" stroke="#77818b" stroke-opacity=".14" stroke-width="1"/><circle cx="64" cy="64" r="44" fill="none" stroke="#59636e" stroke-opacity=".26" stroke-width="2"/><circle cx="64" cy="64" r="27" fill="none" stroke="#080a0d" stroke-width="3"/><path d="M64 0V20M64 108V128M0 64H20M108 64H128" stroke="#59636e" stroke-opacity=".28" stroke-width="2"/><path d="M8 8H120" stroke="#b6c0c9" stroke-opacity=".045" stroke-width="1"/><path d="M8 120H120" stroke="#000" stroke-opacity=".48" stroke-width="2"/></pattern>
+ <pattern id="grain" width="37" height="41" patternUnits="userSpaceOnUse"><circle cx="5" cy="8" r="1" fill="#d5dbe0" opacity=".13"/><circle cx="27" cy="19" r=".8" fill="#aeb8c1" opacity=".12"/><path d="M12 32l5-2M30 5l3 2" stroke="#dce1e5" stroke-opacity=".08" stroke-width="1"/></pattern>
 </defs>
-<rect width="512" height="512" fill="url(#base)"/>
-<rect width="512" height="512" fill="url(#light)"/>
-<rect width="512" height="512" fill="url(#grid)"/>
-<g opacity=".42" filter="url(#soft)"><ellipse cx="256" cy="256" rx="185" ry="120" fill="#58ffb7"/></g>
-<g opacity=".72"><g fill="none" stroke-width="24" opacity=".36"><path d="M-20 155Q110 30 240 150T540 120" stroke="#58ffb7"/><path d="M-30 235Q120 105 260 230T550 205" stroke="#d4fff0"/><path d="M-20 315Q140 185 280 300T540 285" stroke="#23d5ad"/></g></g>
-<path d="M0 0H512V512H0Z" fill="none" stroke="url(#metal)" stroke-width="18" opacity=".7"/>
-<path d="M0 0L512 512M512 0L0 512" stroke="#d4fff0" stroke-opacity=".08" stroke-width="22"/>
-<g><path d="M 65 25 L 142 110 L 112 160 L 210 220 L 164 275 L 257 334 L 221 405 L 305 485" transform="translate(0 0)" fill="none" stroke="#58ffb7" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" opacity="0.8" filter="url(#glow)"/><path d="M 470 35 L 390 105 L 420 160 L 325 216 L 360 280 L 270 340 L 305 400 L 228 485" transform="translate(-8 0)" fill="none" stroke="#58ffb7" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" opacity="0.8" filter="url(#glow)"/><path d="M 20 300 L 105 270 L 145 315 L 205 285 L 265 345 L 330 315 L 390 365 L 490 330" transform="translate(3 -8)" fill="none" stroke="#58ffb7" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.45" filter="url(#glow)"/></g>
-<g fill="#d4fff0" filter="url(#glow)">
- <circle cx="72" cy="82" r="4"/><circle cx="440" cy="100" r="5"/><circle cx="88" cy="420" r="5"/><circle cx="420" cy="430" r="4"/>
- <circle cx="256" cy="70" r="3"/><circle cx="256" cy="442" r="4"/><circle cx="45" cy="255" r="3"/><circle cx="468" cy="260" r="3"/>
-</g>
-<g fill="none" stroke="#d4fff0" stroke-width="2" opacity=".28"><path d="M24 24H112M24 24V112M488 24H400M488 24V112M24 488H112M24 488V400M488 488H400M488 488V400"/></g>
-<rect width="512" height="512" fill="url(#grain)" opacity=".72"/>
-<rect x="7" y="7" width="498" height="498" rx="18" fill="none" stroke="#58ffb7" stroke-opacity=".45" stroke-width="3"/>
+<rect width="512" height="512" fill="#090b0e"/>
+<rect width="512" height="512" fill="url(#tiles)"/>
+<rect width="512" height="512" fill="url(#grain)"/>
+<rect width="512" height="512" fill="url(#bevel)"/>
+<g fill="none" stroke="#b8c1ca" stroke-opacity=".07" stroke-width="1"><path d="M0 1H512M0 129H512M0 257H512M0 385H512"/><path d="M1 0V512M129 0V512M257 0V512M385 0V512"/></g>
 </svg>

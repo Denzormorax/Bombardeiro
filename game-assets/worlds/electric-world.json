@@ -364,16 +364,28 @@
     }
   },
   "floorTexture": {
-    "asset": "design-previews/electric-kingdom/floor/electric-ceramic-floor-atlas.png",
+    "asset": "design-previews/electric-kingdom/phase-01.svg",
+    "phaseAssets": [
+      "design-previews/electric-kingdom/phase-01.svg",
+      "design-previews/electric-kingdom/phase-02.svg",
+      "design-previews/electric-kingdom/phase-03.svg",
+      "design-previews/electric-kingdom/phase-04.svg",
+      "design-previews/electric-kingdom/phase-05.svg",
+      "design-previews/electric-kingdom/phase-06.svg",
+      "design-previews/electric-kingdom/phase-07.svg",
+      "design-previews/electric-kingdom/phase-08.svg",
+      "design-previews/electric-kingdom/phase-09.svg",
+      "design-previews/electric-kingdom/phase-10.svg"
+    ],
     "atlas": {
       "columns": 5,
       "rows": 2,
       "tileSize": 24,
       "variants": 10
     },
-    "material": "cerâmica tecnológica cinza-prateada polida",
-    "appearance": "Placas cerâmicas cinza com acabamento brilhante, microtextura mineral, bordas chanfradas e filetes de luz fria discretos.",
-    "scope": "Substitui exclusivamente o piso jogável das dez fases do Reino Elétrico; não altera blocos, inimigos, esferas, bordas, personagens ou efeitos.",
-    "performance": "Dez variantes pré-redimensionadas uma única vez para 48x48; renderização por drawImage sem filtros, shadowBlur ou gradientes por bloco."
+    "material": "cerâmica tecnológica preta e grafite, acabamento fosco acetinado",
+    "appearance": "Placas de cerâmica quase pretas, com microtextura mineral, rejunte escuro, chanfros discretos e detalhes geométricos em grafite de baixo contraste. As dez fases mantêm o piso escuro, sem reflexos coloridos fortes.",
+    "scope": "Prévias visuais do piso das dez fases do Reino Elétrico; não altera blocos, inimigos, esferas, bordas, personagens ou efeitos.",
+    "performance": "SVGs estáticos 512x512 para prévia. A integração no motor deve pré-redimensionar uma vez para 48x48 e renderizar por drawImage, sem filtros ou shadowBlur."
   }
 }
