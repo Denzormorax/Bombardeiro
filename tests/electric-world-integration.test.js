@@ -105,8 +105,8 @@ test("as dez fases usam texturas próprias de cerâmica preta carregadas e cache
  assert.equal(floor.scope.includes("exclusivamente"),true);
  assert.equal(floor.phaseAssets.length,10);
  for(const asset of floor.phaseAssets)assert.equal(fs.existsSync(path.join(root,asset)),true,asset);
- assert.match(html,/ELECTRIC_FLOOR_PHASE_PATHS=/);
- assert.match(html,/electricFloorImages=Array\\(10\\)\\.fill\\(null\\)/);
- assert.match(html,/target\\.drawImage\\(tile,px,py,TILE,TILE\\)/);
- assert.match(html,/electricFloorTileCache=Array\\(10\\)\\.fill\\(null\\)/);
+ assert.ok(html.includes("ELECTRIC_FLOOR_PHASE_PATHS="));
+ assert.ok(html.includes("electricFloorImages=Array(10).fill(null)"));
+ assert.ok(html.includes("target.drawImage(tile,px,py,TILE,TILE)"));
+ assert.ok(html.includes("electricFloorTileCache=Array(10).fill(null)"));
 });
