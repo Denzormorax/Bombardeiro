@@ -98,3 +98,14 @@ test("as três descargas centrais avançam em zigue-zague e giram entre os quadr
  assert.match(sprite,/spriteCtx\.strokeStyle="#ffffff";spriteCtx\.lineWidth=1\.05/);
  assert.match(sprite,/spriteCtx\.lineTo\(points\[seg\]\[0\],points\[seg\]\[1\]\)/);
 });
+
+test("as dez fases usam o novo atlas de piso cerâmico cinza brilhante",()=>{
+ const floor=world.floorTexture;
+ assert.equal(floor.atlas.variants,10);assert.equal(floor.atlas.columns,5);assert.equal(floor.atlas.rows,2);
+ assert.equal(floor.scope.includes("exclusivamente"),true);
+ assert.equal(fs.existsSync(path.join(root,floor.asset)),true);
+ assert.match(html,/ELECTRIC_FLOOR_ATLAS_PATH=/);
+ assert.match(html,/electricFloorAtlas\.src=ELECTRIC_FLOOR_ATLAS_PATH/);
+ assert.match(html,/target\.drawImage\(tile,px,py,TILE,TILE\)/);
+ assert.match(html,/electricFloorTileCache=Array\(10\)\.fill\(null\)/);
+});

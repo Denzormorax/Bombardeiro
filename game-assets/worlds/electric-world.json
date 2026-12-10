@@ -362,5 +362,18 @@
       ],
       "performance": "Usar gradientes radiais simples e poucos elementos determinísticos por quadro; proibir shadowBlur, filtros pesados, criação de partículas por quadro e luz individual por bloco. Manter cache dos blocos e spritesheets."
     }
+  },
+  "floorTexture": {
+    "asset": "design-previews/electric-kingdom/floor/electric-ceramic-floor-atlas.png",
+    "atlas": {
+      "columns": 5,
+      "rows": 2,
+      "tileSize": 24,
+      "variants": 10
+    },
+    "material": "cerâmica tecnológica cinza-prateada polida",
+    "appearance": "Placas cerâmicas cinza com acabamento brilhante, microtextura mineral, bordas chanfradas e filetes de luz fria discretos.",
+    "scope": "Substitui exclusivamente o piso jogável das dez fases do Reino Elétrico; não altera blocos, inimigos, esferas, bordas, personagens ou efeitos.",
+    "performance": "Dez variantes pré-redimensionadas uma única vez para 48x48; renderização por drawImage sem filtros, shadowBlur ou gradientes por bloco."
   }
 }

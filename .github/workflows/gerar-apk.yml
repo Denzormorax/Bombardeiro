@@ -12,6 +12,7 @@ on:
       - "Icone do jogo.png"
       - "Novo Icone do jogo.png"
       - "game-assets/**"
+      - "design-previews/electric-kingdom/floor/**"
       - "botoes-mundos/**"
       - "logo-bombardeiro-transparente.png"
       - "bomba explosão.mp3"
@@ -294,6 +295,9 @@ jobs:
           mkdir -p "$GAME_ASSETS/game-assets"
           cp -R game-assets/. "$GAME_ASSETS/game-assets/"
           # Os spritesheets elétricos são referenciados pelo HTML em design-previews/.
+          mkdir -p "$GAME_ASSETS/design-previews/electric-kingdom/floor"
+          cp design-previews/electric-kingdom/floor/electric-ceramic-floor-atlas.png "$GAME_ASSETS/design-previews/electric-kingdom/floor/"
+          test -s "$GAME_ASSETS/design-previews/electric-kingdom/floor/electric-ceramic-floor-atlas.png"
           # Copiá-los para a mesma raiz do HTML no APK evita que o Android retorne 404
           # e deixe as esferas sem o contorno luminoso e os raios animados.
           ELECTRIC_ORBS="design-previews/electric-kingdom/destructible"
