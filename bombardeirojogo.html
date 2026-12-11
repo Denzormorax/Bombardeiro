@@ -24532,6 +24532,69 @@ window.handleAndroidBack=function(){if($("electricPanel")&&!$("electricPanel").c
 
 <script src="game-assets/scripts/enemies/ocean-starfish.js"></script>
 
+
+<!-- Acabamento visual da seleção: pergaminho cartográfico e PNG centralizados. -->
+<style id="world-menu-parchment-finish">
+#worldsPanel{
+ background:#c8a86a!important;
+ background-image:
+  radial-gradient(ellipse at 14% 18%,#fff2c766 0 1%,transparent 24%),
+  radial-gradient(ellipse at 84% 78%,#78502226 0 1%,transparent 30%),
+  repeating-linear-gradient(8deg,#fff0 0 17px,#7a57200b 18px,#fff0 20px),
+  linear-gradient(135deg,#ead7a5 0%,#c8a66b 42%,#e4cf98 70%,#b89559 100%)!important;
+ background-size:auto!important;
+}
+#worldsPanel:before{
+ content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.56;
+ background-image:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 600'%3E%3Cg fill='none' stroke='%237e6034' stroke-opacity='.38' stroke-width='2'%3E%3Cpath d='M-20 150 Q80 70 160 130 T330 120 T500 155 T690 110 T930 150 M-20 440 Q100 390 190 430 T360 410 T540 450 T730 405 T930 445'/%3E%3Cpath d='M70 0 Q130 90 90 170 T130 320 T90 610 M770 -20 Q720 100 770 190 T735 360 T790 620'/%3E%3Cpath d='M240 70 Q290 20 350 70 L385 130 350 190 285 205 230 160Z M520 300 Q590 245 650 300 L680 370 625 425 550 405 505 350Z'/%3E%3Cpath d='M0 300 Q160 260 260 300 T470 290 T700 310 T920 280' stroke-dasharray='5 9'/%3E%3C/g%3E%3Cg fill='%237e6034' fill-opacity='.42' font-family='serif' font-size='22'%3E%3Ctext x='105' y='105'%3E✦%3C/text%3E%3Ctext x='690' y='190'%3E✧%3C/text%3E%3Ctext x='420' y='520'%3E✦%3C/text%3E%3C/g%3E%3C/svg%3E");
+ background-position:center;background-size:cover;background-repeat:no-repeat;
+}
+#worldsPanel .worldGrid{position:relative;z-index:2}
+#worldsPanel .worldCard{position:relative;z-index:2}
+</style>
+<script>
+(function(){
+ const panel=document.getElementById("worldsPanel");
+ if(!panel)return;
+ const images={
+  forest:"./botoes-mundos/01-floresta.png",
+  desert:"./botoes-mundos/02-deserto.png",
+  volcano:"./botoes-mundos/03-vulcao.png",
+  ice:"./botoes-mundos/04-gelo.png",
+  swamp:"./botoes-mundos/05-pantano-assombrado.png",
+  diamonds:"./botoes-mundos/06-diamante.png",
+  temples:"./botoes-mundos/07-reino-dos-templos.png",
+  ocean:"./botoes-mundos/08-reino-das-aguas.png",
+  electric:"./botoes-mundos/09-reino-eletrico.png"
+ };
+ const fit={temples:"78% 78%",ocean:"78% 78%",electric:"78% 78%"};
+ function apply(){
+  for(const [id,file] of Object.entries(images)){
+   const card=document.getElementById(id+"Btn");
+   if(!card)continue;
+   card.style.setProperty("background-image",'url("'+file+'")',"important");
+   card.style.setProperty("background-position","center center","important");
+   card.style.setProperty("background-repeat","no-repeat","important");
+   card.style.setProperty("background-size",fit[id]||"contain","important");
+   card.style.setProperty("background-color","transparent","important");
+   card.style.setProperty("border","2px solid #f4d27b","important");
+   card.style.setProperty("border-radius","14px","important");
+   card.style.setProperty("box-shadow","0 0 0 1px #fff4 inset,0 0 12px #e6b94f88,0 4px 0 #80551e","important");
+   card.style.setProperty("overflow","hidden","important");
+  }
+  panel.style.setProperty("background-image",
+   "radial-gradient(ellipse at 14% 18%,#fff2c766 0 1%,transparent 24%),radial-gradient(ellipse at 84% 78%,#78502226 0 1%,transparent 30%),repeating-linear-gradient(8deg,#fff0 0 17px,#7a57200b 18px,#fff0 20px),linear-gradient(135deg,#ead7a5 0%,#c8a66b 42%,#e4cf98 70%,#b89559 100%)","important");
+  panel.style.setProperty("background-color","#c8a86a","important");
+  panel.style.setProperty("background-position","center","important");
+  panel.style.setProperty("background-size","cover","important");
+  panel.style.setProperty("background-repeat","no-repeat","important");
+ }
+ apply();
+ window.addEventListener("pageshow",apply);
+})();
+</script>
+
 <!-- Correção final da tela dos nove mundos e do retorno Android. -->
 <style id="world-menu-nine-grid-fix">
 #worldsPanel{justify-content:flex-start!important;padding:clamp(52px,8vh,68px) clamp(10px,2vw,24px) 12px!important;gap:clamp(4px,1vh,10px)!important}
