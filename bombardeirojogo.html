@@ -24488,6 +24488,30 @@ window.handleAndroidBack=function(){if($("electricPanel")&&!$("electricPanel").c
 
 /* FLORESTA — ARENA ÚNICA ORIGINAL: fase 1 sem duplicação, sem corredor extra e sem câmera entre arenas. */
 
+/* RETORNO ANDROID CENTRALIZADO — substitui a cadeia de handlers dos mundos. */
+window.handleAndroidBack=function(){
+ const el=id=>document.getElementById(id);
+ const visible=id=>{const node=el(id);return !!node&&!node.classList.contains("hidden")&&node.style.display!=="none"};
+ if(playerDeathAnimation)return true;
+ if(visible("exitConfirm")){closeExitConfirm();return true}
+ if(visible("overlay")){
+  if(visible("settingsPanel")){showPanel(menuReturn==="game"?"pausePanel":"settingsMenu");return true}
+  if(visible("soundPanel")){showPanel(menuReturn==="game"?"pausePanel":"settingsMenu");return true}
+  if(visible("settingsMenu")){closeSettingsMenu();return true}
+  if(visible("shopPanel")){closeShop();return true}
+  if(visible("pausePanel")){paused=false;hidePanels();return true}
+  if(visible("endPanel")){running=false;paused=true;showMenuScreen("main");return true}
+  hidePanels();if(running)paused=false;return true;
+ }
+ const worldPanels=["forestPanel","desertPanel","volcanoPanel","icePanel","swampPanel","diamondPanel","templePanel","oceanPanel","electricPanel"];
+ if(worldPanels.some(visible)){showMenuScreen("worlds");return true}
+ if(running){paused=true;showPanel("pausePanel");return true}
+ if(visible("worldsPanel")){showMenuScreen("main");return true}
+ if(visible("menuContent")){openExitConfirm();return true}
+ if(el("introSplash"))return true;
+ openExitConfirm();return true;
+};
+
 })();
 </script>
 
@@ -24524,207 +24548,6 @@ window.handleAndroidBack=function(){if($("electricPanel")&&!$("electricPanel").c
 </script>
 
 <script src="game-assets/scripts/enemies/ocean-starfish.js"></script>
-
-<style>
-/* BOMBARDEIRO_WORLD_ATLAS_V1 — mapa de seleção de mundos, isolado da seleção de fases */
-#worldsPanel{
- position:fixed!important;inset:0!important;z-index:10!important;width:100%!important;height:100dvh!important;
- max-height:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
- display:flex;flex-direction:column;overflow:hidden!important;overscroll-behavior:none;
- background:
-  radial-gradient(ellipse at 50% 48%,rgba(255,239,190,.9),transparent 68%),
-  repeating-linear-gradient(14deg,transparent 0 46px,rgba(112,75,36,.055) 47px 48px),
-  repeating-linear-gradient(102deg,transparent 0 72px,rgba(112,75,36,.045) 73px 74px),
-  linear-gradient(135deg,#d7b17a,#f0d29a 43%,#c99b62)!important;
- color:#4b2d19;
-}
-#worldsPanel:before{content:"";position:absolute;inset:8px;border:2px solid rgba(91,57,29,.38);border-radius:5px;pointer-events:none;z-index:0}
-#worldsPanel:after{content:"";position:absolute;right:3.5%;top:8%;width:82px;height:82px;border:2px solid rgba(91,57,29,.38);border-radius:50%;background:repeating-conic-gradient(from 0deg,transparent 0deg 20deg,rgba(91,57,29,.32) 21deg 23deg,transparent 24deg 45deg);opacity:.5;pointer-events:none}
-#worldsPanel>*{position:relative;z-index:1}
-#worldsPanel>.menuTitle{display:none!important}
-#worldsPanel #worldsBackArrowBtn{top:12px!important;left:14px!important;width:42px!important;height:42px!important;border:2px solid #7c512c!important;border-radius:50%!important;background:linear-gradient(145deg,#f4d9a5,#b98048)!important;color:#4d2c17!important;font-size:27px!important;box-shadow:0 3px 0 #80552f,0 5px 12px #58371966!important}
-#worldsPanel .worldGrid{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;overflow:hidden!important;padding:0!important;margin:0!important;scroll-snap-type:none!important}
-#worldsPanel .worldCard{position:absolute!important;display:block!important;flex:none!important;width:clamp(105px,18vw,190px)!important;height:clamp(92px,29vh,145px)!important;aspect-ratio:auto!important;
- border:0!important;border-radius:0!important;padding:0!important;background:transparent!important;background-image:none!important;
- box-shadow:none!important;overflow:visible!important;transform:translate(-50%,-50%);cursor:pointer;touch-action:manipulation;
- transition:transform .18s ease,filter .18s ease}
-#worldsPanel .worldCard:active{transform:translate(-50%,-50%) scale(.94)!important}
-#worldsPanel .worldCard .worldName{display:none!important}
-#worldsPanel .worldCard>span:not(.worldName):not(.atlasFlag){display:none!important}
-#worldsPanel .worldCard .atlasIsland{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 7px 5px rgba(74,43,19,.34))}
-#worldsPanel .worldCard.selected{filter:brightness(1.12) drop-shadow(0 0 10px rgba(255,249,202,.9));z-index:8!important}
-#worldsPanel .worldCard.selected .atlasIsland{animation:atlasIslandBob 1.8s ease-in-out infinite}
-@keyframes atlasIslandBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
-#worldsPanel .atlasFlag{position:absolute;right:15%;top:0;width:27px;height:39px;z-index:3;filter:drop-shadow(0 2px 2px #4d321f88)}
-#worldsPanel .atlasFlag:before{content:"";position:absolute;left:3px;top:0;width:3px;height:40px;background:linear-gradient(90deg,#76502e,#e6c17b,#76502e);border-radius:2px}
-#worldsPanel .atlasFlag:after{content:"";position:absolute;left:6px;top:3px;width:22px;height:27px;background:linear-gradient(145deg,#3189bd,#14517f);clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);border:1px solid #d5c28b}
-#worldsPanel .atlasFlag i{position:absolute;z-index:2;left:10px;top:7px;width:5px;height:5px;border-radius:50%;background:#ffd75e;box-shadow:9px 0 #ffd75e,0 8px #ffd75e}
-#worldsPanel .atlasFlag b{position:absolute;z-index:2;left:12px;top:17px;width:10px;height:7px;border:2px solid #d8f5ff;border-radius:50% 50% 40% 40%}
-#worldsPanel .atlasFlag b:after{content:"";position:absolute;left:2px;top:2px;width:2px;height:2px;border-radius:50%;background:#d8f5ff;box-shadow:3px 0 #d8f5ff}
-#worldsPanel .atlasRoute{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
-#worldsPanel .atlasRoute path{fill:none;stroke:#fff8df;stroke-width:8;stroke-linecap:round;stroke-dasharray:1 18;opacity:.95;filter:drop-shadow(0 1px 1px #8b6038)}
-#worldsPanel .atlasRoute .routeUnder{stroke:#8b5d32;stroke-width:12;stroke-dasharray:1 18;opacity:.28}
-#worldsPanel .atlasHeading{position:absolute;top:13px;left:50%;transform:translateX(-50%);font:900 clamp(13px,2.1vw,21px)/1 Georgia,serif;letter-spacing:3px;color:#704727;text-shadow:0 1px #fff0c8;white-space:nowrap}
-#worldsPanel .atlasSubheading{position:absolute;top:37px;left:50%;transform:translateX(-50%);font:700 9px/1 Arial,sans-serif;letter-spacing:2px;color:#8b6541;white-space:nowrap}
-#worldsPanel .atlasCompass{position:absolute;right:4.2%;top:8%;width:54px;height:54px;display:grid;place-items:center;color:#815832;font:900 27px Georgia,serif;opacity:.65;pointer-events:none}
-#worldsPanel .atlasCompass:before{content:"";position:absolute;inset:2px;border:1px solid #815832;border-radius:50%}
-#worldsPanel .atlasCompass:after{content:"";position:absolute;width:2px;height:44px;background:#815832;transform:rotate(45deg);box-shadow:0 0 0 1px #e5c18a}
-#worldsPanel .atlasReveal{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);min-width:min(270px,70vw);padding:8px 18px 7px;border:1px solid #8d5b32;border-radius:8px;background:linear-gradient(180deg,#f6dfb0,#d5a56b);box-shadow:0 3px 0 #85552e,0 5px 12px #59371c55;text-align:center;color:#57351e;opacity:0;visibility:hidden;transition:opacity .18s ease}
-#worldsPanel .atlasReveal.show{opacity:1;visibility:visible}
-#worldsPanel .atlasReveal strong{display:block;font:900 clamp(13px,2vw,18px)/1.1 Georgia,serif;letter-spacing:1.5px}
-#worldsPanel .atlasReveal small{display:block;margin-top:3px;font:700 8px/1 Arial,sans-serif;letter-spacing:1.2px;color:#815b3b}
-@media(max-height:360px){
- #worldsPanel .worldCard{height:clamp(78px,27vh,112px)!important;width:clamp(88px,17vw,145px)!important}
- #worldsPanel .atlasHeading{top:7px}#worldsPanel .atlasSubheading{top:27px}
- #worldsPanel .atlasReveal{bottom:4px;padding:5px 12px}
-}
-
-
-</style>
-<script>
-/* BOMBARDEIRO_WORLD_ATLAS_V1 — somente a tela de escolha dos nove mundos */
-(()=>{
- const panel=document.getElementById("worldsPanel");
- const grid=panel&&panel.querySelector(".worldGrid");
- if(!panel||!grid||panel.dataset.atlasReady==="1")return;
- panel.dataset.atlasReady="1";
- const originalIds=["forestBtn","desertBtn","volcanoBtn","iceBtn","swampBtn","diamondsBtn","templesBtn","oceanBtn","electricBtn"];
- const originals={};
- originalIds.forEach(id=>{originals[id]=document.getElementById(id)});
- const worlds=[
-  {id:"forestBtn",name:"FLORESTA",route:"forest",x:13,y:25,symbol:"islandForest"},
-  {id:"desertBtn",name:"DESERTO",route:"desert",x:50,y:22,symbol:"islandDesert"},
-  {id:"volcanoBtn",name:"REINO DAS LAVAS",route:"volcano",x:87,y:27,symbol:"islandLava"},
-  {id:"iceBtn",name:"REINO DO GELO",route:"ice",x:78,y:54,symbol:"islandIce"},
-  {id:"swampBtn",name:"PÂNTANO ASSOMBRADO",route:"swamp",x:49,y:52,symbol:"islandSwamp"},
-  {id:"diamondsBtn",name:"MUNDO DOS DIAMANTES",route:"diamonds",x:14,y:57,symbol:"islandCrystal"},
-  {id:"templesBtn",name:"REINO DOS TEMPLOS",route:"temples",x:23,y:83,symbol:"islandTemple"},
-  {id:"oceanBtn",name:"REINO DAS ÁGUAS",route:"ocean",x:53,y:83,symbol:"islandWater"},
-  {id:"electricBtn",name:"REINO ELÉTRICO",route:"electric",x:87,y:82,symbol:"islandElectric"}
- ];
- const defs=`<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg">
- <defs>
- <linearGradient id="atlasRock" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#a78a62"/><stop offset=".55" stop-color="#72543c"/><stop offset="1" stop-color="#3e3028"/></linearGradient>
- <linearGradient id="atlasGrass" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#a5d96b"/><stop offset="1" stop-color="#367b3d"/></linearGradient>
- <linearGradient id="atlasGold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffe09a"/><stop offset="1" stop-color="#bd742d"/></linearGradient>
- <linearGradient id="atlasIce" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f5ffff"/><stop offset=".5" stop-color="#69d7ff"/><stop offset="1" stop-color="#2369bb"/></linearGradient>
- <linearGradient id="atlasLava" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffcf55"/><stop offset=".5" stop-color="#ff5726"/><stop offset="1" stop-color="#7c1820"/></linearGradient>
- <linearGradient id="atlasWater" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#baffef"/><stop offset=".5" stop-color="#1ac5d8"/><stop offset="1" stop-color="#07518c"/></linearGradient>
- <linearGradient id="atlasViolet" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f5caff"/><stop offset=".5" stop-color="#8c5cff"/><stop offset="1" stop-color="#263c9c"/></linearGradient>
- <linearGradient id="atlasElectric" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b9fbff"/><stop offset=".5" stop-color="#3678ff"/><stop offset="1" stop-color="#6825c8"/></linearGradient>
- <symbol id="islandBase" viewBox="0 0 240 170">
-  <ellipse cx="120" cy="145" rx="91" ry="13" fill="#5c3c27" opacity=".25"/>
-  <path d="M18 75L119 28 222 74 213 113 121 159 27 116Z" fill="url(#atlasRock)" stroke="#49362b" stroke-width="2"/>
-  <path d="M18 75L119 28 222 74 121 116Z" fill="#8d7959" stroke="#59442e" stroke-width="2"/>
-  <path d="M18 75L121 116 121 159 27 116Z" fill="#71533b"/>
-  <path d="M121 116L222 74 213 113 121 159Z" fill="#49392f"/>
-  <path d="M34 79L119 40 205 78 121 109Z" fill="url(#atlasGrass)" stroke="#d4d68a" stroke-width="1.5"/>
-  <path d="M34 79L119 40 205 78" fill="none" stroke="#e8e1a3" stroke-width="3" opacity=".8"/>
-  <path d="M48 111l11 5m21 8 9 4m67-4 10-5m21-9 8-4" stroke="#c39a65" stroke-width="2" opacity=".8"/>
- </symbol>
- <symbol id="islandForest" viewBox="0 0 240 170">
-  <use href="#islandBase"/>
-  <path d="M56 79l5-36 8-17 8 17 4 36m-21-18 17-1M151 79l5-34 8-16 9 18 4 32" stroke="#65462b" stroke-width="8" fill="none"/>
-  <g fill="#2f8d43" stroke="#b5df73" stroke-width="2"><circle cx="66" cy="31" r="19"/><circle cx="83" cy="43" r="16"/><circle cx="164" cy="31" r="18"/><circle cx="181" cy="45" r="15"/></g>
-  <path d="M89 81l31-27 31 27-31 19Z" fill="#b7a06e" stroke="#f5df9d" stroke-width="2"/><path d="M100 79l20-18 20 18v18h-40Z" fill="#6d563a"/><path d="M113 96V78h14v18" fill="#42c5a1"/>
-  <path d="M41 95q-9-14-2-25m155 25q10-15 2-27" stroke="#65d8e7" stroke-width="5" fill="none"/>
- </symbol>
- <symbol id="islandDesert" viewBox="0 0 240 170">
-  <use href="#islandBase"/>
-  <path d="M48 81l19-19 21 9 9-14 18 8 12-11 21 12 14-5 25 17-84 34Z" fill="#d59a48" opacity=".9"/>
-  <path d="M91 84V48h12V34h24v14h12v36M84 84h61v8H84Z" fill="#d9a64f" stroke="#ffe3a0" stroke-width="2"/>
-  <path d="M103 50l12-16 12 16m-25 0h26M110 62h12v21h-12Z" fill="#9e5b29"/>
-  <g fill="#277d48" stroke="#c4c36d" stroke-width="2"><path d="M52 91q-8-23 1-31 9 8 3 31m-8-13h12M177 88q-8-23 1-31 9 8 3 31m-8-13h12"/></g>
-  <path d="M55 103q22-14 42 0t42 0 42 0" fill="none" stroke="#54d4e0" stroke-width="6"/>
- </symbol>
- <symbol id="islandLava" viewBox="0 0 240 170">
-  <use href="#islandBase"/>
-  <path d="M65 83l20-35 20 13 17-42 19 43 23-18 18 39-58 28Z" fill="#473c42" stroke="#30262a" stroke-width="3"/>
-  <path d="M105 58l17-39 17 40-10 10-8-13-8 14Z" fill="#ffb64c"/>
-  <path d="M121 42l7 26 16 12-9 20-15-8-12 19-11-8 16-25Z" fill="none" stroke="#ff5425" stroke-width="6" stroke-linejoin="round"/>
-  <path d="M46 91l24-5 14 10m85-6 20-8 9 10" fill="none" stroke="#ff7b29" stroke-width="5"/>
-  <g fill="#ff9b35"><circle cx="82" cy="45" r="4"/><circle cx="164" cy="39" r="5"/><circle cx="185" cy="62" r="3"/></g>
- </symbol>
- <symbol id="islandIce" viewBox="0 0 240 170">
-  <use href="#islandBase"/>
-  <path d="M37 82l17-31 11 19 18-43 16 45 15-28 18 40Z" fill="#d9f8ff" stroke="#74cfff" stroke-width="2"/>
-  <path d="M130 78l17-43 14 31 15-23 20 41Z" fill="#8ceaff" stroke="#e9ffff" stroke-width="2"/>
-  <path d="M103 92V67l17-19 17 19v25Z" fill="#155f9d" stroke="#e0ffff" stroke-width="3"/><path d="M110 92V70l10-11 10 11v22Z" fill="#5de4ff"/>
-  <path d="M48 98q30-18 59 0t59 0" fill="none" stroke="#f4ffff" stroke-width="5"/>
- </symbol>
- <symbol id="islandSwamp" viewBox="0 0 240 170">
-  <use href="#islandBase"/>
-  <path d="M45 83q27-20 54 0t54 0 42 0" fill="none" stroke="#1cc9a4" stroke-width="8"/>
-  <path d="M112 86l3-49m0 15-25-18m25 26 25-28" stroke="#493c2c" stroke-width="8" fill="none"/>
-  <g fill="#354b38" stroke="#91a56c" stroke-width="2"><circle cx="85" cy="37" r="17"/><circle cx="106" cy="31" r="15"/><circle cx="147" cy="37" r="17"/><circle cx="166" cy="44" r="14"/></g>
-  <g fill="#7effd5"><circle cx="61" cy="75" r="4"/><circle cx="181" cy="71" r="5"/><circle cx="135" cy="102" r="3"/></g>
-  <path d="M68 99l-8-18m8 18 10-15m87 15-7-20m7 20 11-16" stroke="#8ab56b" stroke-width="4"/>
- </symbol>
- <symbol id="islandCrystal" viewBox="0 0 240 170">
-  <use href="#islandBase"/>
-  <g stroke="#d8faff" stroke-width="2"><path d="M51 89l15-50 15 50Z" fill="#55d7ff"/><path d="M78 88l20-67 20 67Z" fill="#8a7cff"/><path d="M145 88l17-56 17 56Z" fill="#3f9cff"/><path d="M169 91l14-39 14 39Z" fill="#d18aff"/></g>
-  <path d="M99 92l21-26 21 26Z" fill="#b8ffff" stroke="#fff" stroke-width="2"/><path d="M120 66v26" stroke="#3289ff" stroke-width="3"/>
-  <path d="M55 102q65-22 130 0" fill="none" stroke="#8defff" stroke-width="4"/>
- </symbol>
- <symbol id="islandTemple" viewBox="0 0 240 170">
-  <use href="#islandBase"/>
-  <path d="M62 68l58-30 59 30Z" fill="url(#atlasGold)" stroke="#8c5d2c" stroke-width="2"/>
-  <path d="M70 70h100v8H70Z" fill="#d2a45b"/>
-  <g fill="#f1d39a" stroke="#986d3d" stroke-width="2"><path d="M78 78h13v34H78Zm27 0h13v34h-13Zm27 0h13v34h-13Zm27 0h13v34h-13Z"/></g>
-  <path d="M67 112h108v8H67Z" fill="#9a713e"/><path d="M120 88v24" stroke="#ffe99a" stroke-width="4"/>
-  <circle cx="120" cy="59" r="7" fill="#fff0a4" stroke="#d38c32" stroke-width="2"/>
- </symbol>
- <symbol id="islandWater" viewBox="0 0 240 170">
-  <use href="#islandBase"/>
-  <path d="M42 82q32-19 64 0t64 0 34 0" fill="none" stroke="#a6fff4" stroke-width="9"/>
-  <path d="M63 84l-4 33m4-16-13-10m13 10 12-14m94-3-3 31m3-17-12-10m12 10 12-13" stroke="#39d5b2" stroke-width="5" fill="none"/>
-  <path d="M95 76q25-38 50 0" stroke="#6ff9e8" stroke-width="8" fill="none"/><path d="M101 76q19-27 38 0" stroke="#fff" stroke-width="3" fill="none"/>
-  <path d="M111 91q9 15 18 0" stroke="#e6ffff" stroke-width="4" fill="none"/>
- </symbol>
- <symbol id="islandElectric" viewBox="0 0 240 170">
-  <use href="#islandBase"/>
-  <path d="M75 88V48h10v40m70 0V48h10v40" fill="#334a7e" stroke="#a9efff" stroke-width="2"/>
-  <path d="M80 47l10-13 10 13m45 0 10-13 10 13" fill="none" stroke="#8deaff" stroke-width="3"/>
-  <circle cx="120" cy="69" r="25" fill="url(#atlasElectric)" stroke="#dffcff" stroke-width="3"/><circle cx="120" cy="69" r="12" fill="#f2ffff"/><circle cx="120" cy="69" r="6" fill="#9b7bff"/>
-  <path d="M112 29l-12 30h16l-8 25 28-38h-17l8-17Z" fill="#fff" stroke="#8feaff" stroke-width="2" stroke-linejoin="round"/>
-  <path d="M58 90l17-13m90 13 17-13" stroke="#9e7aff" stroke-width="4"/>
- </symbol>
- </defs></svg>`;
- grid.innerHTML=defs;
- const route=document.createElementNS("http://www.w3.org/2000/svg","svg");
- route.setAttribute("class","atlasRoute");route.setAttribute("viewBox","0 0 1000 560");route.setAttribute("preserveAspectRatio","none");
- route.innerHTML='<path class="routeUnder" d="M130 140 C260 65 370 85 500 123 S770 90 870 151 Q930 220 780 300 T490 292 Q280 260 140 318 Q110 400 230 464 T530 466 Q720 480 870 460"/><path d="M130 140 C260 65 370 85 500 123 S770 90 870 151 Q930 220 780 300 T490 292 Q280 260 140 318 Q110 400 230 464 T530 466 Q720 480 870 460"/>';
- grid.appendChild(route);
- const heading=document.createElement("div");heading.className="atlasHeading";heading.textContent="MAPA DOS NOVE REINOS";grid.appendChild(heading);
- const sub=document.createElement("div");sub.className="atlasSubheading";sub.textContent="TOQUE EM UMA ILHA PARA DESCOBRIR SEU MUNDO";grid.appendChild(sub);
- const compass=document.createElement("div");compass.className="atlasCompass";compass.textContent="✦";grid.appendChild(compass);
- const reveal=document.createElement("div");reveal.className="atlasReveal";reveal.innerHTML="<strong></strong><small>TOQUE NOVAMENTE NA ILHA PARA ENTRAR</small>";grid.appendChild(reveal);
- let selected=null;
- worlds.forEach(world=>{
-  const old=originals[world.id];
-  if(!old)return;
-  const button=document.createElement("button");button.type="button";button.className="worldCard";button.id="atlas_"+world.id;
-  button.setAttribute("aria-label","Descobrir "+world.name);button.style.left=world.x+"%";button.style.top=world.y+"%";
-  button.innerHTML='<svg class="atlasIsland" viewBox="0 0 240 170" aria-hidden="true"><use href="#'+world.symbol+'"></use></svg><span class="atlasFlag" aria-hidden="true"><i></i><b></b></span>';
-  button.addEventListener("click",()=>{
-   if(selected===world.id){
-    reveal.classList.remove("show");
-    old.click();
-    selected=null;
-    grid.querySelectorAll(".worldCard").forEach(card=>card.classList.remove("selected"));
-    return;
-   }
-   selected=world.id;
-   grid.querySelectorAll(".worldCard").forEach(card=>card.classList.toggle("selected",card===button));
-   reveal.querySelector("strong").textContent=world.name;
-   reveal.classList.add("show");
-  });
-  grid.appendChild(button);
- });
- const back=document.getElementById("worldsBackArrowBtn");
- if(back)back.addEventListener("click",()=>{selected=null;reveal.classList.remove("show");grid.querySelectorAll(".worldCard").forEach(card=>card.classList.remove("selected"))});
-})();
-</script>
 
 <script src="game-assets/scripts/enemies/ocean-starfish.js"></script>
 </body>
