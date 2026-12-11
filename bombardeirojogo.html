@@ -24570,7 +24570,7 @@ window.handleAndroidBack=function(){if($("electricPanel")&&!$("electricPanel").c
   ocean:"./botoes-mundos/08-reino-das-aguas.png",
   electric:"./botoes-mundos/09-reino-eletrico.png"
  };
- const fit={temples:"78% 78%",ocean:"78% 78%",electric:"78% 78%"};
+ const fit={}; // Os nove PNG usam o mesmo enquadramento: contain.
  function apply(){
   for(const [id,file] of Object.entries(images)){
    const card=document.getElementById(id+"Btn");
