@@ -19432,6 +19432,7 @@ drawEnemyFace=function(e,color,helmetColor,deathProgress=0){
  drawEnemyFaceOriginal(e,color,helmetColor,deathProgress);
 };
 const handleBackOriginal=window.handleAndroidBack;
+window.__bombardeiroBaseAndroidBack=handleBackOriginal;
 window.handleAndroidBack=function(){if(!$("desertPanel").classList.contains("hidden")){showMenuScreen("worlds");return true}return handleBackOriginal()};
 
 /* MUNDO 4 — REINO DAS LAVAS: mesmos sistemas de jogo, identidade visual própria. */
@@ -24528,5 +24529,52 @@ window.handleAndroidBack=function(){if($("electricPanel")&&!$("electricPanel").c
 <script src="game-assets/scripts/enemies/ocean-starfish.js"></script>
 
 <script src="game-assets/scripts/enemies/ocean-starfish.js"></script>
+
+<!-- Correção final da tela dos nove mundos e do retorno Android. -->
+<style id="world-menu-nine-grid-fix">
+#worldsPanel{justify-content:flex-start!important;padding:clamp(52px,8vh,68px) clamp(10px,2vw,24px) 12px!important;gap:clamp(4px,1vh,10px)!important}
+#worldsPanel .menuTitle{flex:0 0 auto;margin:0 0 3px!important;color:#ffe7a0!important;text-shadow:0 2px 0 #6f4518,0 0 12px #e9b94e!important;letter-spacing:2px}
+#worldsPanel .worldGrid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:repeat(3,minmax(0,1fr))!important;gap:clamp(5px,1.2vw,13px)!important;width:min(100%,1050px)!important;height:min(70dvh,540px)!important;max-height:calc(100dvh - 112px)!important;min-height:0!important;flex:0 1 auto!important;overflow:hidden!important;padding:4px!important;scroll-snap-type:none!important;align-content:stretch!important;justify-content:stretch!important}
+#worldsPanel .worldCard{display:block!important;position:relative!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;aspect-ratio:auto!important;flex:none!important;border:2px solid #f4d27b!important;border-radius:14px!important;padding:0!important;background-color:transparent!important;background-position:center!important;background-repeat:no-repeat!important;background-size:contain!important;box-shadow:0 0 0 1px #fff4 inset,0 0 12px #e6b94f88,0 4px 0 #80551e!important;overflow:hidden!important}
+#worldsPanel .worldCard .worldName{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+#worldsPanel #forestBtn{background-image:url("./botoes-mundos/01-floresta.png")!important}
+#worldsPanel #desertBtn{background-image:url("./botoes-mundos/02-deserto.png")!important}
+#worldsPanel #volcanoBtn{background-image:url("./botoes-mundos/03-vulcao.png")!important}
+#worldsPanel #iceBtn{background-image:url("./botoes-mundos/04-gelo.png")!important}
+#worldsPanel #swampBtn{background-image:url("./botoes-mundos/05-pantano-assombrado.png")!important}
+#worldsPanel #diamondsBtn{background-image:url("./botoes-mundos/06-diamante.png")!important}
+#worldsPanel #templesBtn{background-image:url("./botoes-mundos/07-reino-dos-templos.png")!important}
+#worldsPanel #oceanBtn{background-image:url("./botoes-mundos/08-reino-das-aguas.png")!important}
+#worldsPanel #electricBtn{background-image:url("./botoes-mundos/09-reino-eletrico.png")!important}
+#worldsPanel .worldCard:focus-visible{outline:3px solid #fff!important;outline-offset:2px}
+@media(max-height:420px){#worldsPanel{padding-top:46px!important}#worldsPanel .worldGrid{height:calc(100dvh - 92px)!important;gap:4px!important}}
+</style>
+<script>
+/* Um único despachante usa o handler-base e evita a cadeia de wrappers dos nove mundos. */
+window.handleAndroidBack=function(){
+ const el=id=>document.getElementById(id);
+ const visible=id=>{const node=el(id);return !!node&&!node.classList.contains("hidden")&&node.style.display!=="none"};
+ if(typeof playerDeathAnimation!=="undefined"&&playerDeathAnimation)return true;
+ if(visible("exitConfirm")){closeExitConfirm();return true}
+ if(visible("overlay")){
+  if(visible("settingsPanel")||visible("soundPanel")){showPanel(menuReturn==="game"?"pausePanel":"settingsMenu");return true}
+  if(visible("settingsMenu")){closeSettingsMenu();return true}
+  if(visible("shopPanel")){closeShop();return true}
+  if(visible("pausePanel")){paused=false;hidePanels();return true}
+  if(visible("endPanel")){running=false;paused=true;showMenuScreen("main");return true}
+  hidePanels();if(running)paused=false;return true;
+ }
+ const worldPanels=["forestPanel","desertPanel","volcanoPanel","icePanel","swampPanel","diamondPanel","templePanel","oceanPanel","electricPanel"];
+ if(worldPanels.some(visible)){showMenuScreen("worlds");return true}
+ if(running){paused=true;showPanel("pausePanel");return true}
+ if(visible("worldsPanel")){showMenuScreen("main");return true}
+ if(visible("menuContent")){openExitConfirm();return true}
+ if(el("introSplash"))return true;
+ const base=window.__bombardeiroBaseAndroidBack;
+ if(typeof base==="function")return base();
+ openExitConfirm();return true;
+};
+</script>
+
 </body>
 </html>
