@@ -18391,6 +18391,8 @@ function drawEnemy(e){
  
  
  
+ 
+ 
  const px=ox+e.x*TILE,py=oy+e.y*TILE,isDying=!e.alive,deathProgress=isDying?1-Math.max(0,e.deathTimer||0)/ENEMY_DEATH_TIME:0;
  if(e.isMushroom&&(e.burrowing||e.emergeTimer>0)){
   const progress=e.burrowing?1-Math.max(0,e.burrowTimer)/(e.burrowDuration||.72):1-Math.max(0,e.emergeTimer)/.28;
@@ -24487,30 +24489,6 @@ const electricBackBefore=window.handleAndroidBack;
 window.handleAndroidBack=function(){if($("electricPanel")&&!$("electricPanel").classList.contains("hidden")){showMenuScreen("worlds");return true}return electricBackBefore()};
 
 /* FLORESTA — ARENA ÚNICA ORIGINAL: fase 1 sem duplicação, sem corredor extra e sem câmera entre arenas. */
-
-/* RETORNO ANDROID CENTRALIZADO — substitui a cadeia de handlers dos mundos. */
-window.handleAndroidBack=function(){
- const el=id=>document.getElementById(id);
- const visible=id=>{const node=el(id);return !!node&&!node.classList.contains("hidden")&&node.style.display!=="none"};
- if(playerDeathAnimation)return true;
- if(visible("exitConfirm")){closeExitConfirm();return true}
- if(visible("overlay")){
-  if(visible("settingsPanel")){showPanel(menuReturn==="game"?"pausePanel":"settingsMenu");return true}
-  if(visible("soundPanel")){showPanel(menuReturn==="game"?"pausePanel":"settingsMenu");return true}
-  if(visible("settingsMenu")){closeSettingsMenu();return true}
-  if(visible("shopPanel")){closeShop();return true}
-  if(visible("pausePanel")){paused=false;hidePanels();return true}
-  if(visible("endPanel")){running=false;paused=true;showMenuScreen("main");return true}
-  hidePanels();if(running)paused=false;return true;
- }
- const worldPanels=["forestPanel","desertPanel","volcanoPanel","icePanel","swampPanel","diamondPanel","templePanel","oceanPanel","electricPanel"];
- if(worldPanels.some(visible)){showMenuScreen("worlds");return true}
- if(running){paused=true;showPanel("pausePanel");return true}
- if(visible("worldsPanel")){showMenuScreen("main");return true}
- if(visible("menuContent")){openExitConfirm();return true}
- if(el("introSplash"))return true;
- openExitConfirm();return true;
-};
 
 })();
 </script>
