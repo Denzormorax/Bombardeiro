@@ -24513,6 +24513,7 @@ window.handleAndroidBack=function(){if($("electricPanel")&&!$("electricPanel").c
 
 <script src="game-assets/scripts/enemies/ocean-starfish.js"></script>
 
+<style>
 /* BOMBARDEIRO_WORLD_ATLAS_V1 — mapa de seleção de mundos, isolado da seleção de fases */
 #worldsPanel{
  position:fixed!important;inset:0!important;z-index:10!important;width:100%!important;height:100dvh!important;
@@ -24537,7 +24538,7 @@ window.handleAndroidBack=function(){if($("electricPanel")&&!$("electricPanel").c
  transition:transform .18s ease,filter .18s ease}
 #worldsPanel .worldCard:active{transform:translate(-50%,-50%) scale(.94)!important}
 #worldsPanel .worldCard .worldName{display:none!important}
-#worldsPanel .worldCard>span:not(.worldName){display:none!important}
+#worldsPanel .worldCard>span:not(.worldName):not(.atlasFlag){display:none!important}
 #worldsPanel .worldCard .atlasIsland{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 7px 5px rgba(74,43,19,.34))}
 #worldsPanel .worldCard.selected{filter:brightness(1.12) drop-shadow(0 0 10px rgba(255,249,202,.9));z-index:8!important}
 #worldsPanel .worldCard.selected .atlasIsland{animation:atlasIslandBob 1.8s ease-in-out infinite}
@@ -24567,6 +24568,7 @@ window.handleAndroidBack=function(){if($("electricPanel")&&!$("electricPanel").c
 }
 
 
+</style>
 <script>
 /* BOMBARDEIRO_WORLD_ATLAS_V1 — somente a tela de escolha dos nove mundos */
 (()=>{
