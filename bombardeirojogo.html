@@ -445,7 +445,7 @@ p{color:#d2e0e8;font-size:12px;line-height:1.35;margin:5px 0}
 .worldCard:first-child{margin-left:auto}
 .worldCard:last-child{margin-right:auto}
 
-/* IMAGENS PERSONALIZADAS DOS SEIS BOTÕES DE MUNDOS */
+/* NOVE IMAGENS PNG PERSONALIZADAS — UMA PARA CADA MUNDO */
 #worldsPanel .worldCard{
  width:min(260px,78vw)!important;height:auto!important;aspect-ratio:1.54/1;
  border:0!important;border-radius:0!important;padding:0!important;
@@ -453,18 +453,15 @@ p{color:#d2e0e8;font-size:12px;line-height:1.35;margin:5px 0}
  background-repeat:no-repeat!important;background-size:contain!important;
  box-shadow:none!important;overflow:visible;
 }
-#worldsPanel #forestBtn{background-image:url("./botoes-mundos/cutout_1795789104053.png")!important}
-#worldsPanel #desertBtn{background-image:url("./botoes-mundos/cutout_1795789134810.png")!important}
-#worldsPanel #volcanoBtn{background-image:url("./botoes-mundos/cutout_1795789029270.png")!important}
-#worldsPanel #iceBtn{background-image:url("./botoes-mundos/cutout_1795789260946.png")!important}
-#worldsPanel #swampBtn{background-image:url("./botoes-mundos/cutout_1795789184975.png")!important}
-#worldsPanel #diamondsBtn{background-image:url("./botoes-mundos/cutout_1795789063374.png",
-  "./botoes-mundos/reino-dos-templos.png",
-  "./botoes-mundos/reino-das-aguas.png",
-  "./botoes-mundos/reino-eletrico.png")!important}
-#worldsPanel #templesBtn{background-image:url("./botoes-mundos/reino-dos-templos.png")!important}
-#worldsPanel #oceanBtn{background-image:url("./botoes-mundos/reino-das-aguas.png")!important}
-#worldsPanel #electricBtn{background-image:url("./botoes-mundos/reino-eletrico.png")!important}
+#worldsPanel #forestBtn{background-image:url("./botoes-mundos/01-floresta.png")!important}
+#worldsPanel #desertBtn{background-image:url("./botoes-mundos/02-deserto.png")!important}
+#worldsPanel #volcanoBtn{background-image:url("./botoes-mundos/03-vulcao.png")!important}
+#worldsPanel #iceBtn{background-image:url("./botoes-mundos/04-gelo.png")!important}
+#worldsPanel #swampBtn{background-image:url("./botoes-mundos/05-pantano-assombrado.png")!important}
+#worldsPanel #diamondsBtn{background-image:url("./botoes-mundos/06-diamante.png")!important}
+#worldsPanel #templesBtn{background-image:url("./botoes-mundos/07-reino-dos-templos.png")!important}
+#worldsPanel #oceanBtn{background-image:url("./botoes-mundos/08-reino-das-aguas.png")!important}
+#worldsPanel #electricBtn{background-image:url("./botoes-mundos/09-reino-eletrico.png")!important}
 #worldsPanel .worldCard>span:not(.worldName){display:none!important}
 #worldsPanel .worldCard .worldName{
  position:absolute!important;width:1px!important;height:1px!important;padding:0!important;
@@ -15996,12 +15993,15 @@ function preloadWorldMenuImages(){
  if(worldMenuImagesPromise)return worldMenuImagesPromise;
  const assets=[
   "./game-assets/images/forest-selection-background.jpg",
-  "./botoes-mundos/cutout_1795789104053.png",
-  "./botoes-mundos/cutout_1795789134810.png",
-  "./botoes-mundos/cutout_1795789029270.png",
-  "./botoes-mundos/cutout_1795789260946.png",
-  "./botoes-mundos/cutout_1795789184975.png",
-  "./botoes-mundos/cutout_1795789063374.png"
+  "./botoes-mundos/01-floresta.png",
+  "./botoes-mundos/02-deserto.png",
+  "./botoes-mundos/03-vulcao.png",
+  "./botoes-mundos/04-gelo.png",
+  "./botoes-mundos/05-pantano-assombrado.png",
+  "./botoes-mundos/06-diamante.png",
+  "./botoes-mundos/07-reino-dos-templos.png",
+  "./botoes-mundos/08-reino-das-aguas.png",
+  "./botoes-mundos/09-reino-eletrico.png"
  ];
  worldMenuImagesPromise=Promise.all(assets.map(src=>new Promise(resolve=>{
   const image=new Image();
