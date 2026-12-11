@@ -314,14 +314,18 @@ jobs:
           mkdir -p "$GAME_ASSETS/botoes-mundos"
           cp -R botoes-mundos/. "$GAME_ASSETS/botoes-mundos/"
           for image in \
-            cutout_1795789029270.png \
-            cutout_1795789063374.png \
-            cutout_1795789104053.png \
-            cutout_1795789134810.png \
-            cutout_1795789184975.png \
-            cutout_1795789260946.png; do
+            01-floresta.png \
+            02-deserto.png \
+            03-vulcao.png \
+            04-gelo.png \
+            05-pantano-assombrado.png \
+            06-diamante.png \
+            07-reino-dos-templos.png \
+            08-reino-das-aguas.png \
+            09-reino-eletrico.png; do
             test -s "$GAME_ASSETS/botoes-mundos/$image"
           done
+          echo "Botões PNG dos nove mundos incluídos no APK: $(find "$GAME_ASSETS/botoes-mundos" -maxdepth 1 -type f -name '*.png' | wc -l)"
           cp "tela floresta.jpg" "$GAME_ASSETS/game-assets/images/forest-selection-background.jpg"
           cp "Mapa deserto.jpg" "$GAME_ASSETS/Mapa deserto.jpg"
           test -s "$GAME_ASSETS/Mapa deserto.jpg"
