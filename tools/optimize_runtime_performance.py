@@ -99,11 +99,8 @@ updatePlayer=function(dt){
 replace_once(
 '''const updateEnemiesBeforeBlueFlame=updateEnemies;
 updateEnemies=function(dt){
- const all=enemies,regular=all.filter(e=>!e.isBlueFlame);
- enemies=regular;
  updateEnemiesBeforeBlueFlame(dt);
- enemies=all;
- updateBlueFlameEnemies(dt);
+ if(currentWorld==="volcano"&&enemies.some(e=>e&&e.isBlueFlame))updateBlueFlameEnemies(dt);
 };
 function updateBlueFlameEnemies(dt){
  const danger=getAllBombDangerCells();''',
