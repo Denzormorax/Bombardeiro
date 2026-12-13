@@ -15600,7 +15600,7 @@ h/uVzzRXSyjbIQuAM9ABRRdsv2sj/9k=
 </div>
 <div id="worldsPanel" class="hidden">
  <button id="worldsBackArrowBtn" type="button" aria-label="Voltar ao menu principal">←</button>
- <div class="menuTitle">MAPA DOS NOVE REINOS</div>
+ <div class="menuTitle">Mapa</div>
  <div class="worldGrid">
   <svg id="worldMapPath" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true"><path class="route-shadow" d="M130 135 C260 30 365 70 500 125 S760 95 870 140 C940 190 850 260 800 325 S640 365 510 310 S270 300 160 330 C110 385 185 470 250 505 S410 525 560 505 S770 485 880 500"/><path class="route-dots" d="M130 135 C260 30 365 70 500 125 S760 95 870 140 C940 190 850 260 800 325 S640 365 510 310 S270 300 160 330 C110 385 185 470 250 505 S410 525 560 505 S770 485 880 500"/></svg>
   <button class="worldCard" id="forestBtn" type="button" aria-label="Entrar no mundo Floresta"><span class="worldName">FLORESTA</span></button>
@@ -15612,7 +15612,6 @@ h/uVzzRXSyjbIQuAM9ABRRdsv2sj/9k=
   <button class="worldCard" id="templesBtn" type="button" aria-label="Entrar no Reino dos Templos"><span class="worldName">REINO DOS TEMPLOS</span></button>
   <button class="worldCard" id="oceanBtn" type="button" aria-label="Entrar no Reino das Águas"><span class="worldName">REINO DAS ÁGUAS</span></button>
   <button class="worldCard" id="electricBtn" type="button" aria-label="Entrar no Reino Elétrico"><span class="worldName">REINO ELÉTRICO</span></button>
-  <div class="worldMapHint">ESCOLHA SEU REINO<small>TOQUE EM UMA ILHA PARA ENTRAR</small></div>
  </div>
 </div>
 <div id="forestPanel" class="hidden">
@@ -24740,5 +24739,28 @@ html,body,#game{
  #worldsPanel #oceanBtn{top:68%!important}
  #worldsPanel #electricBtn{top:68%!important}
  #worldsPanel .worldMapHint{bottom:5px!important}
+}
+</style>
+
+
+<!-- Ajustes finais solicitados: título curto, sem aviso inferior e ilhas inferiores separadas. -->
+<style id="world-map-final-layout">
+/* Título solicitado: somente "Mapa", sem subtítulo decorativo. */
+#worldsPanel .menuTitle:after{content:none!important;display:none!important}
+/* Remove por completo a antiga caixa inferior de instrução/seleção. */
+#worldsPanel .worldMapHint{display:none!important;visibility:hidden!important}
+/* Deixa a terceira fileira abaixo da fileira central, sem sobreposição. */
+#worldsPanel #templesBtn{left:25%!important;top:86%!important}
+#worldsPanel #oceanBtn{left:56%!important;top:86%!important}
+#worldsPanel #electricBtn{left:88%!important;top:86%!important}
+@media(max-width:600px){
+ #worldsPanel #templesBtn{left:25%!important;top:85%!important}
+ #worldsPanel #oceanBtn{left:56%!important;top:85%!important}
+ #worldsPanel #electricBtn{left:86%!important;top:85%!important}
+}
+@media(max-height:430px){
+ #worldsPanel #templesBtn{top:86%!important}
+ #worldsPanel #oceanBtn{top:86%!important}
+ #worldsPanel #electricBtn{top:86%!important}
 }
 </style>
