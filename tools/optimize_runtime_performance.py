@@ -100,14 +100,14 @@ replace_once(
 '''const updateEnemiesBeforeBlueFlame=updateEnemies;
 updateEnemies=function(dt){
  updateEnemiesBeforeBlueFlame(dt);
- if(currentWorld==="volcano"&&enemies.some(e=>e&&e.isBlueFlame))updateBlueFlameEnemies(dt);
+ if(currentWorld==="ice"&&enemies.some(e=>e&&e.isBlueFlame))updateBlueFlameEnemies(dt);
 };
 function updateBlueFlameEnemies(dt){
  const danger=getAllBombDangerCells();''',
 '''const updateEnemiesBeforeBlueFlame=updateEnemies;
 updateEnemies=function(dt){
  updateEnemiesBeforeBlueFlame(dt);
- if(currentWorld==="ice"&&enemies.some(e=>e&&e.isBlueFlame))updateBlueFlameEnemies(dt);
+ if(currentWorld==="volcano"&&enemies.some(e=>e&&e.isBlueFlame))updateBlueFlameEnemies(dt);
 };
 function updateBlueFlameEnemies(dt){
  const danger=getAllBombDangerCells();''',
