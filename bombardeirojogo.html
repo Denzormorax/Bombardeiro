@@ -21564,6 +21564,7 @@ function buildDiamondMap(){
  $("diamondProgressText").textContent="FASES CONCLUÍDAS: "+(unlockedLevel-1)+"/10";
 }
 function addDiamondWorldUI(){
+ if(!$("diamondsBtn")){
  const card=$("swampBtn").cloneNode(true);card.id="diamondsBtn";card.className="worldCard diamondWorldCard";
  card.querySelector(".worldName").textContent="💎 MUNDO DOS DIAMANTES";
  const art=card.querySelector(".swampArt");art.className="diamondArt";
@@ -21571,6 +21572,8 @@ function addDiamondWorldUI(){
  art.innerHTML='<span style="position:absolute;left:0;right:0;bottom:0;height:68%;background:linear-gradient(135deg,#294b91,#7b74c8,#18365f);clip-path:polygon(0 100%,13% 45%,27% 70%,43% 5%,58% 64%,74% 25%,88% 70%,100% 20%,100% 100%)"></span><span style="position:absolute;left:0;right:0;top:17px;font-size:32px;text-align:center">💎 ✨ 💎</span>';
  card.style.borderColor="#a9efff";card.style.background="linear-gradient(#bceeff 0%,#536db3 48%,#171d49 100%)";card.style.boxShadow="0 7px 0 #25366d,0 12px 18px #0008";
  $("swampBtn").parentNode.appendChild(card);card.addEventListener("click",()=>showMenuScreen("diamonds"));
+
+ }
  const panel=$("swampPanel").cloneNode(true);panel.id="diamondPanel";
  const ids={"swampBackArrowBtn":"diamondBackArrowBtn","swampMap":"diamondMap","swampPath":"diamondPath","swampLevelNodes":"diamondLevelNodes","swampMapMascot":"diamondMapMascot","swampProgressText":"diamondProgressText"};
  panel.querySelectorAll("[id]").forEach(el=>{if(ids[el.id])el.id=ids[el.id]});
