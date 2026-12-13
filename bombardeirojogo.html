@@ -436,40 +436,33 @@ p{color:#d2e0e8;font-size:12px;line-height:1.35;margin:5px 0}
 .worldCard .desertArt:after{content:"☀️   🏜️   🌵";position:absolute;left:0;right:0;top:24px;font-size:36px;text-shadow:0 4px 4px #743d20}
 .worldCard.desertCard .worldName{background:linear-gradient(180deg,rgba(93,47,20,.78),rgba(53,27,15,.96));border-top-color:#ffe0a0;color:#fff1ce;text-shadow:0 2px 0 #693719,0 0 9px #ffc66b}
 .worldName{position:absolute;bottom:0;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:7px;padding:13px 10px 12px;background:linear-gradient(180deg,rgba(8,39,29,.78),rgba(5,29,21,.96));border-top:1px solid #d8ffad99;color:#efffdc;font-family:Georgia,"Times New Roman",serif;font-size:clamp(19px,4vw,23px);font-weight:900;letter-spacing:3px;text-shadow:0 2px 0 #174526,0 0 9px #b8ff83aa;-webkit-text-stroke:.35px #315b2d;box-shadow:0 -4px 14px #071b1266}
-#worldsPanel{position:fixed;inset:0;z-index:10;width:100%;height:100vh;height:100dvh;max-height:none;margin:0;padding:18px;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;overscroll-behavior:none;background:url("./game-assets/images/forest-selection-background.jpg") center center/cover no-repeat}
+#worldsPanel{position:fixed;inset:0;z-index:10;width:100%;height:100vh;height:100dvh;margin:0;padding:0;display:flex;flex-direction:column;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,rgba(255,245,205,.36),transparent 70%),repeating-linear-gradient(12deg,rgba(119,78,35,.025) 0 1px,transparent 1px 42px),linear-gradient(115deg,#d9b77c,#f7dfaa 56%,#d9b77d);color:#644326}
+#worldsPanel:before{content:"";position:absolute;inset:14px 3.8%;border:2px solid rgba(112,76,39,.48);border-radius:9px;box-shadow:inset 0 0 0 1px rgba(255,248,218,.38);pointer-events:none;z-index:0}
 #worldsPanel>*{position:relative;z-index:1}
-#worldsBackArrowBtn{position:absolute;top:12px;left:12px;z-index:15;width:43px;height:43px;display:flex;align-items:center;justify-content:center;padding:0;border:2px solid #b5ef89;border-radius:12px;background:linear-gradient(145deg,#244d36,#102c20);color:#e5ffbd;font-size:29px;font-weight:bold;line-height:1;box-shadow:0 4px 12px #0007,0 0 10px #8fce6b55;cursor:pointer}
-#worldsBackArrowBtn:active{transform:scale(.94);filter:brightness(1.3)}
-.worldGrid{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;justify-content:flex-start;gap:16px;width:100%;max-width:100%;flex:0 0 auto;overflow-x:auto;overflow-y:hidden;padding:10px 6px 16px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
-.worldCard{flex:0 0 auto;width:min(220px,65vw);height:170px;scroll-snap-align:center}
-.worldCard:first-child{margin-left:auto}
-.worldCard:last-child{margin-right:auto}
-
-/* NOVE IMAGENS PNG PERSONALIZADAS — UMA PARA CADA MUNDO */
-#worldsPanel .worldCard{
- width:min(260px,78vw)!important;height:auto!important;aspect-ratio:1.54/1;
- border:0!important;border-radius:0!important;padding:0!important;
- background-color:transparent!important;background-position:center!important;
- background-repeat:no-repeat!important;background-size:contain!important;
- box-shadow:none!important;overflow:visible;
-}
-#worldsPanel #forestBtn{background-image:url("./botoes-mundos/01-floresta.png")!important}
-#worldsPanel #desertBtn{background-image:url("./botoes-mundos/02-deserto.png")!important}
-#worldsPanel #volcanoBtn{background-image:url("./botoes-mundos/03-vulcao.png")!important}
-#worldsPanel #iceBtn{background-image:url("./botoes-mundos/04-gelo.png")!important}
-#worldsPanel #swampBtn{background-image:url("./botoes-mundos/05-pantano-assombrado.png")!important}
-#worldsPanel #diamondsBtn{background-image:url("./botoes-mundos/06-diamante.png")!important}
-#worldsPanel #templesBtn{background-image:url("./botoes-mundos/07-reino-dos-templos.png")!important}
-#worldsPanel #oceanBtn{background-image:url("./botoes-mundos/08-reino-das-aguas.png")!important}
-#worldsPanel #electricBtn{background-image:url("./botoes-mundos/09-reino-eletrico.png")!important}
-#worldsPanel .worldCard>span:not(.worldName){display:none!important}
-#worldsPanel .worldCard .worldName{
- position:absolute!important;width:1px!important;height:1px!important;padding:0!important;
- margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;
- white-space:nowrap!important;border:0!important;
-}
-#worldsPanel .worldCard:focus-visible{outline:3px solid #fff;outline-offset:3px}
-
+#worldsBackArrowBtn{position:absolute;top:18px;left:18px;z-index:15;width:40px;height:40px;border:1px solid #704c2788;border-radius:50%;background:#ffedc29e;color:#765332;font-size:25px;cursor:pointer}
+#worldsPanel .menuTitle{align-self:center;margin:17px 0 0;padding:0 52px;color:#654329;font:900 clamp(19px,3.2vw,34px)/1.15 Georgia,serif;letter-spacing:.19em;text-align:center}
+#worldsPanel .menuTitle:after{content:"TOQUE EM UMA ILHA PARA DESCOBRIR SEU MUNDO";display:block;margin-top:7px;color:#8a6945;font:700 clamp(8px,1.15vw,13px)/1.3 Arial,sans-serif;letter-spacing:.28em}
+.worldGrid{position:relative;flex:1 1 auto;min-height:0;width:100%;margin:0;padding:0;overflow:hidden;display:block}
+#worldMapPath{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+#worldMapPath .route-shadow{fill:none;stroke:#6f4e2a38;stroke-width:13;stroke-linecap:round;stroke-dasharray:1 20}
+#worldMapPath .route-dots{fill:none;stroke:#fff4d5;stroke-width:9;stroke-linecap:round;stroke-dasharray:1 20;filter:drop-shadow(0 2px 1px #5c3d206b)}
+#worldsPanel .worldCard{position:absolute!important;z-index:2;display:block;width:clamp(126px,18.5vw,270px)!important;height:auto!important;aspect-ratio:1.54/1;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background-color:transparent!important;background-position:center!important;background-repeat:no-repeat!important;background-size:contain!important;box-shadow:none!important;overflow:visible;transform:translate(-50%,-50%);cursor:pointer;filter:drop-shadow(0 7px 4px #4c361d24);transition:transform .16s ease,filter .16s ease;-webkit-tap-highlight-color:transparent}
+#worldsPanel .worldCard:active{transform:translate(-50%,-50%) scale(.94);filter:brightness(1.12)}
+#worldsPanel .worldCard:focus-visible{outline:3px solid #fff7df;outline-offset:3px}
+#worldsPanel #forestBtn{left:13%;top:23%;background-image:url("./botoes-mundos/01-floresta.png")!important}
+#worldsPanel #desertBtn{left:50%;top:20%;background-image:url("./botoes-mundos/02-deserto.png")!important}
+#worldsPanel #volcanoBtn{left:87%;top:23%;background-image:url("./botoes-mundos/03-vulcao.png")!important}
+#worldsPanel #iceBtn{left:80%;top:54%;background-image:url("./botoes-mundos/04-gelo.png")!important}
+#worldsPanel #swampBtn{left:51%;top:51%;background-image:url("./botoes-mundos/05-pantano-assombrado.png")!important}
+#worldsPanel #diamondsBtn{left:16%;top:54%;background-image:url("./botoes-mundos/06-diamante.png")!important}
+#worldsPanel #templesBtn{left:25%;top:84%;background-image:url("./botoes-mundos/07-reino-dos-templos.png")!important}
+#worldsPanel #oceanBtn{left:56%;top:84%;background-image:url("./botoes-mundos/08-reino-das-aguas.png")!important}
+#worldsPanel #electricBtn{left:88%;top:83%;background-image:url("./botoes-mundos/09-reino-eletrico.png")!important}
+#worldsPanel .worldCard .worldName{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important}
+#worldsPanel .worldMapHint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:4;max-width:75%;padding:8px 22px 7px;border:1px solid #7a522878;border-radius:13px;background:linear-gradient(#ffefc7,#deb87e);box-shadow:0 3px 0 #714b263d,0 6px 14px #5b3c301f;color:#68472a;text-align:center;font:900 clamp(12px,1.8vw,20px)/1.1 Georgia,serif;letter-spacing:.07em;white-space:nowrap;pointer-events:none}
+#worldsPanel .worldMapHint small{display:block;margin-top:4px;font:700 clamp(7px,.85vw,10px)/1.2 Arial,sans-serif;letter-spacing:.2em;color:#8b6944}
+@media(max-width:600px){#worldsPanel:before{inset:7px 2%}#worldsPanel .menuTitle{margin-top:13px;letter-spacing:.12em}#worldsPanel .menuTitle:after{letter-spacing:.12em}#worldsBackArrowBtn{top:10px;left:10px;width:34px;height:34px}#worldsPanel .worldCard{width:clamp(105px,28vw,170px)!important}#worldsPanel #forestBtn{left:17%;top:22%}#worldsPanel #desertBtn{left:50%;top:20%}#worldsPanel #volcanoBtn{left:83%;top:22%}#worldsPanel #iceBtn{left:81%;top:52%}#worldsPanel #swampBtn{left:50%;top:50%}#worldsPanel #diamondsBtn{left:18%;top:52%}#worldsPanel #templesBtn{left:25%;top:81%}#worldsPanel #oceanBtn{left:56%;top:81%}#worldsPanel #electricBtn{left:86%;top:81%}#worldsPanel .worldMapHint{bottom:5px;padding:6px 12px;max-width:80%}}
+@media(max-height:430px){#worldsPanel .menuTitle{margin-top:8px;font-size:clamp(17px,3vw,25px)}#worldsPanel .menuTitle:after{margin-top:3px}#worldsPanel .worldCard{width:clamp(105px,17vw,190px)!important}}
 
 /* TELA DE SELEÇÃO DAS FASES */
 #forestPanel{
@@ -15607,8 +15600,20 @@ h/uVzzRXSyjbIQuAM9ABRRdsv2sj/9k=
 </div>
 <div id="worldsPanel" class="hidden">
  <button id="worldsBackArrowBtn" type="button" aria-label="Voltar ao menu principal">←</button>
- <div class="menuTitle">MUNDOS</div>
- <div class="worldGrid"><button class="worldCard" id="forestBtn"><span class="forestArt"></span><span class="worldName">🌲 FLORESTA</span></button><button class="worldCard desertCard" id="desertBtn"><span class="desertArt"></span><span class="worldName">🏜️ DESERTO</span></button></div>
+ <div class="menuTitle">MAPA DOS NOVE REINOS</div>
+ <div class="worldGrid">
+  <svg id="worldMapPath" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true"><path class="route-shadow" d="M130 135 C260 30 365 70 500 125 S760 95 870 140 C940 190 850 260 800 325 S640 365 510 310 S270 300 160 330 C110 385 185 470 250 505 S410 525 560 505 S770 485 880 500"/><path class="route-dots" d="M130 135 C260 30 365 70 500 125 S760 95 870 140 C940 190 850 260 800 325 S640 365 510 310 S270 300 160 330 C110 385 185 470 250 505 S410 525 560 505 S770 485 880 500"/></svg>
+  <button class="worldCard" id="forestBtn" type="button" aria-label="Entrar no mundo Floresta"><span class="worldName">FLORESTA</span></button>
+  <button class="worldCard" id="desertBtn" type="button" aria-label="Entrar no mundo Deserto"><span class="worldName">DESERTO</span></button>
+  <button class="worldCard" id="volcanoBtn" type="button" aria-label="Entrar no mundo Vulcão"><span class="worldName">VULCÃO</span></button>
+  <button class="worldCard" id="iceBtn" type="button" aria-label="Entrar no mundo Gelo"><span class="worldName">GELO</span></button>
+  <button class="worldCard" id="swampBtn" type="button" aria-label="Entrar no mundo Pântano Assombrado"><span class="worldName">PÂNTANO ASSOMBRADO</span></button>
+  <button class="worldCard" id="diamondsBtn" type="button" aria-label="Entrar no mundo Diamantes"><span class="worldName">DIAMANTES</span></button>
+  <button class="worldCard" id="templesBtn" type="button" aria-label="Entrar no Reino dos Templos"><span class="worldName">REINO DOS TEMPLOS</span></button>
+  <button class="worldCard" id="oceanBtn" type="button" aria-label="Entrar no Reino das Águas"><span class="worldName">REINO DAS ÁGUAS</span></button>
+  <button class="worldCard" id="electricBtn" type="button" aria-label="Entrar no Reino Elétrico"><span class="worldName">REINO ELÉTRICO</span></button>
+  <div class="worldMapHint">ESCOLHA SEU REINO<small>TOQUE EM UMA ILHA PARA ENTRAR</small></div>
+ </div>
 </div>
 <div id="forestPanel" class="hidden">
  <button id="forestBackArrowBtn" type="button" aria-label="Voltar aos mundos">←</button>
@@ -17218,7 +17223,7 @@ function startGame(startLevel=1){
 $("historyBtn").onclick=()=>showMenuScreen("worlds");
 $("comingBtn").onclick=()=>showPanel("noticePanel");
 $("noticeBackBtn").onclick=()=>showMenuScreen("main");
-$("forestBtn").onclick=()=>showMenuScreen("forest");
+$("forestBtn").onclick=()=>showMenuScreen("forest");$("desertBtn").onclick=()=>showMenuScreen("desert");$("volcanoBtn").onclick=()=>showMenuScreen("volcano");$("iceBtn").onclick=()=>showMenuScreen("ice");$("swampBtn").onclick=()=>showMenuScreen("swamp");$("diamondsBtn").onclick=()=>showMenuScreen("diamonds");$("templesBtn").onclick=()=>showMenuScreen("temples");$("oceanBtn").onclick=()=>showMenuScreen("ocean");$("electricBtn").onclick=()=>showMenuScreen("electric");
 $("worldsBackArrowBtn").onclick=()=>showMenuScreen("main");
 $("forestBackArrowBtn").onclick=()=>showMenuScreen("worlds");
 $("againBtn").onclick=()=>startGame(level);
