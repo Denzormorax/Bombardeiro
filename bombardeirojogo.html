@@ -24645,3 +24645,98 @@ window.handleAndroidBack=function(){
 <script src="game-assets/scripts/enemies/ocean-starfish.js"></script>
 </body>
 </html>
+
+
+<!-- Ajuste responsivo final do mapa: tela inteira e identificação abaixo de cada ilha. -->
+<style id="world-map-fullscreen-label-fix">
+/* O mapa ocupa a área real inteira do WebView, inclusive em paisagem no Android. */
+html,body,#game{
+ width:100%!important;
+ height:100%!important;
+ min-height:100%!important;
+}
+#worldsPanel:not(.hidden){
+ position:fixed!important;
+ inset:0!important;
+ top:0!important;
+ right:0!important;
+ bottom:0!important;
+ left:0!important;
+ width:100vw!important;
+ height:100vh!important;
+ height:100dvh!important;
+ min-height:100svh!important;
+ max-height:none!important;
+ margin:0!important;
+ padding:0!important;
+ display:flex!important;
+ flex-direction:column!important;
+ overflow:hidden!important;
+}
+#worldsPanel .menuTitle{
+ flex:0 0 auto!important;
+ margin-top:clamp(10px,2.2dvh,20px)!important;
+}
+#worldsPanel .worldGrid{
+ flex:1 1 auto!important;
+ min-height:0!important;
+ height:auto!important;
+ width:100%!important;
+ overflow:hidden!important;
+ padding:0 0 62px!important;
+}
+#worldsPanel .worldCard .worldName{
+ position:absolute!important;
+ left:50%!important;
+ top:calc(100% - 7px)!important;
+ right:auto!important;
+ bottom:auto!important;
+ transform:translateX(-50%)!important;
+ display:block!important;
+ width:max-content!important;
+ max-width:min(38vw,150px)!important;
+ height:auto!important;
+ min-height:0!important;
+ overflow:visible!important;
+ clip:auto!important;
+ clip-path:none!important;
+ padding:4px 8px!important;
+ border:1px solid rgba(112,76,39,.45)!important;
+ border-radius:8px!important;
+ background:rgba(255,239,199,.94)!important;
+ box-shadow:0 2px 5px rgba(70,45,20,.24)!important;
+ color:#68472a!important;
+ font:900 clamp(8px,1.05vw,11px)/1.15 Georgia,serif!important;
+ letter-spacing:.045em!important;
+ text-align:center!important;
+ text-shadow:none!important;
+ -webkit-text-stroke:0!important;
+ white-space:normal!important;
+ z-index:5!important;
+ pointer-events:none!important;
+}
+#worldsPanel #templesBtn{left:25%!important;top:70%!important}
+#worldsPanel #oceanBtn{left:56%!important;top:70%!important}
+#worldsPanel #electricBtn{left:88%!important;top:70%!important}
+#worldsPanel .worldMapHint{
+ bottom: max(8px, env(safe-area-inset-bottom))!important;
+ z-index:8!important;
+ max-width: min(84vw,420px)!important;
+}
+@media(max-width:600px){
+ #worldsPanel .worldGrid{padding-bottom:58px!important}
+ #worldsPanel #templesBtn{left:25%!important;top:70%!important}
+ #worldsPanel #oceanBtn{left:56%!important;top:70%!important}
+ #worldsPanel #electricBtn{left:86%!important;top:70%!important}
+ #worldsPanel .worldCard .worldName{font-size:clamp(8px,1.8vw,10px)!important;max-width:31vw!important}
+ #worldsPanel .worldMapHint{bottom:max(7px,env(safe-area-inset-bottom))!important;padding:6px 12px!important}
+}
+@media(max-height:430px){
+ #worldsPanel .menuTitle{margin-top:5px!important}
+ #worldsPanel .worldGrid{padding-bottom:48px!important}
+ #worldsPanel #templesBtn{top:68%!important}
+ #worldsPanel #oceanBtn{top:68%!important}
+ #worldsPanel #electricBtn{top:68%!important}
+ #worldsPanel .worldMapHint{bottom:5px!important}
+}
+</style>
