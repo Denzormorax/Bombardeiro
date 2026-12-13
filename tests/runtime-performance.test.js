@@ -28,11 +28,21 @@ test("baldes de desenho reutilizam a lista de grupos entre quadros",()=>{
 test("inimigos especiais ficam fora da IA genérica e usam seus controladores próprios",()=>{
  assert.match(html,/enemy\.isSwampLog\|\|enemy\.isBlueFlame\|\|enemy\.isSwampGhost\|\|enemy\.isSpider\|\|enemy\.isForestWorm\|\|enemy\.isDesertWhirlwind\|\|enemy\.isDiamondCharger\|\|enemy\.isCrystalBomb\|\|enemy\._diamondPortalTransit/);
  assert.match(html,/if\(currentWorld==="swamp"\)for\(const log of all\)if\(log&&log\.isSwampLog\)updateSwampLog/);
- assert.match(html,/if\(currentWorld==="ice"&&enemies\.some\(e=>e&&e\.isBlueFlame\)\)updateBlueFlameEnemies/);
+ assert.match(html,/if\(currentWorld==="volcano"&&enemies\.some\(e=>e&&e\.isBlueFlame\)\)updateBlueFlameEnemies/);
  assert.match(html,/if\(currentWorld!=="forest"&&currentWorld!=="swamp"\)return;\s*spiderUpdateDisguises/);
  assert.match(html,/if\(currentWorld==="forest"\|\|currentWorld==="desert"\)updateSpecialEnemies/);
 });
 
+test("Foguinho Azul atualiza movimento e temporizador de morte exclusivamente no Reino das Lavas",()=>{
+ const start=html.indexOf("function updateBlueFlameEnemies(dt)");
+ const end=html.indexOf("\nfunction detonateBlueFlame",start);
+ assert.ok(start>=0&&end>start);
+ const update=html.slice(start,end);
+ assert.match(update,/if\(!e\.alive\)\{e\.deathTimer=Math\.max\(0,\(e\.deathTimer\|\|0\)-dt\);continue\}/);
+ assert.match(update,/followEnemyPath\(e,dt\)/);
+ assert.match(html,/if\(currentWorld==="volcano"&&enemies\.some\(e=>e&&e\.isBlueFlame\)\)updateBlueFlameEnemies\(dt\)/);
+ assert.doesNotMatch(html,/if\(currentWorld==="ice"&&enemies\.some\(e=>e&&e\.isBlueFlame\)\)updateBlueFlameEnemies\(dt\)/);
+});
 test("colisão do jogador com aranhas e troncos usa verificações próprias sem copiar a lista global",()=>{
  assert.match(html,/!e\.isSwampLog&&!e\.isSpider/);
  const spiderStart=html.indexOf("const spiderUpdatePlayerBase=updatePlayer");
