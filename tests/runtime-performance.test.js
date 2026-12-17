@@ -45,14 +45,14 @@ test("Foguinho Azul atualiza movimento e temporizador de morte exclusivamente no
 });
 test("Foguinho Azul nunca persegue o jogador e só caça bombas na velocidade natural",()=>{
  const start=html.indexOf("function updateBlueFlameEnemies(dt)");
- const end=html.indexOf("\\nfunction detonateBlueFlame",start);
+ const end=html.indexOf("\nfunction detonateBlueFlame",start);
  assert.ok(start>=0&&end>start);
  const ai=html.slice(start,end);
- assert.match(ai,/findBlueFlameBombTarget\\(e\\)/);
- assert.match(ai,/e\\.speed=e\\.baseSpeed/);
- assert.match(ai,/choosePatrolPath\\(e,danger\\)/);
- assert.doesNotMatch(ai,/canSeePlayer|player\\.x|player\\.y|huntSpeed|blueFlameFuse|detonateBlueFlame\\(e\\)/);
- assert.doesNotMatch(ai,/e\\.mode="chase"|e\\.mode="detonate"/);
+ assert.match(ai,/findBlueFlameBombTarget\(e\)/);
+ assert.match(ai,/e\.speed=e\.baseSpeed/);
+ assert.match(ai,/choosePatrolPath\(e,danger\)/);
+ assert.doesNotMatch(ai,/canSeePlayer|player\.x|player\.y|huntSpeed|blueFlameFuse|detonateBlueFlame\(e\)/);
+ assert.doesNotMatch(ai,/e\.mode="chase"|e\.mode="detonate"/);
 });
 test("Foguinho Azul caça bombas alinhadas a até duas quadras, salta e fica imune à própria bomba",()=>{
  const start=html.indexOf("function findBlueFlameBombTarget");
