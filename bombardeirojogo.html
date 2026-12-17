@@ -17104,7 +17104,12 @@ function explode(b){
  if(brokeBlock){rebuildStaticMapCache();}
  if(currentWorld==="temples"&&level>=1&&level<=9)igniteTempleGrass(cells);
  if(!b.isCrystalBomb)for(let i=treasureChests.length-1;i>=0;i--){const chest=treasureChests[i];if(!cells.some(cell=>cell.x===chest.x&&cell.y===chest.y))continue;chest.hp--;chest.hitFlash=.24;spawnTreasureEffect(chest.x+.5,chest.y+.5,"hit");if(chest.hp<=0){treasureChests.splice(i,1);spawnTreasureEffect(chest.x+.5,chest.y+.5,"burst");const reward=Math.random()<.15?"blue":"treasureRed";coinsOnMap.push({x:chest.x+.5,y:chest.y+.5,type:reward,value:coinValue(reward),phase:Math.random()*Math.PI*2,life:0})}}
- const hitEnemies=new Set(b._blueFlameTrigger?[b._blueFlameTrigger]:[]);
+ // A imunidade só vale se o Foguinho realmente chegou à casa adjacente da bomba
+ // quando ela explodiu. Se a explosão acontecer antes, ele recebe dano normal.
+ const blueFlameTrigger=b._blueFlameTrigger;
+ const blueFlameReachedBomb=!!(blueFlameTrigger&&blueFlameTrigger.isBlueFlame&&blueFlameTrigger.alive&&
+  Math.abs(Math.floor(blueFlameTrigger.x)-bx)+Math.abs(Math.floor(blueFlameTrigger.y)-by)===1);
+ const hitEnemies=new Set(blueFlameReachedBomb?[blueFlameTrigger]:[]);
  for(const c of cells){flames.push({x:c.x,y:c.y,t:.48,age:0,phase:Math.random()*Math.PI*2,hitEnemies,isCrystalBomb:!!b.isCrystalBomb,crystalThemeIndex:b.crystalThemeIndex??0});if(!b.isCrystalBomb&&player.inv<=0&&isInsideFlameDamage(player,c))hurtPlayer();for(const enemy of enemies)if(!b.isCrystalBomb&&enemy.alive&&!enemy.burrowing&&circleRectCollision(enemy.x,enemy.y,ENEMY_RADIUS,c.x,c.y,1,1)&&!hitEnemies.has(enemy)){hitEnemies.add(enemy);if(!enemy.isCrystalBomb||enemy.crystalBombState==="patrol")damageEnemy(enemy)}bombs.forEach(other=>{if(other!==b&&Math.floor(other.x)===c.x&&Math.floor(other.y)===c.y){if(other.freezing||other.frozen||other.extinguished){other.chainTriggered=true;other.t=0}else other.t=Math.min(other.t,.05)}})}
  for(const e of enemies)if(e.alive){e.path=[];e.repath=0;e.patrolTarget=null;if((e.isHunter||e.isBuilder)&&canSeePlayer(e)){e.mode="chase";e.alert=1.25;e.lastSeen={x:player.x,y:player.y}}else{e.mode="patrol";e.alert=0;e.lastSeen=null;e.patrolWait=.2}}updateHUD();
 }
