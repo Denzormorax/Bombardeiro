@@ -19833,10 +19833,28 @@ newLevel=function(preservePowerUps=false){
    bombReactionTimer:0,evadeTimer:0,evadeRepath:0});
  }
 };
+function updateBlueFlameStationaryBlast(e,dt){
+ if(!e||!e.isBlueFlame||!e.alive)return false;
+ e._blueFlameBlastLocked=false;
+ if(e.blueFlameFuse>0){
+  e.blueFlameFuse=Math.max(0,e.blueFlameFuse-dt);
+  e.speed=0;e.path.length=0;e._blueFlameBlastLocked=true;
+  if(e.blueFlameFuse<=0)detonateBlueFlame(e);
+  return true;
+ }
+ if(distance(e.x,e.y,player.x,player.y)<=.98&&e.blueFlameCooldown<=0){
+  e.blueFlameFuse=.42;e.speed=0;e.path.length=0;e.mode="detonate";e._blueFlameBlastLocked=true;
+  return true;
+ }
+ return false;
+}
 const updateEnemiesBeforeBlueFlame=updateEnemies;
 updateEnemies=function(dt){
  updateEnemiesBeforeBlueFlame(dt);
- if(currentWorld==="volcano"&&enemies.some(e=>e&&e.isBlueFlame))updateBlueFlameEnemies(dt);
+ if(currentWorld==="volcano"&&enemies.some(e=>e&&e.isBlueFlame)){
+  for(const e of enemies)if(e&&e.isBlueFlame)updateBlueFlameStationaryBlast(e,dt);
+  updateBlueFlameEnemies(dt);
+ }
 };
 function findBlueFlameBombTarget(enemy){
  const ex=Math.floor(enemy.x),ey=Math.floor(enemy.y);
@@ -19861,6 +19879,7 @@ function updateBlueFlameEnemies(dt){
  for(const e of enemies){
   if(!e||!e.isBlueFlame)continue;
   if(!e.alive){e.deathTimer=Math.max(0,(e.deathTimer||0)-dt);continue}
+  if(e._blueFlameBlastLocked){e.speed=0;e.path.length=0;continue}
   e.hitFlash=Math.max(0,e.hitFlash-dt);e.hurtTimer=Math.max(0,e.hurtTimer-dt);
   e.blueFlamePhase+=dt;
   e.blueFlameCooldown=Math.max(0,(e.blueFlameCooldown||0)-dt);
@@ -19906,19 +19925,8 @@ function updateBlueFlameEnemies(dt){
    continue;
   }
 
-  // Sem bomba para perseguir, ele não se move em direção ao jogador.
-  // Mantém apenas a explosão defensiva se o jogador chegar muito perto.
+  // Sem bomba válida, o Foguinho apenas patrulha; não procura nem persegue o jogador.
   if(e.blueFlameBombTarget){e.blueFlameBombTarget=null;e.path.length=0;e.repath=0}
-  if(e.blueFlameFuse>0){
-   e.blueFlameFuse=Math.max(0,e.blueFlameFuse-dt);
-   e.speed=0;e.path.length=0;
-   if(e.blueFlameFuse<=0)detonateBlueFlame(e);
-   continue;
-  }
-  if(distance(e.x,e.y,player.x,player.y)<=.98&&e.blueFlameCooldown<=0){
-   e.blueFlameFuse=.42;e.speed=0;e.path.length=0;e.mode="detonate";
-   continue;
-  }
   if(e.mode==="chase"||e.mode==="detonate"){e.mode="patrol";e.path.length=0;e.repath=0}
   e.speed=e.baseSpeed;
   e.patrolWait-=dt;
