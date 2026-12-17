@@ -35,7 +35,7 @@ test("inimigos especiais ficam fora da IA genérica e usam seus controladores pr
 
 test("Foguinho Azul atualiza movimento e temporizador de morte exclusivamente no Reino das Lavas",()=>{
  const start=html.indexOf("function updateBlueFlameEnemies(dt)");
- const end=html.indexOf("\nfunction detonateBlueFlame",start);
+ const end=html.indexOf("\nfunction buildBlueFlameFrames",start);
  assert.ok(start>=0&&end>start);
  const update=html.slice(start,end);
  assert.match(update,/if\(!e\.alive\)\{e\.deathTimer=Math\.max\(0,\(e\.deathTimer\|\|0\)-dt\);continue\}/);
@@ -45,7 +45,7 @@ test("Foguinho Azul atualiza movimento e temporizador de morte exclusivamente no
 });
 test("Foguinho Azul nunca persegue o jogador e só caça bombas na velocidade natural",()=>{
  const start=html.indexOf("function updateBlueFlameEnemies(dt)");
- const end=html.indexOf("\nfunction detonateBlueFlame",start);
+ const end=html.indexOf("\nfunction buildBlueFlameFrames",start);
  assert.ok(start>=0&&end>start);
  const ai=html.slice(start,end);
  assert.match(ai,/findBlueFlameBombTarget\(e\)/);
@@ -175,7 +175,7 @@ test("rota do Foguinho termina em uma casa livre adjacente à bomba, nunca dentr
  assert.match(route,/\[\[0,0\],\[0,-1\],\[1,0\],\[0,1\],\[-1,0\]\]/);
  assert.match(route,/tileAt\(x,y\)!==0\|\|bombAt\(x,y\)/);
  const blueStart=html.indexOf("function updateBlueFlameEnemies");
- const blueEnd=html.indexOf("\nfunction detonateBlueFlame",blueStart);
+ const blueEnd=html.indexOf("\nfunction buildBlueFlameFrames",blueStart);
  const blue=html.slice(blueStart,blueEnd);
  assert.match(blue,/findEnemyRoute\(e,targetBomb\.x\+\.5,targetBomb\.y\+\.5,null\)/);
  assert.match(blue,/Math\.abs\(Math\.floor\(e\.x\)-bx\)\+Math\.abs\(Math\.floor\(e\.y\)-by\)===1/);
@@ -198,14 +198,14 @@ test("morte do Foguinho tem temporizador e é desenhada somente durante o fade-o
  assert.match(html.slice(start,end),/enemy\.alive=false/);
  assert.match(html.slice(start,end),/enemy\.deathTimer=ENEMY_DEATH_TIME/);
  const blueStart=html.indexOf("function updateBlueFlameEnemies");
- const blueEnd=html.indexOf("\nfunction detonateBlueFlame",blueStart);
+ const blueEnd=html.indexOf("\nfunction buildBlueFlameFrames",blueStart);
  assert.match(html.slice(blueStart,blueEnd),/if\(!e\.alive\)\{e\.deathTimer=Math\.max\(0,\(e\.deathTimer\|\|0\)-dt\);continue\}/);
  assert.match(html,/if\(enemy\.alive\|\|\(enemy\.deathTimer\|\|0\)>0\)addDrawRowItem\(enemyDrawRows,enemy,enemy\.y\)/);
 });
 
 test("Foguinho mantém a velocidade-base durante patrulha e caça e não herda multiplicadores",()=>{
  const start=html.indexOf("function updateBlueFlameEnemies");
- const end=html.indexOf("\nfunction detonateBlueFlame",start);
+ const end=html.indexOf("\nfunction buildBlueFlameFrames",start);
  assert.ok(start>=0&&end>start);
  const blue=html.slice(start,end);
  assert.match(blue,/e\.mode="bomb-hunt";e\.speed=e\.baseSpeed/);
