@@ -147,64 +147,65 @@ test("assinatura dos blocos em chamas evita Set, ordenação e strings temporár
 });
 
 
+
 test("Foguinho Azul fica fora da evasão genérica que altera velocidade ao surgir uma bomba",()=>{
  const start=html.indexOf("function isStandardBombEvader");
- const end=html.indexOf("\\nfunction followEnemyPath",start);
+ const end=html.indexOf("\nfunction followEnemyPath",start);
  assert.ok(start>=0&&end>start);
  const ai=html.slice(start,end);
- assert.match(ai,/!enemy\\.isBlueFlame/);
+ assert.match(ai,/!enemy\.isBlueFlame/);
  const reactStart=html.indexOf("function reactToNewBomb");
- const reactEnd=html.indexOf("\\nfunction followEnemyPath",reactStart);
+ const reactEnd=html.indexOf("\nfunction followEnemyPath",reactStart);
  assert.ok(reactStart>=0&&reactEnd>reactStart);
  const react=html.slice(reactStart,reactEnd);
  const standardBranch=react.indexOf("if(isStandardBombEvader(enemy))");
  assert.ok(standardBranch>=0);
- assert.match(react.slice(standardBranch),/enemy\\.speed=Math\\.max/);
- assert.doesNotMatch(react.slice(0,standardBranch),/enemy\\.speed\\s*=/);
+ assert.match(react.slice(standardBranch),/enemy\.speed=Math\.max/);
+ assert.doesNotMatch(react.slice(0,standardBranch),/enemy\.speed\s*=/);
 });
 
 test("rota do Foguinho termina em uma casa livre adjacente à bomba, nunca dentro dela",()=>{
  const start=html.indexOf("function findEnemyRoute");
- const end=html.indexOf("\\nfunction canSeePlayer",start);
+ const end=html.indexOf("\nfunction canSeePlayer",start);
  assert.ok(start>=0&&end>start);
  const route=html.slice(start,end);
- assert.match(route,/\\[\\[0,0\\],\\[0,-1\\],\\[1,0\\],\\[0,1\\],\\[-1,0\\]\\]/);
- assert.match(route,/tileAt\\(x,y\\)!==0\\|\\|bombAt\\(x,y\\)/);
+ assert.match(route,/\[\[0,0\],\[0,-1\],\[1,0\],\[0,1\],\[-1,0\]\]/);
+ assert.match(route,/tileAt\(x,y\)!==0\|\|bombAt\(x,y\)/);
  const blueStart=html.indexOf("function updateBlueFlameEnemies");
- const blueEnd=html.indexOf("\\nfunction detonateBlueFlame",blueStart);
+ const blueEnd=html.indexOf("\nfunction detonateBlueFlame",blueStart);
  const blue=html.slice(blueStart,blueEnd);
- assert.match(blue,/findEnemyRoute\\(e,targetBomb\\.x\\+\\.5,targetBomb\\.y\\+\\.5,null\\)/);
- assert.match(blue,/Math\\.abs\\(Math\\.floor\\(e\\.x\\)-bx\\)\\+Math\\.abs\\(Math\\.floor\\(e\\.y\\)-by\\)===1/);
+ assert.match(blue,/findEnemyRoute\(e,targetBomb\.x\+\.5,targetBomb\.y\+\.5,null\)/);
+ assert.match(blue,/Math\.abs\(Math\.floor\(e\.x\)-bx\)\+Math\.abs\(Math\.floor\(e\.y\)-by\)===1/);
 });
 
 test("Foguinho não avança na direção do jogador: proximidade apenas inicia fusível parado",()=>{
  const start=html.indexOf("function updateBlueFlameStationaryBlast");
- const end=html.indexOf("\\nconst updateEnemiesBeforeBlueFlame",start);
+ const end=html.indexOf("\nconst updateEnemiesBeforeBlueFlame",start);
  assert.ok(start>=0&&end>start);
  const blast=html.slice(start,end);
- assert.match(blast,/distance\\(e\\.x,e\\.y,player\\.x,player\\.y\\)<=\\.98/);
- assert.match(blast,/e\\.blueFlameFuse=\\.42;e\\.speed=0;e\\.path\\.length=0/);
- assert.doesNotMatch(blast,/followEnemyPath|moveEntity|findEnemyRoute|player\\.x\\s*[-+]=|player\\.y\\s*[-+]=/);
+ assert.match(blast,/distance\(e\.x,e\.y,player\.x,player\.y\)<=\.98/);
+ assert.match(blast,/e\.blueFlameFuse=\.42;e\.speed=0;e\.path\.length=0/);
+ assert.doesNotMatch(blast,/followEnemyPath|moveEntity|findEnemyRoute|player\.x\s*[-+]=|player\.y\s*[-+]=/);
 });
 
 test("morte do Foguinho tem temporizador e é desenhada somente durante o fade-out",()=>{
  const start=html.indexOf("function killEnemy");
- const end=html.indexOf("\\nfunction damageEnemy",start);
+ const end=html.indexOf("\nfunction damageEnemy",start);
  assert.ok(start>=0&&end>start);
- assert.match(html.slice(start,end),/enemy\\.alive=false/);
- assert.match(html.slice(start,end),/enemy\\.deathTimer=ENEMY_DEATH_TIME/);
+ assert.match(html.slice(start,end),/enemy\.alive=false/);
+ assert.match(html.slice(start,end),/enemy\.deathTimer=ENEMY_DEATH_TIME/);
  const blueStart=html.indexOf("function updateBlueFlameEnemies");
- const blueEnd=html.indexOf("\\nfunction detonateBlueFlame",blueStart);
- assert.match(html.slice(blueStart,blueEnd),/if\\(!e\\.alive\\)\\{e\\.deathTimer=Math\\.max\\(0,\\(e\\.deathTimer\\|\\|0\\)-dt\\);continue\\}/);
- assert.match(html,/if\\(enemy\\.alive\\|\\|\\(enemy\\.deathTimer\\|\\|0\\)>0\\)addDrawRowItem\\(enemyDrawRows,enemy,enemy\\.y\\)/);
+ const blueEnd=html.indexOf("\nfunction detonateBlueFlame",blueStart);
+ assert.match(html.slice(blueStart,blueEnd),/if\(!e\.alive\)\{e\.deathTimer=Math\.max\(0,\(e\.deathTimer\|\|0\)-dt\);continue\}/);
+ assert.match(html,/if\(enemy\.alive\|\|\(enemy\.deathTimer\|\|0\)>0\)addDrawRowItem\(enemyDrawRows,enemy,enemy\.y\)/);
 });
 
 test("Foguinho mantém a velocidade-base durante patrulha e caça e não herda multiplicadores",()=>{
  const start=html.indexOf("function updateBlueFlameEnemies");
- const end=html.indexOf("\\nfunction detonateBlueFlame",start);
+ const end=html.indexOf("\nfunction detonateBlueFlame",start);
  assert.ok(start>=0&&end>start);
  const blue=html.slice(start,end);
- assert.match(blue,/e\\.mode="bomb-hunt";e\\.speed=e\\.baseSpeed/);
- assert.match(blue,/e\\.speed=e\\.baseSpeed;\\s*e\\.patrolWait/);
- assert.doesNotMatch(blue,/huntSpeed|\\*\\s*1\\.[0-9]+|canSeePlayer|player\\.x|player\\.y|mode="chase"/);
+ assert.match(blue,/e\.mode="bomb-hunt";e\.speed=e\.baseSpeed/);
+ assert.match(blue,/e\.speed=e\.baseSpeed;\s*e\.patrolWait/);
+ assert.doesNotMatch(blue,/huntSpeed|\*\s*1\.[0-9]+|canSeePlayer|player\.x|player\.y|mode="chase"/);
 });
