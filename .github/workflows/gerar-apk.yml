@@ -294,6 +294,23 @@ jobs:
           PY
           mkdir -p "$GAME_ASSETS/game-assets"
           cp -R game-assets/. "$GAME_ASSETS/game-assets/"
+          # Recursos-fonte que não são carregados pelo HTML não precisam ser
+          # copiados para o APK. Os arquivos originais continuam preservados no GitHub.
+          # As duas trilhas WAV abaixo somam quase 30 MB e ainda não são usadas pelo jogo.
+          rm -rf "$GAME_ASSETS/game-assets/music"
+          # Sprite de teste antigo sem referência no HTML/runtime.
+          rm -f "$GAME_ASSETS/game-assets/sprites/robot-walk.jpg"
+          # Confirma que a limpeza não removeu nenhum recurso visual/sonoro usado.
+          test ! -e "$GAME_ASSETS/game-assets/music"
+          test ! -e "$GAME_ASSETS/game-assets/sprites/robot-walk.jpg"
+          test -s "$GAME_ASSETS/game-assets/audio/explosion.wav"
+          test -s "$GAME_ASSETS/game-assets/audio/coin_pickup.wav"
+          test -s "$GAME_ASSETS/game-assets/audio/ui_click.wav"
+          test -s "$GAME_ASSETS/game-assets/sprites/forest_themes.svg"
+          test -s "$GAME_ASSETS/game-assets/sprites/volcano_themes.svg"
+          test -s "$GAME_ASSETS/game-assets/sprites/ocean_reef_themes.svg"
+          test -s "$GAME_ASSETS/game-assets/sprites/temple_marble_themes.svg"
+          echo "Recursos não utilizados excluídos do APK; fontes originais preservadas no repositório."
           # As dez texturas SVG do piso preto são copiadas para o mesmo caminho usado pelo renderizador.
           mkdir -p "$GAME_ASSETS/design-previews/electric-kingdom"
           cp design-previews/electric-kingdom/phase-*.svg "$GAME_ASSETS/design-previews/electric-kingdom/"
