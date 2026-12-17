@@ -9,6 +9,8 @@ def replace_once(old, new, label):
         return
     if label == "create starfish enemies" and 'isOceanStarfish=currentWorld==="ocean"&&starfishSlots.has(index)' in s:
         return
+    if label == "blue flame update wrapper" and 'if(currentWorld==="volcano"&&enemies.some(e=>e&&e.isBlueFlame))updateBlueFlameEnemies(dt);' in s and "function findBlueFlameBombTarget(enemy)" in s:
+        return
     count = s.count(old)
     if count != 1:
         raise SystemExit(f"{label}: esperado 1 bloco antigo, encontrado {count}; novo={s.count(new)}")
