@@ -41,8 +41,8 @@ test("módulo de inimigos aquáticos é carregado uma única vez",()=>{
 });
 
 test("scripts JavaScript incorporados no HTML passam pela análise de sintaxe",()=>{
- const inline=[...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)]
-  .filter(([,attrs,body])=>body.trim()&&!/\\bsrc\\s*=/.test(attrs));
+ const inline=[...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+  .filter(([,attrs,body])=>body.trim()&&!/\bsrc\s*=/.test(attrs));
  assert.ok(inline.length>=2);
  for(let i=0;i<inline.length;i++)new vm.Script(inline[i][2],{filename:"bombardeiro-inline-"+i+".js"});
 });
