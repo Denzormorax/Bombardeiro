@@ -442,11 +442,38 @@ jobs:
           retention-days: 2
 
       - name: Publicar versão para download
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v1.0.${{ github.run_number }}
-          name: Bombardeiro 1.0.${{ github.run_number }}
-          files: android/app/build/outputs/apk/release/app-release.apk
-          generate_release_notes: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG="v1.0.${GITHUB_RUN_NUMBER}"
+          TITLE="Bombardeiro 1.0.${GITHUB_RUN_NUMBER}"
+          APK="android/app/build/outputs/apk/release/app-release.apk"
+          test -s "$APK"
+
+          # Publica ou atualiza a release sem depender da action softprops.
+          # Se a resposta da API falhar depois de criar a release, a próxima
+          # tentativa a encontra e envia o APK com --clobber.
+          for attempt in 1 2 3 4 5; do
+            echo "Publicação $attempt/5: $TAG"
+            if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+              if gh release upload "$TAG" "$APK" --repo "$GITHUB_REPOSITORY" --clobber; then
+                echo "APK publicado/atualizado: $TAG"
+                exit 0
+              fi
+            else
+              if gh release create "$TAG" "$APK" --repo "$GITHUB_REPOSITORY" --title "$TITLE" --generate-notes --target "$GITHUB_SHA"; then
+                echo "Release criada com APK: $TAG"
+                exit 0
+              fi
+            fi
+            if [[ "$attempt" -lt 5 ]]; then
+              delay=$((attempt * 10))
+              echo "Falha temporária na publicação; nova tentativa em ${delay}s."
+              sleep "$delay"
+            fi
+          done
+
+          echo "::warning::O APK assinado foi gerado e salvo como artefato, mas o GitHub não concluiu a publicação da release após cinco tentativas."
 
 # Game resources are packaged separately and synchronized into app-private storage on first launch.
