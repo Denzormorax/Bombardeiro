@@ -1,0 +1,32 @@
+const test=require("node:test");
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const path=require("node:path");
+
+const html=fs.readFileSync(path.join(__dirname,"..","bombardeirojogo.html"),"utf8");
+const section=html.slice(html.indexOf("/* INIMIGO FOGUINHO AZUL"),html.indexOf("const blueFlameFrames=[]"));
+
+test("o Foguinho inicia um salto ao alcançar a casa adjacente, sem detonar antes",()=>{
+ assert.match(section,/if\(adjacent\)\{[\s\S]*?blueFlameJumpBomb=targetBomb[\s\S]*?blueFlameJumpTimer=e\.blueFlameJumpDuration/);
+ assert.doesNotMatch(section,/if\(adjacent\)\{[\s\S]{0,420}?targetBomb\.t=Math\.min/);
+});
+
+test("a bomba só é acionada e marcada como salto concluído ao terminar a animação",()=>{
+ assert.match(section,/if\(e\.blueFlameJumpTimer<=0\)[\s\S]*?bombs\.includes\(jumpBomb\)[\s\S]*?_blueFlameJumpConfirmed=true[\s\S]*?jumpBomb\.t=Math\.min\(jumpBomb\.t,\.05\)/);
+});
+
+test("a imunidade na explosão depende da confirmação do salto, não apenas da proximidade",()=>{
+ assert.match(html,/blueFlameReachedBomb=!!\(b\._blueFlameJumpConfirmed&&blueFlameTrigger/);
+});
+
+test("o foguinho recebe dano normal e não cria explosão própria ao ser atingido",()=>{
+ const damage=section.slice(section.indexOf("function damageBlueFlameByPlayerBomb"),section.indexOf("damageEnemy=function(e)"));
+ assert.match(damage,/playSfx\("enemyHit"\)/);
+ assert.doesNotMatch(damage,/detonateBlueFlame/);
+ assert.doesNotMatch(section,/updateBlueFlameStationaryBlast\(e,dt\)/);
+});
+
+test("a animação visual levanta o foguinho durante o salto",()=>{
+ assert.match(section,/jumpHeight=jumpProgress>0\?Math\.sin\(jumpProgress\*Math\.PI\)\*25:0/);
+ assert.match(section,/groundY-59\+bob-jumpHeight/);
+});
