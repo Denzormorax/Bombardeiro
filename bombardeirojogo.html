@@ -19874,6 +19874,7 @@ function updateBlueFlameEnemies(dt){
 
   const targetBomb=findBlueFlameBombTarget(e);
   if(targetBomb){
+   const previousTarget=e.blueFlameBombTarget;
    e.blueFlameBombTarget=targetBomb;
    const bx=Math.floor(targetBomb.x),by=Math.floor(targetBomb.y);
    const adjacent=Math.abs(Math.floor(e.x)-bx)+Math.abs(Math.floor(e.y)-by)===1;
@@ -19883,7 +19884,7 @@ function updateBlueFlameEnemies(dt){
     targetBomb.t=Math.min(targetBomb.t,.16);
     e.speed=0;e.path.length=0;
    }else{
-    if(e.blueFlameBombTarget!==targetBomb||e.repath<=0||!e.path.length){
+    if(previousTarget!==targetBomb||e.repath<=0||!e.path.length){
      e.path=findEnemyRoute(e,targetBomb.x+.5,targetBomb.y+.5,null);
      e.repath=.12;
     }
@@ -19892,7 +19893,7 @@ function updateBlueFlameEnemies(dt){
    }
    continue;
   }
-  e.blueFlameBombTarget=null;
+  if(e.blueFlameBombTarget){e.blueFlameBombTarget=null;e.path.length=0;e.repath=0;}
 
   // O comportamento normal de perseguição/patrulha e a explosão própria
   // quando alcança o jogador permanecem iguais.
