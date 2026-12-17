@@ -2,6 +2,7 @@ const test=require("node:test");
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const path=require("node:path");
+const vm=require("node:vm");
 
 const html=fs.readFileSync(path.join(__dirname,"..","bombardeirojogo.html"),"utf8");
 const section=html.slice(html.indexOf("/* INIMIGO FOGUINHO AZUL"),html.indexOf("function buildBlueFlameFrames"));
@@ -37,4 +38,11 @@ test("a animação visual faz o foguinho saltar por cima da bomba",()=>{
 test("módulo de inimigos aquáticos é carregado uma única vez",()=>{
  const script='<script src="game-assets/scripts/enemies/ocean-starfish.js"></script>';
  assert.equal(html.split(script).length-1,1);
+});
+
+test("scripts JavaScript incorporados no HTML passam pela análise de sintaxe",()=>{
+ const inline=[...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)]
+  .filter(([,attrs,body])=>body.trim()&&!/\\bsrc\\s*=/.test(attrs));
+ assert.ok(inline.length>=2);
+ for(let i=0;i<inline.length;i++)new vm.Script(inline[i][2],{filename:"bombardeiro-inline-"+i+".js"});
 });
