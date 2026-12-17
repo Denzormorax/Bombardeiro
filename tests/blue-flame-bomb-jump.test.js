@@ -29,8 +29,13 @@ test("o foguinho recebe dano normal e não cria explosão própria ao ser atingi
 
 test("a animação visual faz o foguinho saltar por cima da bomba",()=>{
  assert.match(html,/jumpHeight=jumpProgress>0\?jumpArc\*25:0/);
- assert.match(html,/jumpOffsetX=jumpProgress>0/);
- assert.match(html,/jumpOffsetY=jumpProgress>0/);
+ // O salto é estritamente vertical: não pode haver deslocamento lateral nem diagonal.
+ assert.match(html,/const jumpOffsetX=0/);
+ assert.match(html,/const jumpOffsetY=0/);
+ assert.doesNotMatch(html,/jumpOffsetX=jumpProgress|jumpOffsetY=jumpProgress/);
+ assert.match(section,/e\.blueFlameRestTimer=3/);
+ assert.match(section,/e\.mode="bomb-rest"/);
+ assert.match(html,/const resting=e\.mode==="bomb-rest"&&e\.alive/);
  assert.match(html,/drawX=px\+jumpOffsetX,drawY=groundY\+jumpOffsetY/);
  assert.match(html,/drawImage\(blueFlameFrames\[frame\],drawX-38,drawY-59\+bob-jumpHeight/);
 });
