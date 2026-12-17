@@ -45,7 +45,7 @@ test("Foguinho Azul atualiza movimento e temporizador de morte exclusivamente no
 });
 test("Foguinho Azul caça bombas alinhadas a até duas quadras, salta e fica imune à própria bomba",()=>{
  const start=html.indexOf("function findBlueFlameBombTarget");
- const end=html.indexOf("\\nfunction detonateBlueFlame",start);
+ const end=html.indexOf("\nfunction detonateBlueFlame",start);
  assert.ok(start>=0&&end>start);
  const ai=html.slice(start,end);
  assert.match(ai,/steps>2/);
