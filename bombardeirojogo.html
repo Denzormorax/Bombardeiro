@@ -19903,7 +19903,18 @@ function updateBlueFlameEnemies(dt){
   e.blueFlamePhase+=dt;
   e.repath=(e.repath||0)-dt;
 
-  // Durante o salto, a bomba só é acionada quando a animação termina.
+  // Após um único salto vertical, o Foguinho fica sentado no chão por 3 segundos.
+  if(e.blueFlameRestTimer>0){
+   e.blueFlameRestTimer=Math.max(0,e.blueFlameRestTimer-dt);
+   e.speed=0;e.path.length=0;e.mode="bomb-rest";
+   if(e.blueFlameRestTimer<=0){
+    e.blueFlameBombTarget=null;e.blueFlameJumpBomb=null;
+    e.mode="patrol";e.speed=e.baseSpeed;e.repath=0;e.patrolWait=0;
+   }
+   continue;
+  }
+
+  // Um único salto vertical; ao terminar, aciona a bomba e entra no repouso.
   if(e.blueFlameJumpTimer>0){
    e.blueFlameJumpTimer=Math.max(0,e.blueFlameJumpTimer-dt);
    e.speed=0;e.path.length=0;e.mode="bomb-jump";
@@ -19915,8 +19926,11 @@ function updateBlueFlameEnemies(dt){
      jumpBomb._blueFlameTrigger=e;
      jumpBomb._blueFlameJumpConfirmed=true;
      jumpBomb.t=Math.min(jumpBomb.t,.05);
+     e.blueFlameRestTimer=3;
+    }else{
+     e.blueFlameBombTarget=null;e.mode="patrol";e.speed=e.baseSpeed;e.repath=0;
     }
-    e.blueFlameJumpBomb=null;e.blueFlameBombTarget=null;e.mode="patrol";e.speed=e.baseSpeed;e.repath=0;
+    e.blueFlameJumpBomb=null;
    }
    continue;
   }
@@ -20000,18 +20014,26 @@ function drawBlueFlameEnemy(e){
  const jumpProgress=e.blueFlameJumpTimer>0?1-e.blueFlameJumpTimer/(e.blueFlameJumpDuration||.38):0;
  const jumpArc=Math.sin(jumpProgress*Math.PI);
  const jumpHeight=jumpProgress>0?jumpArc*25:0;
- const jumpOffsetX=jumpProgress>0?(e.blueFlameJumpDirection?.x||0)*TILE*jumpArc:0;
- const jumpOffsetY=jumpProgress>0?(e.blueFlameJumpDirection?.y||0)*TILE*jumpArc:0;
- const drawX=px+jumpOffsetX,drawY=groundY+jumpOffsetY;
- const bob=Math.sin(gameClock*4+e.blueFlamePhase)*1.7;
+ const jumpOffsetX=0;
+ const jumpOffsetY=0;
+ const resting=e.mode==="bomb-rest"&&e.alive;
+ const drawX=px,drawY=groundY;
+ const bob=resting?0:Math.sin(gameClock*4+e.blueFlamePhase)*1.7;
  const alpha=dying?Math.max(0,1-progress):1;
  ctx.save();ctx.globalAlpha=alpha;
  ctx.fillStyle="#001b35";ctx.globalAlpha*=.28;ctx.beginPath();ctx.ellipse(drawX,drawY+12,13,5,0,0,Math.PI*2);ctx.fill();
- const flameHeight=76;
- ctx.globalAlpha=alpha;ctx.drawImage(blueFlameFrames[frame],drawX-38,drawY-59+bob-jumpHeight,76,flameHeight);
+ const flameHeight=resting?53:76;
+ ctx.globalAlpha=alpha;
+ if(resting){
+  ctx.save();ctx.translate(drawX,drawY-5);ctx.scale(1.08,.68);
+  ctx.drawImage(blueFlameFrames[frame],-38,-54,76,76);
+  ctx.restore();
+ }else{
+  ctx.drawImage(blueFlameFrames[frame],drawX-38,drawY-59+bob-jumpHeight,76,flameHeight);
+ }
  // Estado de desenho isolado para não contaminar o contexto do restante do jogo.
  ctx.save();
- ctx.translate(drawX,drawY-22+bob-jumpHeight);ctx.scale(1.08,1.08);
+ ctx.translate(drawX,drawY-(resting?11:22)+bob-(resting?0:jumpHeight));ctx.scale(1.08,resting?.72:1.08);
  {
   const blink=Math.sin(gameClock*2.1+e.blueFlamePhase)>0.985;
   if(blink){ctx.strokeStyle="#06213b";ctx.lineWidth=2.2;for(const x of [-5.5,5.5]){ctx.beginPath();ctx.moveTo(x-3,-1);ctx.quadraticCurveTo(x,1.8,x+3,-1);ctx.stroke()}}
