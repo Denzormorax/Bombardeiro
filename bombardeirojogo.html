@@ -19923,7 +19923,7 @@ function updateBlueFlameEnemies(dt){
      e.path=findEnemyRoute(e,targetBomb.x+.5,targetBomb.y+.5,null);
      e.repath=.12;
     }
-    e.mode="bomb-hunt";e.speed=e.baseSpeed*.65;
+    e.mode="bomb-hunt";e.speed=e.baseSpeed*.65; // caça à bomba sem aceleração
     if(e.path.length)followEnemyPath(e,dt);
    }
    continue;
