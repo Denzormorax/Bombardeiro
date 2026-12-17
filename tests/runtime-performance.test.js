@@ -51,11 +51,11 @@ test("Foguinho Azul caça bombas alinhadas a até duas quadras, salta e fica imu
  assert.match(ai,/steps>2/);
  assert.match(ai,/dx===0&&dy!==0/);
  assert.match(ai,/dy===0&&dx!==0/);
- assert.match(ai,/e\\.blueFlameBombJump=\\{/);
- assert.match(ai,/targetBomb\\._blueFlameTrigger=e/);
+ assert.match(ai,/e\.blueFlameBombJump=\{/);
+ assert.match(ai,/targetBomb\._blueFlameTrigger=e/);
  assert.doesNotMatch(ai,/findBlueFlameEscapePath|bombEscapePending|mode==="evade"|blueFlameTrackedBombs/);
- assert.match(html,/new Set\\(b\\._blueFlameTrigger\\?\\[b\\._blueFlameTrigger\\]:\\[\\]\\)/);
- assert.match(html,/blueFlameJumpProgress=e\\.blueFlameBombJump/);
+ assert.match(html,/new Set\(b\._blueFlameTrigger\?\[b\._blueFlameTrigger\]:\[\]\)/);
+ assert.match(html,/blueFlameJumpProgress=e\.blueFlameBombJump/);
 });
 test("colisão do jogador com aranhas e troncos usa verificações próprias sem copiar a lista global",()=>{
  assert.match(html,/!e\.isSwampLog&&!e\.isSpider/);
