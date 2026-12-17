@@ -10,7 +10,7 @@ test("inimigos comuns usam quatro blocos e o Guardião usa sete blocos com linha
   assert.match(vision, /if\(dist>vision&&!enemy\.isBrute\)return false/);
   assert.match(vision, /if\(enemy\.isBrute&&dist>7\)return false/);
   assert.match(game, /const seesPlayer=canSeePlayer\(enemy\)/);
-  assert.match(game, /const sees=d<=4&&canSeePlayer\(e\)/);
+  assert.match(game, /const seesPlayer=canSeePlayer\(enemy\)/);
   assert.doesNotMatch(vision, /vision=11|vision=9|vision=6\.5/);
 });
 
@@ -37,8 +37,9 @@ test("caçador e boneco de neve patrulham durante a espera da explosão", () => 
 test("inimigos enfurecidos e foguinho azul não perseguem o jogador fora do alcance", () => {
   assert.match(game, /enemy\.isBuilder&&enemy\.isEnraged&&seesPlayer/);
   assert.match(game, /enemy\.isHorned&&enemy\.isEnraged&&seesPlayer/);
-  assert.match(game, /if\(!sees&&e\.mode==="chase"\)\{e\.mode="patrol"/);
-  assert.match(game, /const sees=d<=4&&canSeePlayer\(e\)/);
+  assert.match(game, /else if\(enemy\.mode==="chase"\|\|enemy\.mode==="search"\)/);
+  assert.match(game, /else enemy\.mode="search"/);
+  assert.match(game, /const seesPlayer=canSeePlayer\(enemy\)/);
 });
 
 test("moedas sempre surgem no centro de uma célula livre do chão", () => {
