@@ -51,24 +51,24 @@ test("Foguinho Azul nunca persegue o jogador e só caça bombas na velocidade na
  assert.match(ai,/findBlueFlameBombTarget\(e\)/);
  assert.match(ai,/e\.speed=e\.baseSpeed/);
  assert.match(ai,/choosePatrolPath\(e,danger\)/);
- assert.doesNotMatch(ai,/canSeePlayer|player\.x|player\.y|huntSpeed|blueFlameFuse|detonateBlueFlame\(e\)/);
+ assert.doesNotMatch(ai,/canSeePlayer|player\.x|player\.y|huntSpeed|blueFlameFuse|detonateBlueFlame\(e\)|blueFlameBombJump|\.speed=e\.baseSpeed\s*\*/);
  assert.doesNotMatch(ai,/e\.mode="chase"|e\.mode="detonate"/);
 });
-test("Foguinho Azul caça bombas alinhadas a até duas quadras, salta e fica imune à própria bomba",()=>{
+test("Foguinho Azul caça bombas alinhadas a até três quadras sem dash e fica imune à própria bomba",()=>{
  const start=html.indexOf("function findBlueFlameBombTarget");
  const end=html.indexOf("\nfunction detonateBlueFlame",start);
  assert.ok(start>=0&&end>start);
  const ai=html.slice(start,end);
- assert.match(ai,/e\.mode="bomb-hunt";e\.speed=e\.baseSpeed\*\.65/);
+ assert.match(ai,/e\.mode="bomb-hunt";e\.speed=e\.baseSpeed;/);
  assert.match(ai,/e\.speed=e\.baseSpeed;\s*e\.patrolWait/);
- assert.match(ai,/steps>2/);
+ assert.match(ai,/steps>3/);
  assert.match(ai,/dx===0&&dy!==0/);
  assert.match(ai,/dy===0&&dx!==0/);
- assert.match(ai,/e\.blueFlameBombJump=\{/);
+ assert.doesNotMatch(ai,/blueFlameBombJump|\.speed=e\.baseSpeed\s*\*/);
  assert.match(ai,/targetBomb\._blueFlameTrigger=e/);
- assert.doesNotMatch(ai,/findBlueFlameEscapePath|bombEscapePending|mode==="evade"|blueFlameTrackedBombs/);
+ assert.doesNotMatch(ai,/findBlueFlameEscapePath|bombEscapePending|mode==="evade"|blueFlameTrackedBombs|canSeePlayer|player\.x|player\.y/);
  assert.match(html,/new Set\(b\._blueFlameTrigger\?\[b\._blueFlameTrigger\]:\[\]\)/);
- assert.match(html,/blueFlameJumpProgress=e\.blueFlameBombJump/);
+ assert.doesNotMatch(html,/blueFlameJumpProgress=e\.blueFlameBombJump/);
 });
 test("colisão do jogador com aranhas e troncos usa verificações próprias sem copiar a lista global",()=>{
  assert.match(html,/!e\.isSwampLog&&!e\.isSpider/);
