@@ -19923,6 +19923,7 @@ function updateBlueFlameEnemies(dt){
   e.patrolWait-=dt;
   if(!e.path.length&&e.patrolWait<=0){choosePatrolPath(e,danger);e.patrolWait=.35+Math.random()*.55}
   if(e.path.length)followEnemyPath(e,dt);
+ }
 }
 function detonateBlueFlame(e){
  if(!e||!e.alive||e.blueFlameDetonating)return;
