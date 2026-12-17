@@ -68,7 +68,9 @@ test("Foguinho Azul caça bombas alinhadas a até três quadras sem dash e fica 
  assert.match(ai,/targetBomb\._blueFlameTrigger=e/);
  assert.doesNotMatch(ai,/findBlueFlameEscapePath|bombEscapePending|mode==="evade"|blueFlameTrackedBombs|canSeePlayer|player\.x|player\.y/);
  assert.match(html,/const blueFlameTrigger=b\._blueFlameTrigger/);
- assert.match(html,/blueFlameTrigger\.alive/);\n assert.match(html,/Math\.abs\(Math\.floor\(blueFlameTrigger\.x\)-bx\)\+Math\.abs\(Math\.floor\(blueFlameTrigger\.y\)-by\)===1/);\n assert.match(html,/new Set\(blueFlameReachedBomb\?\[blueFlameTrigger\]:\[\]\)/);
+ assert.match(html,/blueFlameTrigger\.alive/);
+ assert.match(html,/Math\.abs\(Math\.floor\(blueFlameTrigger\.x\)-bx\)\+Math\.abs\(Math\.floor\(blueFlameTrigger\.y\)-by\)===1/);
+ assert.match(html,/new Set\(blueFlameReachedBomb\?\[blueFlameTrigger\]:\[\]\)/);
  assert.doesNotMatch(html,/blueFlameJumpProgress=e\.blueFlameBombJump/);
 });
 test("colisão do jogador com aranhas e troncos usa verificações próprias sem copiar a lista global",()=>{
