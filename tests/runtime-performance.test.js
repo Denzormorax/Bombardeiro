@@ -54,24 +54,24 @@ test("Foguinho Azul nunca persegue o jogador e só caça bombas na velocidade na
  assert.doesNotMatch(ai,/canSeePlayer|player\.x|player\.y|huntSpeed|blueFlameFuse|detonateBlueFlame\(e\)|blueFlameBombJump|\.speed=e\.baseSpeed\s*\*/);
  assert.doesNotMatch(ai,/e\.mode="chase"|e\.mode="detonate"/);
 });
-test("Foguinho Azul caça bombas alinhadas a até três quadras sem dash e fica imune à própria bomba",()=>{
+test("Foguinho Azul só detona a bomba após completar o salto; explosão próxima causa dano",()=>{
  const start=html.indexOf("function findBlueFlameBombTarget");
- const end=html.indexOf("\nfunction detonateBlueFlame",start);
+ const end=html.indexOf("\nfunction buildBlueFlameFrames",start);
  assert.ok(start>=0&&end>start);
  const ai=html.slice(start,end);
- assert.match(ai,/e\.mode="bomb-hunt";e\.speed=e\.baseSpeed;/);
- assert.match(ai,/e\.speed=e\.baseSpeed;\s*e\.patrolWait/);
  assert.match(ai,/steps>3/);
  assert.match(ai,/dx===0&&dy!==0/);
  assert.match(ai,/dy===0&&dx!==0/);
- assert.doesNotMatch(ai,/blueFlameBombJump|\.speed=e\.baseSpeed\s*\*/);
- assert.match(ai,/targetBomb\._blueFlameTrigger=e/);
- assert.doesNotMatch(ai,/findBlueFlameEscapePath|bombEscapePending|mode==="evade"|blueFlameTrackedBombs|canSeePlayer|player\.x|player\.y/);
- assert.match(html,/const blueFlameTrigger=b\._blueFlameTrigger/);
- assert.match(html,/blueFlameTrigger\.alive/);
- assert.match(html,/Math\.abs\(Math\.floor\(blueFlameTrigger\.x\)-bx\)\+Math\.abs\(Math\.floor\(blueFlameTrigger\.y\)-by\)===1/);
+ assert.match(ai,/e\.mode="bomb-hunt";e\.speed=e\.baseSpeed/);
+ assert.match(ai,/e\.blueFlameJumpBomb=targetBomb/);
+ assert.match(ai,/e\.blueFlameJumpTimer=e\.blueFlameJumpDuration/);
+ assert.match(ai,/jumpBomb\._blueFlameTrigger=e/);
+ assert.match(ai,/jumpBomb\._blueFlameJumpConfirmed=true/);
+ assert.match(ai,/jumpBomb\.t=Math\.min\(jumpBomb\.t,\.05\)/);
+ assert.doesNotMatch(ai,/targetBomb\._blueFlameTrigger=e/);
+ assert.match(html,/blueFlameReachedBomb=!!\(b\._blueFlameJumpConfirmed&&blueFlameTrigger/);
  assert.match(html,/new Set\(blueFlameReachedBomb\?\[blueFlameTrigger\]:\[\]\)/);
- assert.doesNotMatch(html,/blueFlameJumpProgress=e\.blueFlameBombJump/);
+ assert.doesNotMatch(html,/function updateBlueFlameStationaryBlast|function detonateBlueFlame|blueFlameFuse|blueFlameDetonating/);
 });
 test("colisão do jogador com aranhas e troncos usa verificações próprias sem copiar a lista global",()=>{
  assert.match(html,/!e\.isSwampLog&&!e\.isSpider/);
@@ -181,16 +181,16 @@ test("rota do Foguinho termina em uma casa livre adjacente à bomba, nunca dentr
  assert.match(blue,/Math\.abs\(Math\.floor\(e\.x\)-bx\)\+Math\.abs\(Math\.floor\(e\.y\)-by\)===1/);
 });
 
-test("Foguinho não avança na direção do jogador: proximidade apenas inicia fusível parado",()=>{
- const start=html.indexOf("function updateBlueFlameStationaryBlast");
- const end=html.indexOf("\nconst updateEnemiesBeforeBlueFlame",start);
+test("Foguinho não persegue o jogador nem detona por proximidade",()=>{
+ const start=html.indexOf("function updateBlueFlameEnemies");
+ const end=html.indexOf("\nfunction buildBlueFlameFrames",start);
  assert.ok(start>=0&&end>start);
- const blast=html.slice(start,end);
- assert.match(blast,/distance\(e\.x,e\.y,player\.x,player\.y\)<=\.98/);
- assert.match(blast,/e\.blueFlameFuse=\.42;e\.speed=0;e\.path\.length=0/);
- assert.doesNotMatch(blast,/followEnemyPath|moveEntity|findEnemyRoute|player\.x\s*[-+]=|player\.y\s*[-+]=/);
+ const ai=html.slice(start,end);
+ assert.doesNotMatch(ai,/canSeePlayer|player\.x|player\.y|blueFlameFuse|detonateBlueFlame/);
+ assert.match(ai,/findBlueFlameBombTarget\(e\)/);
+ assert.match(ai,/choosePatrolPath\(e,danger\)/);
+ assert.doesNotMatch(html,/function updateBlueFlameStationaryBlast|function detonateBlueFlame/);
 });
-
 test("morte do Foguinho tem temporizador e é desenhada somente durante o fade-out",()=>{
  const start=html.indexOf("function killEnemy");
  const end=html.indexOf("\nfunction damageEnemy",start);
