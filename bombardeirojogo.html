@@ -20035,7 +20035,7 @@ function drawBlueFlameEnemy(e){
  }
  // Estado de desenho isolado para não contaminar o contexto do restante do jogo.
  ctx.save();
- ctx.translate(drawX,drawY-(resting?11:22)+bob-(resting?0:jumpHeight));ctx.scale(1.08,resting?.72:1.08);
+ ctx.translate(drawX,drawY-(resting?11:22)+bob-(resting?0:jumpHeight));ctx.scale(1.08,resting ? .72 : 1.08);
  {
   const blink=Math.sin(gameClock*2.1+e.blueFlamePhase)>0.985;
   if(blink){ctx.strokeStyle="#06213b";ctx.lineWidth=2.2;for(const x of [-5.5,5.5]){ctx.beginPath();ctx.moveTo(x-3,-1);ctx.quadraticCurveTo(x,1.8,x+3,-1);ctx.stroke()}}
