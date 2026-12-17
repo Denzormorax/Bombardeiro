@@ -33,3 +33,8 @@ test("a animação visual faz o foguinho saltar por cima da bomba",()=>{
  assert.match(html,/drawX=px\+jumpOffsetX,drawY=groundY\+jumpOffsetY/);
  assert.match(html,/drawImage\(blueFlameFrames\[frame\],drawX-38,drawY-59\+bob-jumpHeight/);
 });
+
+test("módulo de inimigos aquáticos é carregado uma única vez",()=>{
+ const script='<script src="game-assets/scripts/enemies/ocean-starfish.js"></script>';
+ assert.equal(html.split(script).length-1,1);
+});
