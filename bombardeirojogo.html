@@ -19904,8 +19904,19 @@ function updateBlueFlameEnemies(dt){
    continue;
   }
 
-  // Sem bomba válida por perto, ele apenas patrulha: nunca detecta nem persegue o jogador.
+  // Sem bomba para perseguir, ele não se move em direção ao jogador.
+  // Mantém apenas a explosão defensiva se o jogador chegar muito perto.
   if(e.blueFlameBombTarget){e.blueFlameBombTarget=null;e.path.length=0;e.repath=0}
+  if(e.blueFlameFuse>0){
+   e.blueFlameFuse=Math.max(0,e.blueFlameFuse-dt);
+   e.speed=0;e.path.length=0;
+   if(e.blueFlameFuse<=0)detonateBlueFlame(e);
+   continue;
+  }
+  if(distance(e.x,e.y,player.x,player.y)<=.98&&e.blueFlameCooldown<=0){
+   e.blueFlameFuse=.42;e.speed=0;e.path.length=0;e.mode="detonate";
+   continue;
+  }
   if(e.mode==="chase"||e.mode==="detonate"){e.mode="patrol";e.path.length=0;e.repath=0}
   e.speed=e.baseSpeed;
   e.patrolWait-=dt;
