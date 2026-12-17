@@ -4,7 +4,7 @@ const fs=require("node:fs");
 const path=require("node:path");
 
 const html=fs.readFileSync(path.join(__dirname,"..","bombardeirojogo.html"),"utf8");
-const section=html.slice(html.indexOf("/* INIMIGO FOGUINHO AZUL"),html.indexOf("const blueFlameFrames=[]"));
+const section=html.slice(html.indexOf("/* INIMIGO FOGUINHO AZUL"),html.indexOf("function buildBlueFlameFrames"));
 
 test("o Foguinho inicia um salto ao alcançar a casa adjacente, sem detonar antes",()=>{
  assert.match(section,/if\(adjacent\)\{[\s\S]*?blueFlameJumpBomb=targetBomb[\s\S]*?blueFlameJumpTimer=e\.blueFlameJumpDuration/);
@@ -23,7 +23,7 @@ test("o foguinho recebe dano normal e não cria explosão própria ao ser atingi
  const damage=section.slice(section.indexOf("function damageBlueFlameByPlayerBomb"),section.indexOf("damageEnemy=function(e)"));
  assert.match(damage,/playSfx\("enemyHit"\)/);
  assert.doesNotMatch(damage,/detonateBlueFlame/);
- assert.doesNotMatch(section,/updateBlueFlameStationaryBlast\(e,dt\)/);
+ assert.doesNotMatch(html,/function updateBlueFlameStationaryBlast|function detonateBlueFlame|blueFlameFuse|blueFlameDetonating/);
 });
 
 test("a animação visual levanta o foguinho durante o salto",()=>{
