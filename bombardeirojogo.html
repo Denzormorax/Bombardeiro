@@ -17107,7 +17107,7 @@ function explode(b){
  // A imunidade só vale se o Foguinho realmente chegou à casa adjacente da bomba
  // quando ela explodiu. Se a explosão acontecer antes, ele recebe dano normal.
  const blueFlameTrigger=b._blueFlameTrigger;
- const blueFlameReachedBomb=!!(blueFlameTrigger&&blueFlameTrigger.isBlueFlame&&blueFlameTrigger.alive&&
+ const blueFlameReachedBomb=!!(b._blueFlameJumpConfirmed&&blueFlameTrigger&&blueFlameTrigger.isBlueFlame&&blueFlameTrigger.alive&&
   Math.abs(Math.floor(blueFlameTrigger.x)-bx)+Math.abs(Math.floor(blueFlameTrigger.y)-by)===1);
  const hitEnemies=new Set(blueFlameReachedBomb?[blueFlameTrigger]:[]);
  for(const c of cells){flames.push({x:c.x,y:c.y,t:.48,age:0,phase:Math.random()*Math.PI*2,hitEnemies,isCrystalBomb:!!b.isCrystalBomb,crystalThemeIndex:b.crystalThemeIndex??0});if(!b.isCrystalBomb&&player.inv<=0&&isInsideFlameDamage(player,c))hurtPlayer();for(const enemy of enemies)if(!b.isCrystalBomb&&enemy.alive&&!enemy.burrowing&&circleRectCollision(enemy.x,enemy.y,ENEMY_RADIUS,c.x,c.y,1,1)&&!hitEnemies.has(enemy)){hitEnemies.add(enemy);if(!enemy.isCrystalBomb||enemy.crystalBombState==="patrol")damageEnemy(enemy)}bombs.forEach(other=>{if(other!==b&&Math.floor(other.x)===c.x&&Math.floor(other.y)===c.y){if(other.freezing||other.frozen||other.extinguished){other.chainTriggered=true;other.t=0}else other.t=Math.min(other.t,.05)}})}
@@ -19857,7 +19857,8 @@ newLevel=function(preservePowerUps=false){
    alive:true,mode:"patrol",alert:0,lastSeen:null,patrolTarget:null,patrolWait:.2+Math.random()*.6,
    patrolDirection:Math.random()<.5?1:-1,visionTimer:0,seesPlayer:false,blueFlameFuse:0,
    blueFlamePhase:Math.random()*Math.PI*2,blueFlameDetonating:false,bombEscapePending:false,
-   bombReactionTimer:0,evadeTimer:0,evadeRepath:0});
+   bombReactionTimer:0,evadeTimer:0,evadeRepath:0,
+   blueFlameJumpTimer:0,blueFlameJumpDuration:.38,blueFlameJumpBomb:null,blueFlameJumpDirection:{x:0,y:0}});
  }
 };
 function updateBlueFlameStationaryBlast(e,dt){
@@ -19879,7 +19880,7 @@ const updateEnemiesBeforeBlueFlame=updateEnemies;
 updateEnemies=function(dt){
  updateEnemiesBeforeBlueFlame(dt);
  if(currentWorld==="volcano"&&enemies.some(e=>e&&e.isBlueFlame)){
-  for(const e of enemies)if(e&&e.isBlueFlame)updateBlueFlameStationaryBlast(e,dt);
+  // O Foguinho não possui explosão própria por proximidade: só salta sobre bombas do jogador.
   updateBlueFlameEnemies(dt);
  }
 };
@@ -19912,6 +19913,25 @@ function updateBlueFlameEnemies(dt){
   e.blueFlameCooldown=Math.max(0,(e.blueFlameCooldown||0)-dt);
   e.repath=(e.repath||0)-dt;
 
+  // Durante o salto, a bomba só é acionada quando a animação termina.
+  if(e.blueFlameJumpTimer>0){
+   e.blueFlameJumpTimer=Math.max(0,e.blueFlameJumpTimer-dt);
+   e.speed=0;e.path.length=0;e.mode="bomb-jump";
+   if(e.blueFlameJumpTimer<=0){
+    const jumpBomb=e.blueFlameJumpBomb;
+    const bx=jumpBomb?Math.floor(jumpBomb.x):-99,by=jumpBomb?Math.floor(jumpBomb.y):-99;
+    const stillAdjacent=jumpBomb&&bombs.includes(jumpBomb)&&Math.abs(Math.floor(e.x)-bx)+Math.abs(Math.floor(e.y)-by)===1;
+    if(stillAdjacent){
+     jumpBomb._blueFlameTrigger=e;
+     jumpBomb._blueFlameJumpConfirmed=true;
+     jumpBomb.t=Math.min(jumpBomb.t,.05);
+     e.blueFlameCooldown=.65;
+    }
+    e.blueFlameJumpBomb=null;e.blueFlameBombTarget=null;e.mode="patrol";e.speed=e.baseSpeed;e.repath=0;
+   }
+   continue;
+  }
+
   // A bomba é o único alvo: o Foguinho caminha até uma casa adjacente, sempre na velocidade-base.
   const targetBomb=findBlueFlameBombTarget(e);
   if(targetBomb){
@@ -19920,10 +19940,11 @@ function updateBlueFlameEnemies(dt){
    const bx=Math.floor(targetBomb.x),by=Math.floor(targetBomb.y);
    const adjacent=Math.abs(Math.floor(e.x)-bx)+Math.abs(Math.floor(e.y)-by)===1;
    if(adjacent){
-    // Aciona a bomba do lugar onde chegou, sem salto, teleporte ou impulso de velocidade.
-    targetBomb._blueFlameTrigger=e;
-    targetBomb.t=Math.min(targetBomb.t,.16);
-    e.speed=e.baseSpeed;e.path.length=0;e.blueFlameBombTarget=null;e.mode="patrol";e.repath=0;
+    // Salto visual sobre a bomba; não concede imunidade antes de completar o movimento.
+    e.blueFlameJumpBomb=targetBomb;
+    e.blueFlameJumpTimer=e.blueFlameJumpDuration||.38;
+    e.blueFlameJumpDirection={x:Math.sign(bx+.5-e.x),y:Math.sign(by+.5-e.y)};
+    e.speed=0;e.path.length=0;e.mode="bomb-jump";
    }else{
     if(previousTarget!==targetBomb||e.repath<=0||!e.path.length){
      e.path=findEnemyRoute(e,targetBomb.x+.5,targetBomb.y+.5,null);
@@ -19974,9 +19995,7 @@ function detonateBlueFlame(e){
 const damageEnemyBeforeBlueFlame=damageEnemy;
 function damageBlueFlameByPlayerBomb(e){
  if(!e||!e.isBlueFlame||!e.alive||e.burrowing)return;
- // Só uma bomba do jogador pode ferir o foguinho; a explosão dele não o atinge.
- detonateBlueFlame(e);
- if(!e.alive)return;
+ // Explosão da bomba do jogador causa dano normal; não dispara explosão própria do Foguinho.
  playSfx("enemyHit");e.hurtTimer=ENEMY_HURT_TIME;e.hitFlash=.24;
  e.hp=Math.max(0,(e.hp||0)-1);
  if(e.hp<=0)killEnemy(e);
@@ -20016,6 +20035,8 @@ function drawBlueFlameEnemy(e){
  const px=ox+e.x*TILE,groundY=oy+e.y*TILE;
  const dying=!e.alive,progress=dying?1-Math.max(0,e.deathTimer||0)/ENEMY_DEATH_TIME:0;
  const fuse=e.blueFlameFuse>0,frame=Math.floor(gameClock*8+e.blueFlamePhase*2)%4;
+ const jumpProgress=e.blueFlameJumpTimer>0?1-e.blueFlameJumpTimer/(e.blueFlameJumpDuration||.38):0;
+ const jumpHeight=jumpProgress>0?Math.sin(jumpProgress*Math.PI)*25:0;
  const bob=Math.sin(gameClock*4+e.blueFlamePhase)*1.7;
  const alpha=dying?Math.max(0,1-progress):1;
  ctx.save();ctx.globalAlpha=alpha;
@@ -20023,10 +20044,10 @@ function drawBlueFlameEnemy(e){
  const fuseProgress=fuse?Math.max(0,Math.min(1,1-e.blueFlameFuse/.42)):0;
  const squash=fuse?1-.45*fuseProgress:1;
  const flameHeight=76*squash;
- ctx.globalAlpha=alpha;ctx.drawImage(blueFlameFrames[frame],px-38,groundY-59+bob+(76-flameHeight),76,flameHeight);
+ ctx.globalAlpha=alpha;ctx.drawImage(blueFlameFrames[frame],px-38,groundY-59+bob-jumpHeight+(76-flameHeight),76,flameHeight);
  // Estado de desenho isolado para não contaminar o contexto do restante do jogo.
  ctx.save();
- ctx.translate(px,groundY-22+bob+(fuse?14*fuseProgress:0));ctx.scale(1.08,1.08);
+ ctx.translate(px,groundY-22+bob-jumpHeight+(fuse?14*fuseProgress:0));ctx.scale(1.08,1.08);
  if(fuse){
   ctx.strokeStyle="#06213b";ctx.lineWidth=2.5;ctx.lineCap="round";
   for(const x of [-5.5,5.5]){ctx.beginPath();ctx.moveTo(x-2.3,-2.5);ctx.lineTo(x+2.3,2);ctx.moveTo(x+2.3,-2.5);ctx.lineTo(x-2.3,2);ctx.stroke()}
