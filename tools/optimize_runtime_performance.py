@@ -405,7 +405,7 @@ starfish_script = '<script src="game-assets/scripts/enemies/ocean-starfish.js"><
 s = s.replace(starfish_script, "")
 if s.count("</body>") != 1:
     raise SystemExit(f"Módulo estrela-do-mar: esperado 1 </body>, encontrado {s.count('</body>')}")
-s = s.replace("</body>", starfish_script + "\\n</body>", 1)
+s = s.replace("</body>", starfish_script + "\n</body>", 1)
 
 
 # Arena 2 automática: sorteia uma das quatro direções e divide os inimigos
