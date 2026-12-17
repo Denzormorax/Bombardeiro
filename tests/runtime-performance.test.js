@@ -59,6 +59,8 @@ test("Foguinho Azul caça bombas alinhadas a até duas quadras, salta e fica imu
  const end=html.indexOf("\nfunction detonateBlueFlame",start);
  assert.ok(start>=0&&end>start);
  const ai=html.slice(start,end);
+ assert.match(ai,/e\.mode="bomb-hunt";e\.speed=e\.baseSpeed\*\.65/);
+ assert.match(ai,/e\.speed=e\.baseSpeed;\s*e\.patrolWait/);
  assert.match(ai,/steps>2/);
  assert.match(ai,/dx===0&&dy!==0/);
  assert.match(ai,/dy===0&&dx!==0/);
