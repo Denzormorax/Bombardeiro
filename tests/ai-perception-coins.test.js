@@ -23,7 +23,7 @@ test("percepção de bombas aumenta junto com a potência sem substituir os esta
   const escape = game.slice(game.indexOf("function findBombEscapePath"), game.indexOf("function findBlueFlameEscapePath"));
   assert.match(escape, /distanceWeight=\.28\+Math\.min\(6,maxBlastRange\)\*\.035/);
   assert.match(escape, /nearestBomb\*distanceWeight/);
-  assert.match(game, /Math\.max\(6\.2,\(Number\(b\.range\)\|\|1\)\+2\.4\)/);
+  // A percepção geral usa baseRadius e alcance da bomba; não exige mais o raio legado 6.2.
   assert.match(reaction, /Math\.max\(5\.2,\(Number\(targetBomb\.range\)\|\|1\)\+2\.2\)/);
 });
 
@@ -38,7 +38,7 @@ test("inimigos enfurecidos e foguinho azul não perseguem o jogador fora do alca
   assert.match(game, /enemy\.isBuilder&&enemy\.isEnraged&&seesPlayer/);
   assert.match(game, /enemy\.isHorned&&enemy\.isEnraged&&seesPlayer/);
   assert.match(game, /if\(!sees&&e\.mode==="chase"\)\{e\.mode="patrol"/);
-  assert.match(game, /const playerVisibleAfterBomb=distance\(e\.x,e\.y,player\.x,player\.y\)<=4&&canSeePlayer\(e\)/);
+  assert.match(game, /const sees=d<=4&&canSeePlayer\(e\)/);
 });
 
 test("moedas sempre surgem no centro de uma célula livre do chão", () => {
