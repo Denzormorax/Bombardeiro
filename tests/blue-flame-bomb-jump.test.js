@@ -26,7 +26,10 @@ test("o foguinho recebe dano normal e não cria explosão própria ao ser atingi
  assert.doesNotMatch(html,/function updateBlueFlameStationaryBlast|function detonateBlueFlame|blueFlameFuse|blueFlameDetonating/);
 });
 
-test("a animação visual levanta o foguinho durante o salto",()=>{
- assert.match(section,/jumpHeight=jumpProgress>0\?Math\.sin\(jumpProgress\*Math\.PI\)\*25:0/);
- assert.match(section,/groundY-59\+bob-jumpHeight/);
+test("a animação visual faz o foguinho saltar por cima da bomba",()=>{
+ assert.match(html,/jumpHeight=jumpProgress>0\?jumpArc\*25:0/);
+ assert.match(html,/jumpOffsetX=jumpProgress>0/);
+ assert.match(html,/jumpOffsetY=jumpProgress>0/);
+ assert.match(html,/drawX=px\+jumpOffsetX,drawY=groundY\+jumpOffsetY/);
+ assert.match(html,/drawImage\(blueFlameFrames\[frame\],drawX-38,drawY-59\+bob-jumpHeight/);
 });
