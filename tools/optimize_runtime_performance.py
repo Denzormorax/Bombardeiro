@@ -9,7 +9,7 @@ def replace_once(old, new, label):
         return
     if label == "create starfish enemies" and 'isOceanStarfish=currentWorld==="ocean"&&starfishSlots.has(index)' in s:
         return
-    if label == "blue flame update wrapper" and "function updateBlueFlameStationaryBlast(e,dt)" in s and "function findBlueFlameBombTarget(enemy)" in s and "function updateBlueFlameEnemies(dt)" in s and 'if(currentWorld==="volcano"&&enemies.some(e=>e&&e.isBlueFlame))' in s:
+    if label == "blue flame update wrapper" and "function findBlueFlameBombTarget(enemy)" in s and "function updateBlueFlameEnemies(dt)" in s and "blueFlameJumpTimer" in s and "_blueFlameJumpConfirmed=true" in s and 'if(currentWorld==="volcano"&&enemies.some(e=>e&&e.isBlueFlame))' in s and "function updateBlueFlameStationaryBlast(e,dt)" not in s and "function detonateBlueFlame(e)" not in s:
         return
     count = s.count(old)
     if count != 1:
