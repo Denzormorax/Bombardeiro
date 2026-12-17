@@ -399,11 +399,13 @@ replace_once(
 '''function drawEnemy(e){
  if(e&&e.isOceanStarfish){const module=window.BombardeiroOceanStarfishModule;if(module){module.drawStarfish(e,ctx,{ox,oy,tile:TILE});return}}''',
 "starfish draw hook")
-replace_once(
-'''</body>''',
-'''<script src="game-assets/scripts/enemies/ocean-starfish.js"></script>
-</body>''',
-"load ocean starfish module")
+# O módulo de estrela-do-mar deve ser carregado exatamente uma vez.
+# Commits antigos inseriram o mesmo <script> repetidamente no fim do HTML.
+starfish_script = '<script src="game-assets/scripts/enemies/ocean-starfish.js"></script>'
+s = s.replace(starfish_script, "")
+if s.count("</body>") != 1:
+    raise SystemExit(f"Módulo estrela-do-mar: esperado 1 </body>, encontrado {s.count('</body>')}")
+s = s.replace("</body>", starfish_script + "\\n</body>", 1)
 
 
 # Arena 2 automática: sorteia uma das quatro direções e divide os inimigos
