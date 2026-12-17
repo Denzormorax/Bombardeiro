@@ -19862,8 +19862,7 @@ function updateBlueFlameEnemies(dt){
   e.blueFlameCooldown=Math.max(0,(e.blueFlameCooldown||0)-dt);
   e.repath=(e.repath||0)-dt;
 
-  // Salto curto sobre a bomba: a referência fica marcada antes da detonação
-  // para que a explosão desta bomba ignore somente este Foguinho Azul.
+  // Salto curto sobre a bomba: a explosão ignora somente o Foguinho que a acionou.
   if(e.blueFlameBombJump){
    const jump=e.blueFlameBombJump;
    jump.elapsed=Math.min(jump.duration,jump.elapsed+dt);
@@ -19875,11 +19874,12 @@ function updateBlueFlameEnemies(dt){
     e.x=jump.toX;e.y=jump.toY;
     if(jump.bomb){jump.bomb._blueFlameTrigger=e;jump.bomb.t=0}
     e.blueFlameBombJump=null;e.blueFlameBombTarget=null;
-    e.mode="chase";e.repath=0;
+    e.mode="patrol";e.repath=0;
    }
    continue;
   }
 
+  // ÚNICO alvo especial do Foguinho Azul: bombas do jogador alinhadas a até duas quadras.
   const targetBomb=findBlueFlameBombTarget(e);
   if(targetBomb){
    const previousTarget=e.blueFlameBombTarget;
@@ -19901,33 +19901,14 @@ function updateBlueFlameEnemies(dt){
    }
    continue;
   }
-  if(e.blueFlameBombTarget){e.blueFlameBombTarget=null;e.path.length=0;e.repath=0;}
 
-  // O comportamento normal de perseguição/patrulha e a explosão própria
-  // quando alcança o jogador permanecem iguais.
-  if(e.blueFlameFuse>0){
-   e.blueFlameFuse=Math.max(0,e.blueFlameFuse-dt);
-   e.speed=0;e.path.length=0;
-   if(e.blueFlameFuse<=0)detonateBlueFlame(e);
-   continue;
-  }
-  const d=distance(e.x,e.y,player.x,player.y);
-  const sees=d<=4&&canSeePlayer(e);
-  if(!sees&&e.mode==="chase"){e.mode="patrol";e.path=[];e.repath=0}
-  if(sees){
-   e.mode="chase";e.lastSeen={x:player.x,y:player.y};e.speed=e.huntSpeed*1.18;
-   if(d<=.98&&e.blueFlameCooldown<=0){e.blueFlameFuse=.42;e.speed=0;e.path.length=0;e.mode="detonate";continue}
-   if(e.repath<=0||!e.path.length){
-    e.path=findEnemyRoute(e,player.x,player.y,danger);
-    e.repath=.12;
-   }
-   if(e.path.length)followEnemyPath(e,dt);
-  }else{
-   e.speed=e.baseSpeed;
-   e.patrolWait-=dt;
-   if(!e.path.length&&e.patrolWait<=0){choosePatrolPath(e,danger);e.patrolWait=.35+Math.random()*.55}
-   if(e.path.length)followEnemyPath(e,dt);
-  }
+  // Sem bomba válida por perto, ele apenas patrulha: nunca detecta nem persegue o jogador.
+  if(e.blueFlameBombTarget){e.blueFlameBombTarget=null;e.path.length=0;e.repath=0}
+  if(e.mode==="chase"||e.mode==="detonate"){e.mode="patrol";e.path.length=0;e.repath=0}
+  e.speed=e.baseSpeed;
+  e.patrolWait-=dt;
+  if(!e.path.length&&e.patrolWait<=0){choosePatrolPath(e,danger);e.patrolWait=.35+Math.random()*.55}
+  if(e.path.length)followEnemyPath(e,dt);
  }
 }
 function detonateBlueFlame(e){
