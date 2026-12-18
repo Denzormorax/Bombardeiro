@@ -19911,7 +19911,7 @@ function updateBlueFlameEnemies(dt){
   e.blueFlamePhase+=dt;
   e.repath=(e.repath||0)-dt;
 
-  // Após o salto, o Foguinho permanece no chão por exatamente 2 segundos.
+  // Após o salto, o Foguinho permanece no chão por exatamente 1 segundo.
   if(e.blueFlameRestTimer>0){
    e.blueFlameRestTimer=Math.max(0,e.blueFlameRestTimer-dt);
    e.speed=0;e.path.length=0;e.mode="bomb-rest";
