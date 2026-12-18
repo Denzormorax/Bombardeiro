@@ -19941,7 +19941,7 @@ function updateBlueFlameEnemies(dt){
      jumpBomb._blueFlameTrigger=e;
      jumpBomb._blueFlameJumpConfirmed=true;
      jumpBomb.t=Math.min(jumpBomb.t,.05);
-     e.blueFlameRestTimer=2;
+     e.blueFlameRestTimer=1;
     }else{
      e.blueFlameBombTarget=null;e.mode="patrol";e.speed=e.baseSpeed;e.repath=0;
     }
