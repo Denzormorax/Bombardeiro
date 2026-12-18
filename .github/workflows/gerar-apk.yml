@@ -293,35 +293,23 @@ jobs:
           p.write_text(s, encoding="utf-8")
           print("Logo PNG transparente incorporado; halo estático no contorno, sem animação sobre o interior, e efeito gangorra preservado.")
           PY
-          # Incorpora os nove SVGs diretamente no HTML empacotado.
-          # O WebView não depende de caminhos externos nem de cópias avulsas para exibir as esferas.
-          python3 - <<'PY'
-          import base64
-          import re
-          from pathlib import Path
-
-          html_path = Path("android/app/src/main/assets/game/bombardeirojogo.html")
-          html = html_path.read_text(encoding="utf-8")
-          for phase in range(1, 10):
-              name = f"esfera-fase-{phase:02d}.svg"
-              source = Path("assets/eletro") / name
-              if not source.is_file() or source.stat().st_size < 1000:
-                  raise SystemExit(f"SVG ausente ou incompleto: {source}")
-              encoded = base64.b64encode(source.read_bytes()).decode("ascii")
-              old = f'"assets/eletro/{name}"'
-              new = f'"data:image/svg+xml;base64,{encoded}"'
-              if html.count(old) != 1:
-                  raise SystemExit(f"Esperada uma referência exata para {old}; encontradas {html.count(old)}")
-              html = html.replace(old, new, 1)
-          html_path.write_text(html, encoding="utf-8")
-          if html.count("data:image/svg+xml;base64,") != 9:
-              raise SystemExit("O HTML final não contém exatamente nove SVGs incorporados.")
-          if "assets/eletro/esfera-fase-" in html:
-              raise SystemExit("Ainda existe caminho externo para uma esfera das fases 1–9.")
-          if 'orbe-eletrico-fase-10-branco-12frames.png' not in html:
-              raise SystemExit("O PNG original da fase 10 não foi preservado.")
-          print("HTML do APK: nove SVGs incorporados em data URI; fase 10 permanece PNG.")
-          PY
+          # As dez esferas animadas são spritesheets PNG 4x3 (12 quadros).
+          # A raiz do HTML e a pasta de recursos do APK devem conter os mesmos arquivos.
+          ELECTRIC_ORBS="design-previews/electric-kingdom/destructible"
+          for image in \
+            orbe-eletrico-fase-01-azul-12frames.png \
+            orbe-eletrico-fase-02-ciano-12frames.png \
+            orbe-eletrico-fase-03-violeta-12frames.png \
+            orbe-eletrico-fase-04-roxo-12frames.png \
+            orbe-eletrico-fase-05-verde-12frames.png \
+            orbe-eletrico-fase-06-amarelo-12frames.png \
+            orbe-eletrico-fase-07-laranja-12frames.png \
+            orbe-eletrico-fase-08-vermelho-12frames.png \
+            orbe-eletrico-fase-09-magenta-12frames.png \
+            orbe-eletrico-fase-10-branco-12frames.png; do
+            test -s "$ELECTRIC_ORBS/$image" || { echo "Spritesheet ausente: $ELECTRIC_ORBS/$image" >&2; exit 1; }
+          done
+          echo "Validação das dez spritesheets PNG concluída antes do empacotamento."
           mkdir -p "$GAME_ASSETS/game-assets"
           cp -R game-assets/. "$GAME_ASSETS/game-assets/"
           # Recursos-fonte que não são carregados pelo HTML não precisam ser
@@ -348,13 +336,25 @@ jobs:
             test -s "$GAME_ASSETS/design-previews/electric-kingdom/phase-$phase.svg"
           done
           echo "Texturas cerâmicas pretas incluídas no APK: $(find "$GAME_ASSETS/design-previews/electric-kingdom" -maxdepth 1 -name 'phase-*.svg' | wc -l)"
-          # Copiá-los para a mesma raiz do HTML no APK evita que o Android retorne 404
-          # e deixe as esferas sem o contorno luminoso e os raios animados.
+          # Copia as dez spritesheets PNG (12 quadros) para a mesma raiz de recursos do HTML.
           ELECTRIC_ORBS="design-previews/electric-kingdom/destructible"
           mkdir -p "$GAME_ASSETS/design-previews/electric-kingdom/destructible"
-          cp "$ELECTRIC_ORBS/orbe-eletrico-fase-10-branco-12frames.png" "$GAME_ASSETS/design-previews/electric-kingdom/destructible/"
-          test -s "$GAME_ASSETS/design-previews/electric-kingdom/destructible/orbe-eletrico-fase-10-branco-12frames.png"
-          echo "Spritesheet PNG original da fase 10 incluído no APK."
+          for image in \
+            orbe-eletrico-fase-01-azul-12frames.png \
+            orbe-eletrico-fase-02-ciano-12frames.png \
+            orbe-eletrico-fase-03-violeta-12frames.png \
+            orbe-eletrico-fase-04-roxo-12frames.png \
+            orbe-eletrico-fase-05-verde-12frames.png \
+            orbe-eletrico-fase-06-amarelo-12frames.png \
+            orbe-eletrico-fase-07-laranja-12frames.png \
+            orbe-eletrico-fase-08-vermelho-12frames.png \
+            orbe-eletrico-fase-09-magenta-12frames.png \
+            orbe-eletrico-fase-10-branco-12frames.png; do
+            cp "$ELECTRIC_ORBS/$image" "$GAME_ASSETS/design-previews/electric-kingdom/destructible/"
+            test -s "$GAME_ASSETS/design-previews/electric-kingdom/destructible/$image"
+          done
+          test "$(find "$GAME_ASSETS/design-previews/electric-kingdom/destructible" -maxdepth 1 -type f -name 'orbe-eletrico-fase-*-12frames.png' | wc -l)" -eq 10
+          echo "Dez spritesheets PNG elétricas incluídas no APK (12 quadros por fase)."
           mkdir -p "$GAME_ASSETS/botoes-mundos"
           cp -R botoes-mundos/. "$GAME_ASSETS/botoes-mundos/"
           for image in \
@@ -381,12 +381,24 @@ jobs:
           test -s game-assets/audio/coin_pickup.wav
           test -s game-assets/audio/ui_click.wav
           test -s assets-manifest.sha256
-          # Validação final do HTML que realmente será instalado no WebView.
-          test "$(grep -o 'data:image/svg+xml;base64,' bombardeirojogo.html | wc -l)" -eq 9
+          # Validação final: cada fase aponta para sua spritesheet e as dez estão no APK.
+          for image in \
+            orbe-eletrico-fase-01-azul-12frames.png \
+            orbe-eletrico-fase-02-ciano-12frames.png \
+            orbe-eletrico-fase-03-violeta-12frames.png \
+            orbe-eletrico-fase-04-roxo-12frames.png \
+            orbe-eletrico-fase-05-verde-12frames.png \
+            orbe-eletrico-fase-06-amarelo-12frames.png \
+            orbe-eletrico-fase-07-laranja-12frames.png \
+            orbe-eletrico-fase-08-vermelho-12frames.png \
+            orbe-eletrico-fase-09-magenta-12frames.png \
+            orbe-eletrico-fase-10-branco-12frames.png; do
+            grep -Fq "$image" bombardeirojogo.html
+            test -s "design-previews/electric-kingdom/destructible/$image"
+            test -s "$GAME_ASSETS/design-previews/electric-kingdom/destructible/$image"
+          done
           ! grep -Fq 'assets/eletro/esfera-fase-' bombardeirojogo.html
-          grep -Fq 'orbe-eletrico-fase-10-branco-12frames.png' bombardeirojogo.html
-          test -s design-previews/electric-kingdom/destructible/orbe-eletrico-fase-10-branco-12frames.png
-          echo "Validação final: 9 SVGs incorporados no HTML + PNG original da fase 10."
+          echo "Validação final: dez spritesheets PNG ligadas ao HTML e presentes no APK."
           echo "Arquivos no pacote: $(wc -l < assets-manifest.sha256)"
           du -sh .
       - name: Validar sintaxe e testes isolados do jogo
