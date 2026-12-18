@@ -24354,7 +24354,7 @@ function drawElectricBlocks(){
   orbLayer.clearRect(0,0,W,H);
   if(image&&image.complete&&image.naturalWidth){
    const sx=(frame%4)*256,sy=Math.floor(frame/4)*256;
-   const isAnimatedSvg=image.src.toLowerCase().indexOf(".svg")!==-1;
+   const isAnimatedSvg=stage<9;
    if(isAnimatedSvg){electricOrbFrameCtx.clearRect(0,0,112,112);electricOrbFrameCtx.drawImage(image,0,0,112,112)}
    for(const tile of destructibleTilePositions){
     if(electricBurningCells.has(tile.y*COLS+tile.x))continue;
