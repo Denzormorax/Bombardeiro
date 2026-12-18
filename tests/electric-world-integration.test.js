@@ -11,12 +11,20 @@ test("Reino Elétrico é o Mundo 9 e possui dez fases, com chefe exclusivo na fa
  assert.equal(world.phases.length,10);assert.equal(new Set(world.phases.map(p=>p.name)).size,10);
  assert.equal(world.phases[9].bossPhase,true);assert.ok(world.phases.slice(0,9).every(p=>!p.bossPhase));
 });
-test("as dez esferas PNG transparentes estão ligadas ao mundo e têm doze quadros",()=>{
+test("as fases 1 a 9 usam as novas esferas SVG e a fase 10 preserva o PNG original",()=>{
  assert.equal(world.destructibleBlock.type,"animated_transparent_electric_orb");
- assert.equal(world.destructibleBlock.frames,12);assert.equal(world.destructibleBlock.columns,4);assert.equal(world.destructibleBlock.rows,3);
- assert.equal(world.destructibleBlock.transparentBackground,true);
- assert.equal(world.destructibleBlock.animation.continuous,true);
- for(const asset of world.destructibleBlock.phaseAssets)assert.equal(fs.existsSync(path.join(root,asset)),true,asset);
+ assert.equal(world.destructibleBlock.phaseAssets.length,10);
+ for(let i=0;i<9;i++){
+  const expected="assets/eletro/esfera-fase-"+String(i+1).padStart(2,"0")+".svg";
+  assert.equal(world.destructibleBlock.phaseAssets[i],expected);
+  assert.equal(fs.existsSync(path.join(root,expected)),true,expected);
+  assert.ok(html.includes(expected));
+ }
+ const phase10="design-previews/electric-kingdom/destructible/orbe-eletrico-fase-10-branco-12frames.png";
+ assert.equal(world.destructibleBlock.phaseAssets[9],phase10);
+ assert.equal(fs.existsSync(path.join(root,phase10)),true);
+ assert.ok(html.includes(phase10));
+ assert.match(html,/const isAnimatedSvg=stage<9/);
 });
 test("o Mundo 9 usa o elenco comum do Mundo 1 até a fase 9 e não cria inimigos comuns na fase 10",()=>{
  assert.equal(world.enemyRoster.source,"common_world_1");
