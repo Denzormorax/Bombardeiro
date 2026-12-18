@@ -69,8 +69,12 @@ test("Foguinho Azul só detona a bomba após completar o salto; explosão próxi
  assert.match(ai,/jumpBomb\._blueFlameJumpConfirmed=true/);
  assert.match(ai,/jumpBomb\.t=Math\.min\(jumpBomb\.t,\.05\)/);
  assert.doesNotMatch(ai,/targetBomb\._blueFlameTrigger=e/);
- assert.match(html,/blueFlameReachedBomb=!!\(b\._blueFlameJumpConfirmed&&blueFlameTrigger/);
- assert.match(html,/new Set\(blueFlameReachedBomb\?\[blueFlameTrigger\]:\[\]\)/);
+ assert.match(ai,/const landedOnBomb=jumpBomb&&bombs\.includes\(jumpBomb\)/);
+ assert.match(ai,/e\.x=bx\+\.5;e\.y=by\+\.5/);
+ assert.match(ai,/e\.x=e\.blueFlameJumpStart\.x\+/);
+ assert.match(html,/const hitEnemies=new Set\(\)/);
+ assert.doesNotMatch(html,/blueFlameReachedBomb|stillAdjacent/);
+ assert.match(html,/hp:5,maxHp:5/);
  assert.doesNotMatch(html,/function updateBlueFlameStationaryBlast|function detonateBlueFlame|blueFlameFuse|blueFlameDetonating/);
 });
 test("colisão do jogador com aranhas e troncos usa verificações próprias sem copiar a lista global",()=>{
