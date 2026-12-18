@@ -142,7 +142,8 @@ jobs:
           fi
       - name: Montar pacote externo do jogo
         run: |
-          GAME_ASSETS="android/app/src/main/assets/game"
+          set -euo pipefail
+          GAME_ASSETS="$GITHUB_WORKSPACE/android/app/src/main/assets/game"
           mkdir -p "$GAME_ASSETS"
           cp bombardeirojogo.html "$GAME_ASSETS/bombardeirojogo.html"
           cp logo-bombardeiro-transparente.png "$GAME_ASSETS/logo-bombardeiro-transparente.png"
@@ -395,7 +396,7 @@ jobs:
             orbe-eletrico-fase-10-branco-12frames.png; do
             grep -Fq "$image" bombardeirojogo.html
             test -s "design-previews/electric-kingdom/destructible/$image"
-            test -s "$GAME_ASSETS/design-previews/electric-kingdom/destructible/$image"
+            test -s "./design-previews/electric-kingdom/destructible/$image"
           done
           ! grep -Fq 'assets/eletro/esfera-fase-' bombardeirojogo.html
           echo "Validação final: dez spritesheets PNG ligadas ao HTML e presentes no APK."
