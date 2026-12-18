@@ -19909,15 +19909,15 @@ function updateBlueFlameEnemies(dt){
   e.blueFlamePhase+=dt;
   e.repath=(e.repath||0)-dt;
 
-  // Após um único salto vertical, o Foguinho fica sentado no chão por 3 segundos.
+  // Após o salto, o Foguinho permanece no chão por exatamente 2 segundos.
   if(e.blueFlameRestTimer>0){
    e.blueFlameRestTimer=Math.max(0,e.blueFlameRestTimer-dt);
    e.speed=0;e.path.length=0;e.mode="bomb-rest";
-   if(e.blueFlameRestTimer<=0){
-    e.blueFlameBombTarget=null;e.blueFlameJumpBomb=null;
-    e.mode="patrol";e.speed=e.baseSpeed;e.repath=0;e.patrolWait=0;
-   }
-   continue;
+   if(e.blueFlameRestTimer>0)continue;
+   // Ao levantar, reavalia bombas imediatamente; sem alvo, retoma a patrulha neste mesmo ciclo.
+   e.blueFlameBombTarget=null;e.blueFlameJumpBomb=null;
+   e.path.length=0;e.repath=0;e.patrolWait=0;
+   e.mode="patrol";e.speed=e.baseSpeed;
   }
 
   // Um único salto vertical; ao terminar, aciona a bomba e entra no repouso.
@@ -19939,7 +19939,7 @@ function updateBlueFlameEnemies(dt){
      jumpBomb._blueFlameTrigger=e;
      jumpBomb._blueFlameJumpConfirmed=true;
      jumpBomb.t=Math.min(jumpBomb.t,.05);
-     e.blueFlameRestTimer=3;
+     e.blueFlameRestTimer=2;
     }else{
      e.blueFlameBombTarget=null;e.mode="patrol";e.speed=e.baseSpeed;e.repath=0;
     }
