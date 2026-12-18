@@ -38,8 +38,11 @@ test("a animação visual faz o foguinho saltar por cima da bomba",()=>{
  assert.match(html,/const jumpOffsetX=0/);
  assert.match(html,/const jumpOffsetY=0/);
  assert.doesNotMatch(html,/jumpOffsetX=jumpProgress|jumpOffsetY=jumpProgress/);
- assert.match(section,/e\.blueFlameRestTimer=3/);
+ assert.match(section,/e\.blueFlameRestTimer=2/);
  assert.match(section,/e\.mode="bomb-rest"/);
+ assert.match(section,/if\(e\.blueFlameRestTimer>0\)continue/);
+ assert.match(section,/e\.path\.length=0;e\.repath=0;e\.patrolWait=0/);
+ assert.match(section,/e\.mode="patrol";e\.speed=e\.baseSpeed/);
  assert.match(html,/const resting=e\.mode==="bomb-rest"&&e\.alive/);
  assert.match(html,/const drawX=px,drawY=groundY/);
  assert.match(html,/drawImage\(blueFlameFrames\[frame\],drawX-38,drawY-59\+bob-jumpHeight/);
