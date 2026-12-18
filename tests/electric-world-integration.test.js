@@ -63,7 +63,7 @@ test("as dez fases elétricas usam paletas prismáticas multicoloridas e pulsaç
 });
 
 test("os raios das esferas ficam dentro do contorno e as luzes prismáticas piscam suavemente",()=>{
- assert.equal(world.destructibleBlock.animation.type,"animated_svg_internal_lightning_and_prismatic_festive_lights");
+ assert.equal(world.destructibleBlock.animation.type,"animated_png_spritesheet_internal_lightning_and_prismatic_festive_lights");
  assert.match(world.destructibleBlock.animation.inside,/completely inside/i);
  assert.match(world.destructibleBlock.animation.outside,/No external lightning spikes/i);
  assert.match(html,/function drawElectricOrbFestiveGlow\(layer,px,py,stage,tile\)/);
@@ -73,7 +73,7 @@ test("os raios das esferas ficam dentro do contorno e as luzes prismáticas pisc
  assert.match(html,/drawElectricOrbFestiveGlow\(orbLayer,px,py,stage,tile\)/);
 });
 
-test("efeitos internos e contorno prismático são gerados para todas as dez fases sem depender do PNG",()=>{
+test("efeitos internos e contorno prismático são gerados para todas as dez fases junto às spritesheets PNG",()=>{
  assert.match(html,/const electricOrbCanvas=document\.createElement\("canvas"\)/);
  assert.match(html,/function drawElectricOrbFestiveGlow\(layer,px,py,stage,tile\)/);
  assert.match(html,/for\(let bolt=0;bolt<3;bolt\+\+\)/);
