@@ -14,12 +14,13 @@
       <stop offset=".975" stop-color="#ff35dc" stop-opacity=".9"/>
       <stop offset="1" stop-color="#f5aaff" stop-opacity=".15"/>
     </radialGradient>
-    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#ff55e7"/>
-      <stop offset=".28" stop-color="#a344ff"/>
-      <stop offset=".52" stop-color="#43c9ff"/>
-      <stop offset=".76" stop-color="#f14bdf"/>
-      <stop offset="1" stop-color="#ff8df4"/>
+    <linearGradient id="rim" gradientUnits="userSpaceOnUse" x1="69" y1="250" x2="431" y2="250">
+      <stop offset="0" stop-color="#238cff"/>
+      <stop offset=".25" stop-color="#ff55e7"/>
+      <stop offset=".5" stop-color="#238cff"/>
+      <stop offset=".75" stop-color="#ff55e7"/>
+      <stop offset="1" stop-color="#238cff"/>
+      <animateTransform attributeName="gradientTransform" type="rotate" from="0 250 250" to="360 250 250" dur=".9s" repeatCount="indefinite"/>
     </linearGradient>
     <linearGradient id="ray" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#42bfff" stop-opacity="0"/>
@@ -57,8 +58,14 @@
         <animateTransform attributeName="transform" type="rotate" from="0 250 250" to="360 250 250" dur=".8s" repeatCount="indefinite"/>
       </use>
       <g fill="none" stroke-linecap="round" filter="url(#glow)">
-        <path d="M250 250 Q206 202 157 117 M250 250 Q301 185 376 128 M250 250 Q329 260 420 238 M250 250 Q302 322 365 386 M250 250 Q201 315 129 372 M250 250 Q164 259 79 291" stroke="#238cff" stroke-width="2.4" stroke-dasharray="18 9 5 12" opacity=".9"><animate attributeName="stroke-dashoffset" values="0;-88" dur=".22s" repeatCount="indefinite"/><animate attributeName="opacity" values=".35;1;.5;1;.35" dur=".38s" repeatCount="indefinite"/></path>
-        <path d="M250 250 Q218 166 195 77 M250 250 Q285 168 331 91 M250 250 Q170 219 91 179 M250 250 Q329 215 405 178" stroke="#b74dff" stroke-width="2" stroke-dasharray="12 7 3 10" opacity=".9"><animate attributeName="stroke-dashoffset" values="0;64" dur=".17s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;.25;1;.45;1" dur=".29s" repeatCount="indefinite"/></path>
+        <g>
+          <path d="M250 250 Q206 202 157 117 M250 250 Q301 185 376 128 M250 250 Q329 260 420 238 M250 250 Q302 322 365 386 M250 250 Q201 315 129 372 M250 250 Q164 259 79 291" stroke="#238cff" stroke-width="2.8" stroke-dasharray="18 9 5 12" opacity=".95"><animate attributeName="stroke-dashoffset" values="0;-88" dur=".22s" repeatCount="indefinite"/><animate attributeName="opacity" values=".35;1;.5;1;.35" dur=".22s" repeatCount="indefinite"/></path>
+          <animateTransform attributeName="transform" type="rotate" from="0 250 250" to="360 250 250" dur=".22s" repeatCount="indefinite"/>
+        </g>
+        <g>
+          <path d="M250 250 Q218 166 195 77 M250 250 Q285 168 331 91 M250 250 Q170 219 91 179 M250 250 Q329 215 405 178" stroke="#b74dff" stroke-width="2.8" stroke-dasharray="12 7 3 10" opacity=".95"><animate attributeName="stroke-dashoffset" values="0;64" dur=".22s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;.25;1;.45;1" dur=".22s" repeatCount="indefinite"/></path>
+          <animateTransform attributeName="transform" type="rotate" from="360 250 250" to="0 250 250" dur=".22s" repeatCount="indefinite"/>
+        </g>
       </g>
       <g fill="#68d9ff" filter="url(#glow)">
         <circle cx="151" cy="117" r="4"><animate attributeName="opacity" values=".25;1;.25" dur=".24s" repeatCount="indefinite"/></circle>
