@@ -24225,18 +24225,30 @@ function loadElectricOrb(stage){
  if(electricOrbImages[stage]&&electricOrbImages[stage].complete&&electricOrbImages[stage].naturalWidth)return Promise.resolve(electricOrbImages[stage]);
  if(electricOrbPromises[stage])return electricOrbPromises[stage];
  const image=new Image();electricOrbImages[stage]=image;
- electricOrbPromises[stage]=new Promise(resolve=>{
-  const finish=()=>{image.onload=null;image.onerror=null;electricOrbPromises[stage]=null;resolve(image)};
-  image.onload=finish;image.onerror=finish;image.src=electricOrbPaths[stage];
+ electricOrbPromises[stage]=new Promise((resolve,reject)=>{
+  let settled=false;
+  const cleanup=()=>{image.onload=null;image.onerror=null;};
+  image.onload=()=>{
+   if(settled)return;settled=true;cleanup();
+   if(image.naturalWidth>0&&image.naturalHeight>0)resolve(image);
+   else{electricOrbImages[stage]=null;electricOrbPromises[stage]=null;reject(new Error("Textura elétrica inválida na fase "+(stage+1)+": imagem sem dimensões."))}
+  };
+  image.onerror=()=>{
+   if(settled)return;settled=true;cleanup();electricOrbImages[stage]=null;electricOrbPromises[stage]=null;
+   reject(new Error("Falha ao carregar a nova textura elétrica da fase "+(stage+1)+": "+electricOrbPaths[stage]));
+  };
+  image.decoding="async";
+  image.src=electricOrbPaths[stage];
  });
  return electricOrbPromises[stage];
 }
 function prepareElectricPhaseAssets(stage){
  stage=Math.max(0,Math.min(9,stage|0));
  return loadElectricOrb(stage).then(image=>{
+  if(!image||!image.complete||!image.naturalWidth||!image.naturalHeight)throw new Error("A textura nova da fase "+(stage+1)+" não foi decodificada; o jogo não continuará com a textura antiga.");
   if(currentWorld==="electric"){electricBlockCacheTime=-1;electricOrbCacheTime=-1}
   for(let i=0;i<10;i++)if(i!==stage&&i!==stage-1){electricOrbImages[i]=null;electricOrbPromises[i]=null;electricOrbGlowSpriteCache[i].fill(null)}
-  return !!(image&&image.naturalWidth);
+  return true;
  });
 }
 const electricBlockCanvas=document.createElement("canvas");electricBlockCanvas.width=W;electricBlockCanvas.height=H;
@@ -24552,7 +24564,7 @@ showMenuScreen=function(which){
 };
 startGame=function(n=1){
  if(currentWorld!=="electric"){$("electricPanel").style.display="none";$("electricPanel").classList.add("hidden");return startBeforeElectric(n)}
- prepareElectricPhaseAssets(n-1).then(()=>{if(currentWorld!=="electric")return;$("electricPanel").style.display="none";$("electricPanel").classList.add("hidden");startBeforeElectric(n)});
+ prepareElectricPhaseAssets(n-1).then(()=>{if(currentWorld!=="electric")return;$("electricPanel").style.display="none";$("electricPanel").classList.add("hidden");startBeforeElectric(n)}).catch(error=>{console.error("Falha crítica nas texturas do Mundo Elétrico:",error);if(window.__bombardeiroShowRuntimeError)window.__bombardeiroShowRuntimeError(error&&error.stack?error.stack:String(error),"Carregamento das texturas do Mundo Elétrico");else alert("Não foi possível carregar a nova textura elétrica. O jogo foi interrompido para não mostrar a textura antiga.\n"+(error&&error.message?error.message:error));});
 };
 updateHUD=function(){hudBeforeElectric();if(currentWorld==="electric"){$("level").textContent=worldLevelNumber();$("forestThemeName").textContent=currentForestTheme().name}};
 gameOver=function(win){overBeforeElectric(win);if(currentWorld==="electric")$("endText").textContent=win?"Parabéns! Você completou as 10 fases do Reino Elétrico! Pontuação: "+score+" -- Moedas: "+coins:"Pontuação: "+score+" -- Fase: "+worldLevelNumber()+" -- Moedas: "+coins};
