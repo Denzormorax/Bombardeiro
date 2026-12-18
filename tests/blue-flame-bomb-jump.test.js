@@ -12,12 +12,17 @@ test("o Foguinho inicia um salto ao alcançar a casa adjacente, sem detonar ante
  assert.doesNotMatch(section,/if\(adjacent\)\{[\s\S]{0,420}?targetBomb\.t=Math\.min/);
 });
 
-test("a bomba só é acionada e marcada como salto concluído ao terminar a animação",()=>{
- assert.match(section,/if\(e\.blueFlameJumpTimer<=0\)[\s\S]*?bombs\.includes\(jumpBomb\)[\s\S]*?_blueFlameJumpConfirmed=true[\s\S]*?jumpBomb\.t=Math\.min\(jumpBomb\.t,\.05\)/);
+test("o salto termina exatamente no centro da bomba e a aciona imediatamente",()=>{
+ assert.match(section,/const landedOnBomb=jumpBomb&&bombs\.includes\(jumpBomb\)/);
+ assert.match(section,/e\.x=bx\+\.5;e\.y=by\+\.5/);
+ assert.match(section,/jumpBomb\.t=Math\.min\(jumpBomb\.t,\.05\)/);
+ assert.match(section,/e\.x=e\.blueFlameJumpStart\.x\+/);
+ assert.match(html,/const hitEnemies=new Set\(\)/);
+ assert.doesNotMatch(html,/blueFlameReachedBomb|stillAdjacent/);
 });
 
-test("a imunidade na explosão depende da confirmação do salto, não apenas da proximidade",()=>{
- assert.match(html,/blueFlameReachedBomb=!!\(b\._blueFlameJumpConfirmed&&blueFlameTrigger/);
+test("o Foguinho possui cinco níveis de vida",()=>{
+ assert.match(html,/hp:5,maxHp:5/);
 });
 
 test("o foguinho recebe dano normal e não cria explosão própria ao ser atingido",()=>{
