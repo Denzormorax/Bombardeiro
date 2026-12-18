@@ -12,6 +12,7 @@ on:
       - "Icone do jogo.png"
       - "Novo Icone do jogo.png"
       - "game-assets/**"
+      - "assets/eletro/**"
       - "design-previews/electric-kingdom/floor/**"
       - "botoes-mundos/**"
       - "logo-bombardeiro-transparente.png"
@@ -292,6 +293,35 @@ jobs:
           p.write_text(s, encoding="utf-8")
           print("Logo PNG transparente incorporado; halo estático no contorno, sem animação sobre o interior, e efeito gangorra preservado.")
           PY
+          # Incorpora os nove SVGs diretamente no HTML empacotado.
+          # O WebView não depende de caminhos externos nem de cópias avulsas para exibir as esferas.
+          python3 - <<'PY'
+          import base64
+          import re
+          from pathlib import Path
+
+          html_path = Path("android/app/src/main/assets/game/bombardeirojogo.html")
+          html = html_path.read_text(encoding="utf-8")
+          for phase in range(1, 10):
+              name = f"esfera-fase-{phase:02d}.svg"
+              source = Path("assets/eletro") / name
+              if not source.is_file() or source.stat().st_size < 1000:
+                  raise SystemExit(f"SVG ausente ou incompleto: {source}")
+              encoded = base64.b64encode(source.read_bytes()).decode("ascii")
+              old = f'"assets/eletro/{name}"'
+              new = f'"data:image/svg+xml;base64,{encoded}"'
+              if html.count(old) != 1:
+                  raise SystemExit(f"Esperada uma referência exata para {old}; encontradas {html.count(old)}")
+              html = html.replace(old, new, 1)
+          html_path.write_text(html, encoding="utf-8")
+          if html.count("data:image/svg+xml;base64,") != 9:
+              raise SystemExit("O HTML final não contém exatamente nove SVGs incorporados.")
+          if "assets/eletro/esfera-fase-" in html:
+              raise SystemExit("Ainda existe caminho externo para uma esfera das fases 1–9.")
+          if 'orbe-eletrico-fase-10-branco-12frames.png' not in html:
+              raise SystemExit("O PNG original da fase 10 não foi preservado.")
+          print("HTML do APK: nove SVGs incorporados em data URI; fase 10 permanece PNG.")
+          PY
           mkdir -p "$GAME_ASSETS/game-assets"
           cp -R game-assets/. "$GAME_ASSETS/game-assets/"
           # Recursos-fonte que não são carregados pelo HTML não precisam ser
@@ -322,26 +352,9 @@ jobs:
           # e deixe as esferas sem o contorno luminoso e os raios animados.
           ELECTRIC_ORBS="design-previews/electric-kingdom/destructible"
           mkdir -p "$GAME_ASSETS/design-previews/electric-kingdom/destructible"
-          cp "$ELECTRIC_ORBS"/orbe-eletrico-fase-*-12frames.png "$GAME_ASSETS/design-previews/electric-kingdom/destructible/"
-          for phase in {01..10}; do
-            count=$(find "$GAME_ASSETS/design-previews/electric-kingdom/destructible" -maxdepth 1 -type f -name "orbe-eletrico-fase-${phase}-*-12frames.png" | wc -l)
-            test "$count" -eq 1
-          done
-          echo "Spritesheets elétricos incluídos no APK: $(find "$GAME_ASSETS/design-previews/electric-kingdom/destructible" -name '*12frames.png' | wc -l)"
-          # As nove esferas SVG animadas precisam acompanhar o HTML dentro do APK.
-          # Sem esta cópia, o navegador não encontra assets/eletro/*.svg e usa o desenho antigo de fallback.
-          mkdir -p "$GAME_ASSETS/assets/eletro"
-          for phase in {01..09}; do
-            source="assets/eletro/esfera-fase-$phase.svg"
-            target="$GAME_ASSETS/assets/eletro/esfera-fase-$phase.svg"
-            test -s "$source"
-            cp "$source" "$target"
-            test -s "$target"
-            grep -q '<svg' "$target"
-            grep -Eq '<animate|<animateTransform' "$target"
-          done
-          test "$(find "$GAME_ASSETS/assets/eletro" -maxdepth 1 -type f -name 'esfera-fase-*.svg' | wc -l)" -eq 9
-          echo "Novas esferas SVG animadas incluídas no APK: $(find "$GAME_ASSETS/assets/eletro" -maxdepth 1 -type f -name 'esfera-fase-*.svg' | wc -l)"
+          cp "$ELECTRIC_ORBS/orbe-eletrico-fase-10-branco-12frames.png" "$GAME_ASSETS/design-previews/electric-kingdom/destructible/"
+          test -s "$GAME_ASSETS/design-previews/electric-kingdom/destructible/orbe-eletrico-fase-10-branco-12frames.png"
+          echo "Spritesheet PNG original da fase 10 incluído no APK."
           mkdir -p "$GAME_ASSETS/botoes-mundos"
           cp -R botoes-mundos/. "$GAME_ASSETS/botoes-mundos/"
           for image in \
@@ -368,17 +381,12 @@ jobs:
           test -s game-assets/audio/coin_pickup.wav
           test -s game-assets/audio/ui_click.wav
           test -s assets-manifest.sha256
-          # Validação final do pacote: os nove caminhos referenciados pelo HTML existem
-          # e o sprite PNG exclusivo da fase 10 continua presente.
-          for phase in {01..09}; do
-            grep -Fq "assets/eletro/esfera-fase-$phase.svg" bombardeirojogo.html
-            test -s "assets/eletro/esfera-fase-$phase.svg"
-            grep -q '<svg' "assets/eletro/esfera-fase-$phase.svg"
-          done
+          # Validação final do HTML que realmente será instalado no WebView.
+          test "$(grep -o 'data:image/svg+xml;base64,' bombardeirojogo.html | wc -l)" -eq 9
+          ! grep -Fq 'assets/eletro/esfera-fase-' bombardeirojogo.html
           grep -Fq 'orbe-eletrico-fase-10-branco-12frames.png' bombardeirojogo.html
-          test "$(find assets/eletro -maxdepth 1 -type f -name 'esfera-fase-*.svg' | wc -l)" -eq 9
           test -s design-previews/electric-kingdom/destructible/orbe-eletrico-fase-10-branco-12frames.png
-          echo "Validação de empacotamento: 9 SVGs animados + PNG original da fase 10."
+          echo "Validação final: 9 SVGs incorporados no HTML + PNG original da fase 10."
           echo "Arquivos no pacote: $(wc -l < assets-manifest.sha256)"
           du -sh .
       - name: Validar sintaxe e testes isolados do jogo
