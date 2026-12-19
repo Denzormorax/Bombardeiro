@@ -16,16 +16,16 @@
   "destructibleBlock": {
     "type": "animated_transparent_electric_orb",
     "phaseAssets": [
-      "design-previews/electric-kingdom/destructible/orbe-eletrico-fase-01-animado.png",
-      "design-previews/electric-kingdom/destructible/orbe-eletrico-fase-02-animado.png",
-      "design-previews/electric-kingdom/destructible/orbe-eletrico-fase-03-animado.png",
-      "design-previews/electric-kingdom/destructible/orbe-eletrico-fase-04-animado.png",
-      "design-previews/electric-kingdom/destructible/orbe-eletrico-fase-05-animado.png",
-      "design-previews/electric-kingdom/destructible/orbe-eletrico-fase-06-animado.png",
-      "design-previews/electric-kingdom/destructible/orbe-eletrico-fase-07-animado.png",
-      "design-previews/electric-kingdom/destructible/orbe-eletrico-fase-08-animado.png",
-      "design-previews/electric-kingdom/destructible/orbe-eletrico-fase-09-animado.png",
-      "design-previews/electric-kingdom/destructible/orbe-eletrico-fase-10-branco-original.png"
+      "assets/eletro/generated/orbe-eletrico-fase-01-animado.png",
+      "assets/eletro/generated/orbe-eletrico-fase-02-animado.png",
+      "assets/eletro/generated/orbe-eletrico-fase-03-animado.png",
+      "assets/eletro/generated/orbe-eletrico-fase-04-animado.png",
+      "assets/eletro/generated/orbe-eletrico-fase-05-animado.png",
+      "assets/eletro/generated/orbe-eletrico-fase-06-animado.png",
+      "assets/eletro/generated/orbe-eletrico-fase-07-animado.png",
+      "assets/eletro/generated/orbe-eletrico-fase-08-animado.png",
+      "assets/eletro/generated/orbe-eletrico-fase-09-animado.png",
+      "assets/eletro/generated/orbe-eletrico-fase-10-branco-original.png"
     ],
     "transparentBackground": true,
     "animation": {
