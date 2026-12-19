@@ -128,9 +128,9 @@ test("as esferas elétricas reutilizam o SVG animado novo sem camada procedural 
  assert.ok(start>=0&&end>start);
  const draw=html.slice(start,end);
  assert.match(draw,/const isSvgPhase=stage<9/);
- assert.match(draw,/electricOrbFrameCtx\\.drawImage\\(image,0,0,112,112\\)/);
- assert.match(draw,/orbLayer\\.drawImage\\(electricOrbFrameCanvas,px-4,py-5,TILE\\+8,TILE\\+8\\)/);
- assert.match(draw,/orbLayer\\.drawImage\\(image,sx,sy,256,256/);
+  assert.ok(draw.includes("electricOrbFrameCtx.drawImage(image,0,0,112,112)"));
+  assert.ok(draw.includes("orbLayer.drawImage(electricOrbFrameCanvas,px-4,py-5,TILE+8,TILE+8)"));
+  assert.ok(draw.includes("orbLayer.drawImage(image,sx,sy,256,256"));
  assert.doesNotMatch(draw,/drawElectricOrbFestiveGlow|buildElectricOrbGlowSprite|createRadialGradient/);
  assert.doesNotMatch(html,/electricOrbGlowSpriteCache|electricOrbGlowBaseSprites/);
 });
