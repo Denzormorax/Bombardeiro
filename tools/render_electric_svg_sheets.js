@@ -15,7 +15,7 @@ const {chromium}=require("playwright");
    const valid=await page.evaluate(()=>{const s=document.querySelector("svg");return !!s&&typeof s.setCurrentTime==="function"});
    if(!valid)throw new Error("SVG SMIL indisponível na fase "+phase);
    const frames=[];
-   for(let frame=0;frame<12;frame++){
+   for(let frame=0;frame<60;frame++){
     await page.evaluate(t=>{const s=document.querySelector("svg");s.pauseAnimations();s.setCurrentTime(t)},frame/24);
     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
     const file=path.join(out,"fase-"+String(phase).padStart(2,"0")+"-quadro-"+String(frame).padStart(2,"0")+".png");
@@ -23,11 +23,11 @@ const {chromium}=require("playwright");
     frames.push(file);
    }
    const target=path.join(out,"orbe-eletrico-fase-"+String(phase).padStart(2,"0")+"-animado.png");
-   execFileSync("magick",["montage",...frames,"-tile","4x3","-geometry","256x256+0+0","-background","none",target]);
+   execFileSync("magick",["montage",...frames,"-tile","10x6","-geometry","256x256+0+0","-background","none",target]);
    for(const file of frames)fs.unlinkSync(file);
    const size=fs.statSync(target).size;
    if(size<100000)throw new Error("Spritesheet incompleta na fase "+phase+": "+size+" bytes");
-   console.log("Fase "+phase+": 12 quadros SMIL renderizados ("+size+" bytes).");
+   console.log("Fase "+phase+": 60 quadros SMIL renderizados ("+size+" bytes).");
   }
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exit(1)});
