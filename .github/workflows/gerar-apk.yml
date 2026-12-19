@@ -374,24 +374,17 @@ jobs:
           test -s game-assets/audio/coin_pickup.wav
           test -s game-assets/audio/ui_click.wav
           test -s assets-manifest.sha256
-          # Validação final: nove spritesheets PNG são referenciadas e estão no APK.
-          for image in \
-            orbe-eletrico-fase-01-azul-12frames.png \
-            orbe-eletrico-fase-02-ciano-12frames.png \
-            orbe-eletrico-fase-03-violeta-12frames.png \
-            orbe-eletrico-fase-04-roxo-12frames.png \
-            orbe-eletrico-fase-05-verde-12frames.png \
-            orbe-eletrico-fase-06-amarelo-12frames.png \
-            orbe-eletrico-fase-07-laranja-12frames.png \
-            orbe-eletrico-fase-08-vermelho-12frames.png \
-            orbe-eletrico-fase-09-magenta-12frames.png \
-            orbe-eletrico-fase-10-branco-original.png; do
-            grep -Fq "$image" bombardeirojogo.html
-            test -s "$GAME_ASSETS/design-previews/electric-kingdom/destructible/$image"
+          # Validação final: as nove spritesheets novas estão no APK; fase 10 permanece branca.
+          for phase in {01..09}; do
+            image="orbe-eletrico-fase-$phase-animado.png"
+            grep -Fq "assets/eletro/generated/$image" bombardeirojogo.html
+            test -s "$GAME_ASSETS/assets/eletro/generated/$image"
           done
+          grep -Fq 'design-previews/electric-kingdom/destructible/orbe-eletrico-fase-10-branco-original.png' bombardeirojogo.html
+          test -s "$GAME_ASSETS/design-previews/electric-kingdom/destructible/orbe-eletrico-fase-10-branco-original.png"
           grep -Fq 'Math.floor(gameClock*24)%12' bombardeirojogo.html
           grep -Fq 'orbLayer.drawImage(image,sx,sy,256,256' bombardeirojogo.html
-          echo "Validação final: spritesheets de 12 quadros incluídas; animação de 24 FPS validada."
+          echo "Validação final: nove novas artes animadas incluídas; fase 10 branca original preservada."
           echo "Arquivos no pacote: $(wc -l < assets-manifest.sha256)"
           du -sh .
       - name: Validar sintaxe e testes isolados do jogo
