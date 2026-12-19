@@ -59,7 +59,7 @@ test("blocos destrutíveis elétricos não recebem a textura quadrada antiga por
 
 test("as esferas e os blocos indestrutíveis são desenhados em camada cacheada antes dos personagens",()=>{
  assert.match(html,/function drawElectricBlocks\(\)/);
- assert.match(html,/electricOrbCacheTime<0\|\|electricOrbCacheStage!==stage\|\|electricOrbCacheMap!==map\|\|electricOrbCacheFrame!==frame\|\|electricOrbCacheBurningSignature!==burningSignature/);
+ assert.match(html,/electricOrbCacheTime<0\|\|electricOrbCacheStage!==stage\|\|electricOrbCacheMap!==map\|\|electricOrbCacheFrame!==orbFrame\|\|electricOrbCacheBurningSignature!==burningSignature/);
  assert.match(html,/orbLayer\.drawImage\(image,sx,sy,256,256/);
  assert.match(html,/if\(currentWorld==="electric"\)drawElectricBlocks\(\)/);
  assert.match(html,/function buildElectricIndestructibleSprite\(stage\)/);
