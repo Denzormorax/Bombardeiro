@@ -41,8 +41,8 @@
       "continuous": true
     },
     "sameGameplayAsExistingDestructibleBlocks": true,
-    "description": "Esfera de energia transparente com raios ramificados em movimento dentro do círculo, contorno prismático multicolorido e luzes pulsantes. Todas as dez fases usam spritesheets PNG transparentes de 12 quadros.",
-    "performance": "As dez fases usam spritesheets PNG 4x3 de 12 quadros, animadas a 24 FPS. A camada prismática em canvas continua cacheada e limitada à fase atual e anterior."
+    "description": "Esfera de energia transparente com raios ramificados, contorno prismático e luzes pulsantes já incorporados à própria spritesheet PNG. Todas as dez fases usam spritesheets transparentes de 12 quadros, sem camada visual antiga sobreposta.",
+    "performance": "As dez fases usam spritesheets PNG 4x3 de 12 quadros, animadas a 24 FPS. A PNG é a única camada visual da esfera; não há overlay procedural adicional."
   },
   "enemyRoster": {
     "source": "common_world_1",
