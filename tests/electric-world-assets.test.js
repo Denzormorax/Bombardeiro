@@ -21,10 +21,10 @@ test("as nove fases elétricas são geradas a partir das nove artes SVG originai
  assert.ok(fs.existsSync(path.join(root,original10)));
  assert.ok(html.includes(original10));
 });
-test("o renderizador usa 12 quadros a 24 FPS e mantém a fase 10 estática",()=>{
- assert.match(html,/const frame=Math\\.floor\\(gameClock\\*24\\)%12/);
+test("o renderizador usa 60 quadros a 24 FPS e mantém a fase 10 estática",()=>{
+ assert.match(html,/const frame=Math\\.floor\\(gameClock\\*24\\)%60/);
  assert.match(html,/const isAnimatedSheet=stage<9/);
- assert.match(html,/,sx=\\(frame%4\\)\\*256,sy=Math\\.floor\\(frame\\/4\\)\\*256/);
+ assert.match(html,/,sx=\\(frame%10\\)\\*256,sy=Math\\.floor\\(frame\\/10\\)\\*256/);
  assert.match(html,/orbLayer\\.drawImage\\(image,sx,sy,256,256/);
  assert.match(html,/orbLayer\\.drawImage\\(image,0,0,image\\.naturalWidth,image\\.naturalHeight/);
  assert.doesNotMatch(html,/electricOrbFrameCtx\\.drawImage\\(image,0,0,112,112\\)/);
