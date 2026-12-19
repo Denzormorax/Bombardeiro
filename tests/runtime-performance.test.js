@@ -128,7 +128,7 @@ test("as esferas elétricas reutilizam a PNG animada sem camada procedural extra
  assert.ok(start>=0&&end>start);
  const draw=html.slice(start,end);
  assert.match(draw,/const frame=Math\.floor\(gameClock\*24\)%12/);
- assert.match(draw,/orbLayer\.drawImage\(image,sx,sy,256,256,px-4,py-5,TILE\+8,py-5,TILE\+8\)/);
+ assert.match(draw,/orbLayer\.drawImage\(image,sx,sy,256,256,px-4,py-5,TILE\+8,TILE\+8\)/);
  assert.doesNotMatch(draw,/drawElectricOrbFestiveGlow|buildElectricOrbGlowSprite|createRadialGradient/);
  assert.doesNotMatch(html,/electricOrbGlowSpriteCache|electricOrbGlowBaseSprites/);
 });
