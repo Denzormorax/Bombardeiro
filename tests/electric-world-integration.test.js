@@ -71,51 +71,22 @@ test("as dez fases elétricas usam paletas prismáticas multicoloridas e pulsaç
  assert.match(html,/createRadialGradient/);
 });
 
-test("os raios das esferas ficam dentro do contorno e as luzes prismáticas piscam suavemente",()=>{
+test("as esferas usam somente a spritesheet PNG, sem sobreposição procedural antiga",()=>{
  assert.equal(world.destructibleBlock.animation.type,"animated_png_spritesheet_internal_lightning_and_prismatic_festive_lights");
- assert.match(world.destructibleBlock.animation.inside,/completely inside/i);
- assert.match(world.destructibleBlock.animation.outside,/No external lightning spikes/i);
- assert.match(html,/function drawElectricOrbFestiveGlow\(layer,px,py,stage,tile\)/);
- assert.match(html,/spriteCtx\.arc\(cx,cy,TILE\*\.485,0,Math\.PI\*2\);spriteCtx\.clip\(\)/);
- assert.match(html,/for\(let i=0;i<9;i\+\+\)/);
- assert.match(html,/Math\.sin\(cycle\*\.187\+i\*1\.51\+seed\*\.23\)/);
- assert.match(html,/drawElectricOrbFestiveGlow\(orbLayer,px,py,stage,tile\)/);
-});
-
-test("efeitos internos e contorno prismático são gerados para todas as dez fases junto às spritesheets PNG",()=>{
- assert.match(html,/const electricOrbCanvas=document\.createElement\("canvas"\)/);
- assert.match(html,/function drawElectricOrbFestiveGlow\(layer,px,py,stage,tile\)/);
- assert.match(html,/for\(let bolt=0;bolt<3;bolt\+\+\)/);
- assert.match(html,/for\(let i=0;i<9;i\+\+\)/);
- assert.match(html,/electricOrbCacheStage!==stage/);
- assert.match(html,/electricOrbCacheTime=-1/);
- assert.match(html,/newLevelBeforeElectric\(preservePowerUps\);electricBlockCacheTime=-1;electricOrbCacheTime=-1/);
- assert.match(html,/if\(currentWorld==="electric"\)\{electricBlockCacheTime=-1;electricOrbCacheTime=-1\}/);
- assert.doesNotMatch(html,/gameClock-electricOrbCacheTime>=1\/24/);
  assert.equal(world.destructibleBlock.phaseAssets.length,10);
- assert.ok(world.phases.every((phase,index)=>world.destructibleBlock.phaseAssets[index].includes(String(index+1).padStart(2,"0"))));
-});
-
-test("os raios e pontos prismáticos são pré-renderizados em cache e reutilizados por esfera",()=>{
- assert.match(html,/const electricOrbGlowSpriteCache=Array\.from\(\{length:10\},\(\)=>Array\(48\)\.fill\(null\)\)/);
- assert.match(html,/function buildElectricOrbGlowSprite\(stage,frame,variant\)/);
- assert.match(html,/const sprite=buildElectricOrbGlowSprite\(stage,frame,variant\)/);
- assert.match(html,/if\(sprite\)layer\.drawImage\(sprite,px,py,TILE,TILE\)/);
- assert.match(html,/electricOrbGlowSpriteCache\[i\]\.fill\(null\)/);
- assert.match(html,/for\(let bolt=0;bolt<3;bolt\+\+\)/);
- assert.match(html,/for\(let i=0;i<9;i\+\+\)/);
-});
-
-test("as três descargas centrais avançam em zigue-zague e giram entre os quadros pré-renderizados",()=>{
- const start=html.indexOf("function buildElectricOrbGlowSprite");
- const end=html.indexOf("\nfunction drawElectricOrbFestiveGlow",start);
+ assert.match(html,/const frame=Math\.floor\(gameClock\*24\)%12/);
+ assert.match(html,/orbLayer\.drawImage\(image,sx,sy,256,256,px-4,py-5,TILE\+8,TILE\+8\)/);
+ assert.doesNotMatch(html,/drawElectricOrbFestiveGlow|buildElectricOrbGlowSprite|buildElectricOrbGlowBase|electricOrbGlowSpriteCache|electricOrbGlowBaseSprites/);
+ const start=html.indexOf("function drawElectricBlocks()");
+ const end=html.indexOf("\nconst themeBeforeElectric",start);
  assert.ok(start>=0&&end>start);
- const sprite=html.slice(start,end);
- assert.match(sprite,/for\(let bolt=0;bolt<3;bolt\+\+\)/);
- assert.match(sprite,/const angle=cycle\*\.22\+seed\*\.31\+bolt\*\(Math\.PI\*2\/3\)/);
- assert.match(sprite,/r=TILE\*\(\.025\+t\*\(\.155\+\.018\*Math\.sin\(phase\)\)\)/);
- assert.match(sprite,/spriteCtx\.strokeStyle="#ffffff";spriteCtx\.lineWidth=1\.05/);
- assert.match(sprite,/spriteCtx\.lineTo\(points\[seg\]\[0\],points\[seg\]\[1\]\)/);
+ const draw=html.slice(start,end);
+ assert.doesNotMatch(draw,/createRadialGradient|drawElectricOrbFestiveGlow/);
+});
+
+test("a composição antiga de raios e luzes não é recriada em canvas",()=>{
+ assert.doesNotMatch(html,/for\(let bolt=0;bolt<3;bolt\+\+\)|for\(let i=0;i<9;i\+\+\)/);
+ assert.doesNotMatch(html,/electricOrbGlowSpriteCache|electricOrbGlowBaseSprites/);
 });
 
 test("as dez fases usam texturas próprias de cerâmica preta carregadas e cacheadas",()=>{
