@@ -124,7 +124,7 @@ test("contato com fogo dos Templos reutiliza dois conjuntos e não aloca Set nos
 
 test("as esferas elétricas reutilizam o SVG animado novo sem camada procedural extra",()=>{
  const start=html.indexOf("function drawElectricBlocks()");
- const end=html.indexOf("\\nconst themeBeforeElectric",start);
+ const end=html.indexOf("\nconst themeBeforeElectric",start);
  assert.ok(start>=0&&end>start);
  const draw=html.slice(start,end);
  assert.match(draw,/const isSvgPhase=stage<9/);

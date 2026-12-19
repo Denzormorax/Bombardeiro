@@ -78,7 +78,7 @@ test("as fases 1–9 renderizam SVGs animados sem camada procedural sobreposta",
  assert.match(html,/orbLayer\.drawImage\(image,sx,sy,256,256,px-4,py-5,TILE\+8,TILE\+8\)/);
  assert.doesNotMatch(html,/drawElectricOrbFestiveGlow|buildElectricOrbGlowSprite|buildElectricOrbGlowBase|electricOrbGlowSpriteCache|electricOrbGlowBaseSprites/);
  const start=html.indexOf("function drawElectricBlocks()");
- const end=html.indexOf("\\nconst themeBeforeElectric",start);
+ const end=html.indexOf("\nconst themeBeforeElectric",start);
  assert.ok(start>=0&&end>start);
  const draw=html.slice(start,end);
  assert.doesNotMatch(draw,/createRadialGradient|drawElectricOrbFestiveGlow/);
