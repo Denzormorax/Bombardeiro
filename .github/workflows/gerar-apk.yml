@@ -14,6 +14,7 @@ on:
       - "game-assets/**"
       - "assets/eletro/**"
       - "design-previews/electric-kingdom/floor/**"
+      - "design-previews/electric-kingdom/destructible/**"
       - "botoes-mundos/**"
       - "logo-bombardeiro-transparente.png"
       - "bomba explosão.mp3"
