@@ -46,11 +46,11 @@ test("o mundo tem painel próprio, progresso separado e entra na ordem como nono
 });
 test("blocos destrutíveis elétricos não recebem a textura quadrada antiga por baixo das esferas transparentes",()=>{
  const start=html.indexOf("function rebuildStaticMapCache()");
- const end=html.indexOf("\\nfunction drawCharacter",start);
+ const end=html.indexOf("\nfunction drawCharacter",start);
  assert.ok(start>=0&&end>start,"função de cache do mapa não encontrada");
  const cache=html.slice(start,end);
- assert.match(cache,/if\\(type!==0&&!\\(currentWorld==="electric"&&type===2\\)\\)drawTileTo\\(rowCtx,x,y,type,rowOffset\\)/);
- assert.match(html,/if\\(currentWorld==="electric"\\)drawElectricBlocks\\(\\)/);
+ assert.ok(cache.includes('if(type!==0&&!(currentWorld==="electric"&&type===2))drawTileTo(rowCtx,x,y,type,rowOffset)'));
+ assert.ok(html.includes('if(currentWorld==="electric")drawElectricBlocks()'));
 });
 
 test("as esferas e os blocos indestrutíveis são desenhados em camada cacheada antes dos personagens",()=>{
