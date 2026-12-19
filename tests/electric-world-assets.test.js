@@ -11,7 +11,7 @@ test("as nove fases elétricas são geradas a partir das nove artes SVG originai
   const svg=path.join(root,"assets/eletro","esfera-fase-"+String(i).padStart(2,"0")+".svg");
   assert.ok(fs.existsSync(svg),"arte SVG original ausente: "+svg);
   const source=fs.readFileSync(svg,"utf8");
-  assert.match(source,/<animate(?:Transform)?\\b/,"animação SMIL ausente na fase "+i);
+  assert.match(source,/<animate(?:Transform)?\b/,"animação SMIL ausente na fase "+i);
   const generated=path.join(root,"android/app/src/main/assets/game/assets/eletro/generated",names[i-1]);
   assert.ok(fs.existsSync(generated),"spritesheet gerada ausente: "+generated);
   assert.ok(fs.statSync(generated).size>100000,"spritesheet incompleta: "+generated);
