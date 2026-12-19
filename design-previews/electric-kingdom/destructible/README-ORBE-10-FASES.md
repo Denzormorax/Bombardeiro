@@ -1,18 +1,14 @@
-# Orbes elétricos — Reino Elétrico
+# Esferas elétricas — Reino Elétrico
 
-O workflow `Gerar orbes eletricos do Reino Eletrico` gera dez spritesheets PNG, um para cada fase temática.
+## Arquivos ativos no jogo
 
-- PNG com canal alfa transparente.
-- 12 quadros por fase, em grade 4 × 3 (256 × 256 pixels por quadro).
-- Esfera vítrea tridimensional com aro luminoso e raios ramificados internos.
-- Os raios mudam de geometria entre quadros para permitir animação contínua em sequência rápida.
-- Cada fase usa sua própria cor.
+- Fases 1 a 9: `assets/eletro/esfera-fase-01.svg` até `assets/eletro/esfera-fase-09.svg`.
+- Fase 10: `orbe-eletrico-fase-10-branco-original.png`, preservada como textura branca original.
 
-Arquivos usados pelo jogo: `orbe-eletrico-fase-01-azul-12frames.png` até `orbe-eletrico-fase-10-branco-12frames.png`. O renderizador seleciona os 12 quadros a 24 FPS.
+Os nove SVGs foram gerados/atualizados em 18/12/2026. Eles têm fundo transparente, núcleo escuro, contorno prismático e raios internos rápidos com animação SMIL contínua. O jogo rasteriza cada SVG em canvas pequeno e reutiliza o bitmap na camada cacheada.
 
-As dez spritesheets de 12 quadros estão integradas ao renderizador do Reino Elétrico. As versões de 8 quadros são arquivos históricos de prévia e não devem ser usadas pelo APK.
+## Arquivos antigos
 
+As spritesheets PNG de 8 e 12 quadros foram retiradas do caminho ativo e removidas desta pasta. O gerador e o workflow antigos que recriavam essas spritesheets também foram desativados/removidos para impedir que as texturas iniciais voltem ao APK.
 
-Geração solicitada em 2026-12-02: executar o workflow para publicar as dez spritesheets PNG.
-
-Correção do gerador: larguras dos traços elétricos convertidas para inteiros antes da renderização.
+A fase 10 continua usando a textura branca original, pois as novas variantes SVG de hoje cobrem as fases 1 a 9.

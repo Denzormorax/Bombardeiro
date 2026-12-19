@@ -295,23 +295,13 @@ jobs:
           p.write_text(s, encoding="utf-8")
           print("Logo PNG transparente incorporado; halo estático no contorno, sem animação sobre o interior, e efeito gangorra preservado.")
           PY
-          # As dez esferas animadas são spritesheets PNG 4x3 (12 quadros).
-          # A raiz do HTML e a pasta de recursos do APK devem conter os mesmos arquivos.
-          ELECTRIC_ORBS="design-previews/electric-kingdom/destructible"
-          for image in \
-            orbe-eletrico-fase-01-azul-12frames.png \
-            orbe-eletrico-fase-02-ciano-12frames.png \
-            orbe-eletrico-fase-03-violeta-12frames.png \
-            orbe-eletrico-fase-04-roxo-12frames.png \
-            orbe-eletrico-fase-05-verde-12frames.png \
-            orbe-eletrico-fase-06-amarelo-12frames.png \
-            orbe-eletrico-fase-07-laranja-12frames.png \
-            orbe-eletrico-fase-08-vermelho-12frames.png \
-            orbe-eletrico-fase-09-magenta-12frames.png \
-            orbe-eletrico-fase-10-branco-12frames.png; do
-            test -s "$ELECTRIC_ORBS/$image" || { echo "Spritesheet ausente: $ELECTRIC_ORBS/$image" >&2; exit 1; }
+          # As fases 1–9 usam os SVGs animados novos gerados hoje; fase 10 preserva o PNG branco original.
+          ELECTRIC_ORBS="assets/eletro"
+          for phase in {01..09}; do
+            test -s "$ELECTRIC_ORBS/esfera-fase-$phase.svg" || { echo "SVG elétrico ausente: $ELECTRIC_ORBS/esfera-fase-$phase.svg" >&2; exit 1; }
           done
-          echo "Validação das dez spritesheets PNG concluída antes do empacotamento."
+          test -s "design-previews/electric-kingdom/destructible/orbe-eletrico-fase-10-branco-original.png"
+          echo "Nove SVGs novos e a textura branca original da fase 10 validados."
           mkdir -p "$GAME_ASSETS/game-assets"
           cp -R game-assets/. "$GAME_ASSETS/game-assets/"
           # Recursos-fonte que não são carregados pelo HTML não precisam ser
@@ -338,25 +328,14 @@ jobs:
             test -s "$GAME_ASSETS/design-previews/electric-kingdom/phase-$phase.svg"
           done
           echo "Texturas cerâmicas pretas incluídas no APK: $(find "$GAME_ASSETS/design-previews/electric-kingdom" -maxdepth 1 -name 'phase-*.svg' | wc -l)"
-          # Copia as dez spritesheets PNG (12 quadros) para a mesma raiz de recursos do HTML.
-          ELECTRIC_ORBS="design-previews/electric-kingdom/destructible"
+          # Copia as nove variantes SVG animadas e a textura original da fase 10.
+          mkdir -p "$GAME_ASSETS/assets/eletro"
+          cp "$ELECTRIC_ORBS"/esfera-fase-*.svg "$GAME_ASSETS/assets/eletro/"
+          test "$(find "$GAME_ASSETS/assets/eletro" -maxdepth 1 -type f -name 'esfera-fase-*.svg' | wc -l)" -eq 9
           mkdir -p "$GAME_ASSETS/design-previews/electric-kingdom/destructible"
-          for image in \
-            orbe-eletrico-fase-01-azul-12frames.png \
-            orbe-eletrico-fase-02-ciano-12frames.png \
-            orbe-eletrico-fase-03-violeta-12frames.png \
-            orbe-eletrico-fase-04-roxo-12frames.png \
-            orbe-eletrico-fase-05-verde-12frames.png \
-            orbe-eletrico-fase-06-amarelo-12frames.png \
-            orbe-eletrico-fase-07-laranja-12frames.png \
-            orbe-eletrico-fase-08-vermelho-12frames.png \
-            orbe-eletrico-fase-09-magenta-12frames.png \
-            orbe-eletrico-fase-10-branco-12frames.png; do
-            cp "$ELECTRIC_ORBS/$image" "$GAME_ASSETS/design-previews/electric-kingdom/destructible/"
-            test -s "$GAME_ASSETS/design-previews/electric-kingdom/destructible/$image"
-          done
-          test "$(find "$GAME_ASSETS/design-previews/electric-kingdom/destructible" -maxdepth 1 -type f -name 'orbe-eletrico-fase-*-12frames.png' | wc -l)" -eq 10
-          echo "Dez spritesheets PNG elétricas incluídas no APK (12 quadros por fase)."
+          cp "design-previews/electric-kingdom/destructible/orbe-eletrico-fase-10-branco-original.png" "$GAME_ASSETS/design-previews/electric-kingdom/destructible/"
+          test -s "$GAME_ASSETS/design-previews/electric-kingdom/destructible/orbe-eletrico-fase-10-branco-original.png"
+          echo "Nove SVGs elétricos animados e a textura original branca da fase 10 incluídos no APK."
           mkdir -p "$GAME_ASSETS/botoes-mundos"
           cp -R botoes-mundos/. "$GAME_ASSETS/botoes-mundos/"
           for image in \
@@ -383,24 +362,16 @@ jobs:
           test -s game-assets/audio/coin_pickup.wav
           test -s game-assets/audio/ui_click.wav
           test -s assets-manifest.sha256
-          # Validação final: cada fase aponta para sua spritesheet e as dez estão no APK.
-          for image in \
-            orbe-eletrico-fase-01-azul-12frames.png \
-            orbe-eletrico-fase-02-ciano-12frames.png \
-            orbe-eletrico-fase-03-violeta-12frames.png \
-            orbe-eletrico-fase-04-roxo-12frames.png \
-            orbe-eletrico-fase-05-verde-12frames.png \
-            orbe-eletrico-fase-06-amarelo-12frames.png \
-            orbe-eletrico-fase-07-laranja-12frames.png \
-            orbe-eletrico-fase-08-vermelho-12frames.png \
-            orbe-eletrico-fase-09-magenta-12frames.png \
-            orbe-eletrico-fase-10-branco-12frames.png; do
-            grep -Fq "$image" bombardeirojogo.html
-            test -s "design-previews/electric-kingdom/destructible/$image"
-            test -s "./design-previews/electric-kingdom/destructible/$image"
+          # Validação final: fases 1–9 usam SVGs animados novos e fase 10 usa o PNG branco original.
+          for phase in {01..09}; do
+            grep -Fq "assets/eletro/esfera-fase-$phase.svg" bombardeirojogo.html
+            test -s "$GAME_ASSETS/assets/eletro/esfera-fase-$phase.svg"
           done
-          ! grep -Fq 'assets/eletro/esfera-fase-' bombardeirojogo.html
-          echo "Validação final: dez spritesheets PNG ligadas ao HTML e presentes no APK."
+          grep -Fq "orbe-eletrico-fase-10-branco-original.png" bombardeirojogo.html
+          test -s "$GAME_ASSETS/design-previews/electric-kingdom/destructible/orbe-eletrico-fase-10-branco-original.png"
+          ! grep -Fq '12frames.png' bombardeirojogo.html
+          ! grep -Fq '8frames.png' bombardeirojogo.html
+          echo "Validação final: nove SVGs novos e fase 10 original estão no APK; PNGs antigos não são referenciados."
           echo "Arquivos no pacote: $(wc -l < assets-manifest.sha256)"
           du -sh .
       - name: Validar sintaxe e testes isolados do jogo
