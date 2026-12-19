@@ -17829,7 +17829,7 @@ function rebuildStaticMapCache(){
  staticFloorCtx.clearRect(0,0,cacheWidth,27*TILE);indestructibleTilePositions.length=0;destructibleTilePositions.length=0;
  for(let y=0;y<ROWS;y++){
   const rowCtx=staticRowCtx[y],rowOffset=oy+y*TILE;rowCtx.clearRect(0,0,cacheWidth,TILE);
-  for(let x=0;x<COLS;x++){drawTileTo(staticFloorCtx,x,y,0,oy);const type=map[y][x];if(type===1)indestructibleTilePositions.push({x,y});else if(type===2)destructibleTilePositions.push({x,y});if(type!==0)drawTileTo(rowCtx,x,y,type,rowOffset)}
+  for(let x=0;x<COLS;x++){drawTileTo(staticFloorCtx,x,y,0,oy);const type=map[y][x];if(type===1)indestructibleTilePositions.push({x,y});else if(type===2)destructibleTilePositions.push({x,y});if(type!==0&&!(currentWorld==="electric"&&type===2))drawTileTo(rowCtx,x,y,type,rowOffset)}
  }
  ox=cameraOx;
 }
