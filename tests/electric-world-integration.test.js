@@ -11,10 +11,11 @@ test("Reino Elétrico é o Mundo 9 e possui dez fases, com chefe exclusivo na fa
  assert.equal(world.phases.length,10);assert.equal(new Set(world.phases.map(p=>p.name)).size,10);
  assert.equal(world.phases[9].bossPhase,true);assert.ok(world.phases.slice(0,9).every(p=>!p.bossPhase));
 });
-test("as fases 1–9 usam os SVGs animados novos e a fase 10 preserva o PNG branco original",()=>{
+test("as fases 1–9 usam spritesheets PNG de 12 quadros e a fase 10 preserva o PNG branco original",()=>{
  assert.equal(world.destructibleBlock.phaseAssets.length,10);
+ const sheets=["orbe-eletrico-fase-01-azul-12frames.png","orbe-eletrico-fase-02-ciano-12frames.png","orbe-eletrico-fase-03-violeta-12frames.png","orbe-eletrico-fase-04-roxo-12frames.png","orbe-eletrico-fase-05-verde-12frames.png","orbe-eletrico-fase-06-amarelo-12frames.png","orbe-eletrico-fase-07-laranja-12frames.png","orbe-eletrico-fase-08-vermelho-12frames.png","orbe-eletrico-fase-09-magenta-12frames.png"];
  for(let i=0;i<9;i++){
-  const expected="assets/eletro/esfera-fase-"+String(i+1).padStart(2,"0")+".svg";
+  const expected="design-previews/electric-kingdom/destructible/"+sheets[i];
   assert.equal(world.destructibleBlock.phaseAssets[i],expected);
   assert.equal(fs.existsSync(path.join(root,expected)),true,expected);
   assert.ok(html.includes(expected));
@@ -23,10 +24,13 @@ test("as fases 1–9 usam os SVGs animados novos e a fase 10 preserva o PNG bran
  assert.equal(world.destructibleBlock.phaseAssets[9],phase10);
  assert.equal(fs.existsSync(path.join(root,phase10)),true);
  assert.ok(html.includes(phase10));
- assert.equal(world.destructibleBlock.animation.type,"animated_svg_smil_phases_1_to_9_plus_original_phase_10_png");
- assert.match(html,/const isSvgPhase=stage<9/);
- assert.match(html,/electricOrbFrameCtx\.drawImage\(image,0,0,112,112\)/);
- assert.match(html,/Math\.floor\(gameClock\*24\)%12/);
+ assert.equal(world.destructibleBlock.frames,12);
+ assert.equal(world.destructibleBlock.columns,4);
+ assert.equal(world.destructibleBlock.rows,3);
+ assert.equal(world.destructibleBlock.frameRate,"24 quadros por segundo");
+ assert.equal(world.destructibleBlock.animation.type,"animated_png_spritesheet_internal_lightning_and_prismatic_festive_lights");
+ assert.match(html,/const frame=Math.floor\(gameClock\*24\)%12/);
+ assert.match(html,/const isAnimatedSheet=stage<9/);
 });
 test("o Mundo 9 usa o elenco comum do Mundo 1 até a fase 9 e não cria inimigos comuns na fase 10",()=>{
  assert.equal(world.enemyRoster.source,"common_world_1");
@@ -71,19 +75,19 @@ test("as dez fases elétricas usam paletas prismáticas multicoloridas e pulsaç
  assert.match(html,/createRadialGradient/);
 });
 
-test("as fases 1–9 renderizam SVGs animados sem camada procedural sobreposta",()=>{
+test("as nove esferas renderizam quadros PNG com raios, halo e contorno incorporados",()=>{
  assert.equal(world.destructibleBlock.phaseAssets.length,10);
- assert.match(html,/const isSvgPhase=stage<9/);
- assert.match(html,/orbLayer\.drawImage\(electricOrbFrameCanvas,px-4,py-5,TILE\+8,TILE\+8\)/);
- assert.match(html,/orbLayer\.drawImage\(image,sx,sy,256,256,px-4,py-5,TILE\+8,TILE\+8\)/);
- assert.doesNotMatch(html,/drawElectricOrbFestiveGlow|buildElectricOrbGlowSprite|buildElectricOrbGlowBase|electricOrbGlowSpriteCache|electricOrbGlowBaseSprites/);
+ assert.equal(world.destructibleBlock.animation.type,"animated_png_spritesheet_internal_lightning_and_prismatic_festive_lights");
+ assert.match(html,/const isAnimatedSheet=stage<9/);
+ assert.match(html,/orbLayer.drawImage\(image,sx,sy,256,256/);
+ assert.match(html,/orbLayer.drawImage\(image,0,0,image.naturalWidth,image.naturalHeight/);
+ assert.match(html,/Math.floor\(gameClock\*24\)%12/);
  const start=html.indexOf("function drawElectricBlocks()");
- const end=html.indexOf("\nconst themeBeforeElectric",start);
+ const end=html.indexOf("\\nconst themeBeforeElectric",start);
  assert.ok(start>=0&&end>start);
  const draw=html.slice(start,end);
- assert.doesNotMatch(draw,/createRadialGradient|drawElectricOrbFestiveGlow/);
+ assert.doesNotMatch(draw,/createRadialGradient|drawElectricOrbFestiveGlow|electricOrbFrameCtx/);
 });
-
 test("a composição antiga de raios e luzes não é recriada em canvas",()=>{
  assert.doesNotMatch(html,/for\(let bolt=0;bolt<3;bolt\+\+\)/);
  assert.doesNotMatch(html,/electricOrbGlowSpriteCache|electricOrbGlowBaseSprites/);

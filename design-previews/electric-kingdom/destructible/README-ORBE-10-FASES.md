@@ -2,13 +2,11 @@
 
 ## Arquivos ativos no jogo
 
-- Fases 1 a 9: `assets/eletro/esfera-fase-01.svg` até `assets/eletro/esfera-fase-09.svg`.
+- Fases 1 a 9: spritesheets PNG transparentes de 12 quadros, em grade 4×3, animadas a 24 FPS.
 - Fase 10: `orbe-eletrico-fase-10-branco-original.png`, preservada como textura branca original.
 
-Os nove SVGs foram gerados/atualizados em 18/12/2026. Eles têm fundo transparente, núcleo escuro, contorno prismático e raios internos rápidos com animação SMIL contínua. O jogo rasteriza cada SVG em canvas pequeno e reutiliza o bitmap na camada cacheada.
+Cada quadro das nove spritesheets contém a esfera vítrea, raios internos ramificados rápidos, halo luminoso, contorno prismático brilhante e luzes coloridas pulsantes. Os raios permanecem dentro da esfera; não há pontas externas.
 
-## Arquivos antigos
+## Renderização e desempenho
 
-As spritesheets PNG de 8 e 12 quadros foram retiradas do caminho ativo e removidas desta pasta. O gerador e o workflow antigos que recriavam essas spritesheets também foram desativados/removidos para impedir que as texturas iniciais voltem ao APK.
-
-A fase 10 continua usando a textura branca original, pois as novas variantes SVG de hoje cobrem as fases 1 a 9.
+O jogo seleciona um dos 12 quadros por fase a 24 FPS e o desenha em uma camada cacheada. O brilho e os raios já fazem parte dos quadros PNG; não são dependentes de animação SMIL nem de filtros SVG no WebView. A fase 10 permanece estática e preserva o PNG branco original.

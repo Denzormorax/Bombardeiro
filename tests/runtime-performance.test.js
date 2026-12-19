@@ -122,19 +122,17 @@ test("contato com fogo dos Templos reutiliza dois conjuntos e não aloca Set nos
  assert.doesNotMatch(contact,/entity\._templeGrassFireContacts=new Set/);
 });
 
-test("as esferas elétricas reutilizam o SVG animado novo sem camada procedural extra",()=>{
+test("as esferas elétricas reutilizam spritesheets PNG de 12 quadros sem filtros pesados por quadro",()=>{
  const start=html.indexOf("function drawElectricBlocks()");
- const end=html.indexOf("\nconst themeBeforeElectric",start);
+ const end=html.indexOf("\\nconst themeBeforeElectric",start);
  assert.ok(start>=0&&end>start);
  const draw=html.slice(start,end);
- assert.match(draw,/const isSvgPhase=stage<9/);
-  assert.ok(draw.includes("electricOrbFrameCtx.drawImage(image,0,0,112,112)"));
-  assert.ok(draw.includes("orbLayer.drawImage(electricOrbFrameCanvas,px-4,py-5,TILE+8,TILE+8)"));
-  assert.ok(draw.includes("orbLayer.drawImage(image,sx,sy,256,256"));
- assert.doesNotMatch(draw,/drawElectricOrbFestiveGlow|buildElectricOrbGlowSprite|createRadialGradient/);
- assert.doesNotMatch(html,/electricOrbGlowSpriteCache|electricOrbGlowBaseSprites/);
+ assert.match(draw,/const frame=Math.floor\(gameClock\*24\)%12/);
+ assert.match(draw,/const isAnimatedSheet=stage<9/);
+ assert.match(draw,/orbLayer.drawImage\(image,sx,sy,256,256/);
+ assert.match(draw,/electricOrbCacheFrame!==orbFrame/);
+ assert.doesNotMatch(draw,/electricOrbFrameCtx|drawElectricOrbFestiveGlow|createRadialGradient/);
 });
-
 test("assinatura dos blocos em chamas evita Set, ordenação e strings temporárias a cada desenho",()=>{
  const start=html.indexOf("function drawElectricBlocks()");
  const end=html.indexOf("\nconst themeBeforeElectric",start);

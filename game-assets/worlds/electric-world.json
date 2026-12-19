@@ -5,7 +5,7 @@
   "phaseCount": 10,
   "tileAtlas": "runtime:electric_phase_theme_cache",
   "rendering": "Piso e efeitos atmosféricos primeiro; blocos indestrutíveis e esferas elétricas animadas em camada pré-composta; inimigos, jogador, bombas e entidades por último.",
-  "performance": "Preservar cache da fase atual e anterior; fases 1–9 usam SVGs animados rasterizados em canvas pequeno e a fase 10 usa sua textura original. Efeitos ambientais mantêm poucos gradientes radiais simples e pontos determinísticos; sem shadowBlur, filtros pesados ou gradientes por bloco em cada quadro.",
+  "performance": "Preservar cache da fase atual e anterior; fases 1–9 usam spritesheets PNG 4×3 de 12 quadros a 24 FPS, compostas em uma camada cacheada; fase 10 mantém sua textura original. Efeitos ambientais mantêm poucos gradientes radiais simples e pontos determinísticos; sem shadowBlur, filtros pesados ou gradientes por bloco em cada quadro.",
   "ambientEffects": {
     "description": "Auroras elétricas em várias cores, arcos finos em segundo plano e pontos de luz que acendem e apagam lentamente. O brilho é contínuo e suave, com pulsos longos, sem flashes bruscos e sem luz pesada por bloco."
   },
@@ -16,28 +16,33 @@
   "destructibleBlock": {
     "type": "animated_transparent_electric_orb",
     "phaseAssets": [
-      "assets/eletro/esfera-fase-01.svg",
-      "assets/eletro/esfera-fase-02.svg",
-      "assets/eletro/esfera-fase-03.svg",
-      "assets/eletro/esfera-fase-04.svg",
-      "assets/eletro/esfera-fase-05.svg",
-      "assets/eletro/esfera-fase-06.svg",
-      "assets/eletro/esfera-fase-07.svg",
-      "assets/eletro/esfera-fase-08.svg",
-      "assets/eletro/esfera-fase-09.svg",
+      "design-previews/electric-kingdom/destructible/orbe-eletrico-fase-01-azul-12frames.png",
+      "design-previews/electric-kingdom/destructible/orbe-eletrico-fase-02-ciano-12frames.png",
+      "design-previews/electric-kingdom/destructible/orbe-eletrico-fase-03-violeta-12frames.png",
+      "design-previews/electric-kingdom/destructible/orbe-eletrico-fase-04-roxo-12frames.png",
+      "design-previews/electric-kingdom/destructible/orbe-eletrico-fase-05-verde-12frames.png",
+      "design-previews/electric-kingdom/destructible/orbe-eletrico-fase-06-amarelo-12frames.png",
+      "design-previews/electric-kingdom/destructible/orbe-eletrico-fase-07-laranja-12frames.png",
+      "design-previews/electric-kingdom/destructible/orbe-eletrico-fase-08-vermelho-12frames.png",
+      "design-previews/electric-kingdom/destructible/orbe-eletrico-fase-09-magenta-12frames.png",
       "design-previews/electric-kingdom/destructible/orbe-eletrico-fase-10-branco-original.png"
     ],
     "transparentBackground": true,
     "animation": {
-      "type": "animated_svg_smil_phases_1_to_9_plus_original_phase_10_png",
-      "inside": "As fases 1–9 usam os SVGs transparentes novos, com raios internos rápidos e animação SMIL contínua; a fase 10 mantém a textura branca original.",
-      "outside": "Sem sobreposição procedural externa. O desenho e os raios ficam contidos na esfera transparente.",
-      "pulse": "Os SVGs animam os raios e o contorno internamente, sem camada adicional.",
-      "continuous": true
+      "type": "animated_png_spritesheet_internal_lightning_and_prismatic_festive_lights",
+      "inside": "Raios ramificados internos rápidos, com geometrias que mudam a cada quadro, sempre completamente contidos no círculo de vidro.",
+      "outside": "Contorno prismático muito luminoso e pequenas luzes coloridas ao longo do aro, sem raios externos ou pontas fora da esfera.",
+      "pulse": "Brilho multicolorido contínuo com pulsação lenta e suave, luzes alternando intensidade gradualmente, sem flashes bruscos.",
+      "continuous": true,
+      "frameRate": "24 quadros por segundo"
     },
     "sameGameplayAsExistingDestructibleBlocks": true,
-    "description": "Fases 1–9 usam os novos SVGs transparentes gerados hoje, com raios internos rápidos, brilho e contorno animados. A fase 10 preserva sua textura branca original. Não há spritesheets PNG antigas nem overlay procedural adicional.",
-    "performance": "O renderizador rasteriza cada SVG em canvas de 112x112 e reutiliza o bitmap na camada cacheada; a fase 10 mantém sua spritesheet original. Atualização visual limitada ao ciclo de desenho, sem efeitos procedurais adicionais."
+    "description": "Fases 1–9 usam spritesheets PNG transparentes animadas de 12 quadros, com raios internos ramificados, halo luminoso, contorno prismático e luzes coloridas pulsantes. A fase 10 preserva a textura branca original.",
+    "performance": "As nove fases animadas atualizam somente o quadro atual a 24 FPS, recortado da spritesheet 4×3 e composto em canvas cacheado. Cada quadro já contém os brilhos e raios; sem filtros, shadowBlur ou gradientes por esfera em tempo real.",
+    "frames": 12,
+    "columns": 4,
+    "rows": 3,
+    "frameRate": "24 quadros por segundo"
   },
   "enemyRoster": {
     "source": "common_world_1",
