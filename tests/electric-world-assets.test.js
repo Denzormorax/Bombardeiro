@@ -16,7 +16,7 @@ test("as nove fases elétricas usam spritesheets PNG animadas de 12 quadros",()=
 test("o renderizador anima as nove spritesheets a 24 FPS e mantém a fase 10 original",()=>{
  assert.match(html,/const frame=Math\.floor\(gameClock\*24\)%12/);
  assert.match(html,/const isAnimatedSheet=stage<9/);
- assert.match(html,/const sx=\(frame%4\)\*256,sy=Math\.floor\(frame\/4\)\*256/);
+ assert.match(html,/,sx=\(frame%4\)\*256,sy=Math\.floor\(frame\/4\)\*256/);
  assert.match(html,/orbLayer\.drawImage\(image,sx,sy,256,256/);
  assert.match(html,/orbLayer\.drawImage\(image,0,0,image\.naturalWidth,image\.naturalHeight/);
  assert.doesNotMatch(html,/electricOrbFrameCtx\.drawImage\(image,0,0,112,112\)/);
