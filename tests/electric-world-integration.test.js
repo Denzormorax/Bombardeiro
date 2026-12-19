@@ -15,7 +15,7 @@ test("as fases 1–9 usam spritesheets PNG de 60 quadros e a fase 10 preserva o 
  assert.equal(world.destructibleBlock.phaseAssets.length,10);
  const sheets=["orbe-eletrico-fase-01-animado.png","orbe-eletrico-fase-02-animado.png","orbe-eletrico-fase-03-animado.png","orbe-eletrico-fase-04-animado.png","orbe-eletrico-fase-05-animado.png","orbe-eletrico-fase-06-animado.png","orbe-eletrico-fase-07-animado.png","orbe-eletrico-fase-08-animado.png","orbe-eletrico-fase-09-animado.png"];
  for(let i=0;i<9;i++){
-  const expected="design-previews/electric-kingdom/destructible/"+sheets[i];
+  const expected="assets/eletro/generated/"+sheets[i];
   assert.equal(world.destructibleBlock.phaseAssets[i],expected);
   assert.equal(fs.existsSync(path.join(root,expected)),true,expected);
   assert.ok(html.includes(expected));
