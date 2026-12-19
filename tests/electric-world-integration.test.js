@@ -20,7 +20,7 @@ test("as fases 1–9 usam spritesheets PNG de 60 quadros e a fase 10 preserva o 
   assert.equal(fs.existsSync(path.join(root,expected)),true,expected);
   assert.ok(html.includes(expected));
  }
- const phase10="design-previews/electric-kingdom/destructible/orbe-eletrico-fase-10-branco-original.png";
+ const phase10="assets/eletro/generated/orbe-eletrico-fase-10-branco-original.png";
  assert.equal(world.destructibleBlock.phaseAssets[9],phase10);
  assert.equal(fs.existsSync(path.join(root,phase10)),true);
  assert.ok(html.includes(phase10));
