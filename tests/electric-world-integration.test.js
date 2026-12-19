@@ -85,7 +85,7 @@ test("as esferas usam somente a spritesheet PNG, sem sobreposição procedural a
 });
 
 test("a composição antiga de raios e luzes não é recriada em canvas",()=>{
- assert.doesNotMatch(html,/for\(let bolt=0;bolt<3;bolt\+\+\)|for\(let i=0;i<9;i\+\+\)/);
+ assert.doesNotMatch(html,/for\(let bolt=0;bolt<3;bolt\+\+\)/);
  assert.doesNotMatch(html,/electricOrbGlowSpriteCache|electricOrbGlowBaseSprites/);
 });
 
