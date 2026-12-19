@@ -24321,12 +24321,12 @@ function drawElectricBlocks(){
   electricBlockCacheTime=gameClock;electricBlockCacheStage=stage;electricBlockCacheMap=map;
   electricBlockCacheDestructibles=destructibleTilePositions.length;electricBlockCacheIndestructibles=indestructibleTilePositions.length;
  }
- const frame=Math.floor(gameClock*24)%12,orbFrame=stage<9?frame:0;
+ const frame=Math.floor(gameClock*24)%60,orbFrame=stage<9?frame:0;
  const orbStale=electricOrbCacheTime<0||electricOrbCacheStage!==stage||electricOrbCacheMap!==map||electricOrbCacheFrame!==orbFrame||electricOrbCacheBurningSignature!==burningSignature;
  if(orbStale){
   orbLayer.clearRect(0,0,W,H);
   if(image&&image.complete&&image.naturalWidth){
-   const isAnimatedSheet=stage<9,sx=(frame%4)*256,sy=Math.floor(frame/4)*256;
+   const isAnimatedSheet=stage<9,sx=(frame%10)*256,sy=Math.floor(frame/10)*256;
    for(const tile of destructibleTilePositions){
     if(electricBurningCells.has(tile.y*COLS+tile.x))continue;
     const px=ox+tile.x*TILE,py=oy+tile.y*TILE,cx=px+TILE*.5,cy=py+TILE*.5;
