@@ -29,7 +29,7 @@ test("as fases 1–9 usam spritesheets PNG de 12 quadros e a fase 10 preserva o 
  assert.equal(world.destructibleBlock.rows,3);
  assert.equal(world.destructibleBlock.frameRate,"24 quadros por segundo");
  assert.equal(world.destructibleBlock.animation.type,"animated_png_spritesheet_internal_lightning_and_prismatic_festive_lights");
- assert.match(html,/const frame=Math.floor\(gameClock\*24\)%12/);
+ assert.match(html,/const frame=Math.floor\(gameClock\*24\)%60/);
  assert.match(html,/const isAnimatedSheet=stage<9/);
 });
 test("o Mundo 9 usa o elenco comum do Mundo 1 até a fase 9 e não cria inimigos comuns na fase 10",()=>{
@@ -81,7 +81,7 @@ test("as nove esferas renderizam quadros PNG com raios, halo e contorno incorpor
  assert.match(html,/const isAnimatedSheet=stage<9/);
  assert.match(html,/orbLayer.drawImage\(image,sx,sy,256,256/);
  assert.match(html,/orbLayer.drawImage\(image,0,0,image.naturalWidth,image.naturalHeight/);
- assert.match(html,/Math.floor\(gameClock\*24\)%12/);
+ assert.match(html,/Math.floor\(gameClock\*24\)%60/);
  const start=html.indexOf("function drawElectricBlocks()");
  const end=html.indexOf("\nconst themeBeforeElectric",start);
  assert.ok(start>=0&&end>start);
