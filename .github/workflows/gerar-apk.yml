@@ -148,7 +148,7 @@ jobs:
           npx playwright install --with-deps chromium
           node tools/render_electric_svg_sheets.js
           test "$(find assets/eletro/generated -maxdepth 1 -type f -name 'orbe-eletrico-fase-*-animado.png' | wc -l)" -eq 9
-          echo "Nove artes SVG originais convertidas em 12 quadros animados cada."
+          echo "Nove artes SVG originais convertidas em 60 quadros animados cada."
       - name: Montar pacote externo do jogo
         run: |
           set -euo pipefail
@@ -382,7 +382,7 @@ jobs:
           done
           grep -Fq 'design-previews/electric-kingdom/destructible/orbe-eletrico-fase-10-branco-original.png' bombardeirojogo.html
           test -s "$GAME_ASSETS/design-previews/electric-kingdom/destructible/orbe-eletrico-fase-10-branco-original.png"
-          grep -Fq 'Math.floor(gameClock*24)%12' bombardeirojogo.html
+          grep -Fq 'Math.floor(gameClock*24)%60' bombardeirojogo.html
           grep -Fq 'orbLayer.drawImage(image,sx,sy,256,256' bombardeirojogo.html
           echo "Validação final: nove novas artes animadas incluídas; fase 10 branca original preservada."
           echo "Arquivos no pacote: $(wc -l < assets-manifest.sha256)"
