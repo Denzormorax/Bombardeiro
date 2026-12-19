@@ -141,6 +141,14 @@ jobs:
             git pull --rebase origin main
             git push origin HEAD:main
           fi
+      - name: Renderizar as nove artes SVG animadas em spritesheets
+        run: |
+          set -euo pipefail
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+          node tools/render_electric_svg_sheets.js
+          test "$(find assets/eletro/generated -maxdepth 1 -type f -name 'orbe-eletrico-fase-*-animado.png' | wc -l)" -eq 9
+          echo "Nove artes SVG originais convertidas em 12 quadros animados cada."
       - name: Montar pacote externo do jogo
         run: |
           set -euo pipefail
@@ -295,22 +303,14 @@ jobs:
           p.write_text(s, encoding="utf-8")
           print("Logo PNG transparente incorporado; halo estático no contorno, sem animação sobre o interior, e efeito gangorra preservado.")
           PY
-          # As fases 1–9 usam spritesheets PNG animadas de 12 quadros; fase 10 preserva o PNG branco original.
-          ELECTRIC_ORBS="design-previews/electric-kingdom/destructible"
-          for image in \
-            orbe-eletrico-fase-01-azul-12frames.png \
-            orbe-eletrico-fase-02-ciano-12frames.png \
-            orbe-eletrico-fase-03-violeta-12frames.png \
-            orbe-eletrico-fase-04-roxo-12frames.png \
-            orbe-eletrico-fase-05-verde-12frames.png \
-            orbe-eletrico-fase-06-amarelo-12frames.png \
-            orbe-eletrico-fase-07-laranja-12frames.png \
-            orbe-eletrico-fase-08-vermelho-12frames.png \
-            orbe-eletrico-fase-09-magenta-12frames.png \
-            orbe-eletrico-fase-10-branco-original.png; do
-            test -s "$ELECTRIC_ORBS/$image" || { echo "Textura elétrica ausente: $ELECTRIC_ORBS/$image" >&2; exit 1; }
+          # As fases 1–9 partem das artes SVG SMIL originais; fase 10 preserva o PNG branco original.
+          for phase in {01..09}; do
+            test -s "assets/eletro/esfera-fase-$phase.svg" || { echo "Arte SVG elétrica ausente: fase $phase" >&2; exit 1; }
+            test -s "assets/eletro/generated/orbe-eletrico-fase-$phase-animado.png" || { echo "Spritesheet renderizada ausente: fase $phase" >&2; exit 1; }
           done
-          echo "Nove spritesheets animadas e a textura branca original da fase 10 validadas."
+          ELECTRIC_ORBS="design-previews/electric-kingdom/destructible"
+          test -s "$ELECTRIC_ORBS/orbe-eletrico-fase-10-branco-original.png"
+          echo "Nove artes originais animadas e a textura branca original da fase 10 validadas."
           mkdir -p "$GAME_ASSETS/game-assets"
           cp -R game-assets/. "$GAME_ASSETS/game-assets/"
           # Recursos-fonte que não são carregados pelo HTML não precisam ser
@@ -337,24 +337,17 @@ jobs:
             test -s "$GAME_ASSETS/design-previews/electric-kingdom/phase-$phase.svg"
           done
           echo "Texturas cerâmicas pretas incluídas no APK: $(find "$GAME_ASSETS/design-previews/electric-kingdom" -maxdepth 1 -name 'phase-*.svg' | wc -l)"
-          # Copia as nove spritesheets PNG de 12 quadros e a textura original da fase 10.
-          mkdir -p "$GAME_ASSETS/design-previews/electric-kingdom/destructible"
-          for image in \
-            orbe-eletrico-fase-01-azul-12frames.png \
-            orbe-eletrico-fase-02-ciano-12frames.png \
-            orbe-eletrico-fase-03-violeta-12frames.png \
-            orbe-eletrico-fase-04-roxo-12frames.png \
-            orbe-eletrico-fase-05-verde-12frames.png \
-            orbe-eletrico-fase-06-amarelo-12frames.png \
-            orbe-eletrico-fase-07-laranja-12frames.png \
-            orbe-eletrico-fase-08-vermelho-12frames.png \
-            orbe-eletrico-fase-09-magenta-12frames.png \
-            orbe-eletrico-fase-10-branco-original.png; do
-            cp "$ELECTRIC_ORBS/$image" "$GAME_ASSETS/design-previews/electric-kingdom/destructible/"
-            test -s "$GAME_ASSETS/design-previews/electric-kingdom/destructible/$image"
+          # Copia as nove spritesheets renderizadas das artes SVG originais e a fase 10 branca original.
+          mkdir -p "$GAME_ASSETS/assets/eletro/generated"
+          for phase in {01..09}; do
+            image="orbe-eletrico-fase-$phase-animado.png"
+            cp "assets/eletro/generated/$image" "$GAME_ASSETS/assets/eletro/generated/"
+            test -s "$GAME_ASSETS/assets/eletro/generated/$image"
           done
-          test "$(find "$GAME_ASSETS/design-previews/electric-kingdom/destructible" -maxdepth 1 -type f -name 'orbe-eletrico-fase-*-12frames.png' | wc -l)" -eq 9
-          echo "Nove spritesheets PNG animadas e a textura original branca da fase 10 incluídas no APK."
+          mkdir -p "$GAME_ASSETS/design-previews/electric-kingdom/destructible"
+          cp "$ELECTRIC_ORBS/orbe-eletrico-fase-10-branco-original.png" "$GAME_ASSETS/design-previews/electric-kingdom/destructible/"
+          test "$(find "$GAME_ASSETS/assets/eletro/generated" -maxdepth 1 -type f -name 'orbe-eletrico-fase-*-animado.png' | wc -l)" -eq 9
+          echo "Nove spritesheets das artes originais e fase 10 branca original incluídas no APK."
           mkdir -p "$GAME_ASSETS/botoes-mundos"
           cp -R botoes-mundos/. "$GAME_ASSETS/botoes-mundos/"
           for image in \
