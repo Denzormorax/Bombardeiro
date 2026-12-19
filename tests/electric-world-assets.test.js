@@ -22,18 +22,18 @@ test("as nove fases elétricas são geradas a partir das nove artes SVG originai
  assert.ok(html.includes(original10));
 });
 test("o renderizador usa 60 quadros a 24 FPS e mantém a fase 10 estática",()=>{
- assert.match(html,/const frame=Math\\.floor\\(gameClock\\*24\\)%60/);
+ assert.match(html,/const frame=Math\.floor\(gameClock\*24\)%60/);
  assert.match(html,/const isAnimatedSheet=stage<9/);
- assert.match(html,/,sx=\\(frame%10\\)\\*256,sy=Math\\.floor\\(frame\\/10\\)\\*256/);
- assert.match(html,/orbLayer\\.drawImage\\(image,sx,sy,256,256/);
- assert.match(html,/orbLayer\\.drawImage\\(image,0,0,image\\.naturalWidth,image\\.naturalHeight/);
- assert.doesNotMatch(html,/electricOrbFrameCtx\\.drawImage\\(image,0,0,112,112\\)/);
+ assert.match(html,/,sx=\(frame%10\)\*256,sy=Math\.floor\(frame\/10\)\*256/);
+ assert.match(html,/orbLayer\.drawImage\(image,sx,sy,256,256/);
+ assert.match(html,/orbLayer\.drawImage\(image,0,0,image\.naturalWidth,image\.naturalHeight/);
+ assert.doesNotMatch(html,/electricOrbFrameCtx\.drawImage\(image,0,0,112,112\)/);
 });
 test("o workflow renderiza as artes SMIL e copia as novas spritesheets para o APK",()=>{
  assert.ok(workflow.includes("tools/render_electric_svg_sheets.js"));
  assert.ok(workflow.includes("npx playwright install --with-deps chromium"));
- for(const name of names)assert.ok(workflow.includes(name),"workflow não valida "+name);
- assert.ok(workflow.includes("esfera-fase-09.svg"));
+ assert.ok(workflow.includes("for phase in {01..09}"));
+ assert.ok(workflow.includes('image="orbe-eletrico-fase-$phase-animado.png"'));
  assert.ok(workflow.includes("orbe-eletrico-fase-10-branco-original.png"));
  assert.ok(!workflow.includes("orbe-eletrico-fase-01-azul-12frames.png"));
 });
