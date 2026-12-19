@@ -83,7 +83,7 @@ test("as nove esferas renderizam quadros PNG com raios, halo e contorno incorpor
  assert.match(html,/orbLayer.drawImage\(image,0,0,image.naturalWidth,image.naturalHeight/);
  assert.match(html,/Math.floor\(gameClock\*24\)%12/);
  const start=html.indexOf("function drawElectricBlocks()");
- const end=html.indexOf("\\nconst themeBeforeElectric",start);
+ const end=html.indexOf("\nconst themeBeforeElectric",start);
  assert.ok(start>=0&&end>start);
  const draw=html.slice(start,end);
  assert.doesNotMatch(draw,/createRadialGradient|drawElectricOrbFestiveGlow|electricOrbFrameCtx/);

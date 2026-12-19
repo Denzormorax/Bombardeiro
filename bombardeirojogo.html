@@ -24274,8 +24274,6 @@ const electricBlockCtx=electricBlockCanvas.getContext("2d");
 const electricOrbCanvas=document.createElement("canvas");electricOrbCanvas.width=W;electricOrbCanvas.height=H;
 const electricOrbCtx=electricOrbCanvas.getContext("2d");
 // Cada quadro PNG já contém raios internos, halo, contorno prismático e pulsação; o canvas cacheia o quadro composto.
-const electricOrbFrameCanvas=document.createElement("canvas");electricOrbFrameCanvas.width=112;electricOrbFrameCanvas.height=112;
-const electricOrbFrameCtx=electricOrbFrameCanvas.getContext("2d",{alpha:true});
 let electricBlockCacheTime=-1,electricBlockCacheStage=-1,electricBlockCacheMap=null,electricBlockCacheDestructibles=-1,electricBlockCacheIndestructibles=-1;
 let electricOrbCacheTime=-1,electricOrbCacheStage=-1,electricOrbCacheMap=null,electricOrbCacheFrame=-1,electricOrbCacheBurningSignature="";
 const electricIndestructibleSprites=Array(10).fill(null),electricBurningCells=new Set();
