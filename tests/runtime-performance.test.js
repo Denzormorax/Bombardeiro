@@ -122,12 +122,12 @@ test("contato com fogo dos Templos reutiliza dois conjuntos e não aloca Set nos
  assert.doesNotMatch(contact,/entity\._templeGrassFireContacts=new Set/);
 });
 
-test("as esferas elétricas reutilizam spritesheets PNG de 60 quadros sem filtros pesados por quadro",()=>{
+test("as esferas elétricas reutilizam spritesheets PNG de 12 quadros sem filtros pesados por quadro",()=>{
  const start=html.indexOf("function drawElectricBlocks()");
  const end=html.indexOf("const themeBeforeElectric",start);
  assert.ok(start>=0&&end>start);
  const draw=html.slice(start,end);
- assert.match(draw,/const frame=Math.floor\(gameClock\*24\)%60/);
+ assert.match(draw,/const frame=Math.floor\(gameClock\*24\)%12/);
  assert.match(draw,/const isAnimatedSheet=stage<9/);
  assert.match(draw,/orbLayer.drawImage\(image,sx,sy,256,256/);
  assert.match(draw,/electricOrbCacheFrame!==orbFrame/);
