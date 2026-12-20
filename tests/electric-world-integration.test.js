@@ -11,25 +11,32 @@ test("Reino Elétrico é o Mundo 9 e possui dez fases, com chefe exclusivo na fa
  assert.equal(world.phases.length,10);assert.equal(new Set(world.phases.map(p=>p.name)).size,10);
  assert.equal(world.phases[9].bossPhase,true);assert.ok(world.phases.slice(0,9).every(p=>!p.bossPhase));
 });
-test("as fases 1–9 usam spritesheets PNG de 60 quadros e a fase 10 preserva o PNG branco original",()=>{
+test("as fases 1–9 usam spritesheets PNG antigas de 12 quadros e a fase 10 preserva o PNG branco original",()=>{
  assert.equal(world.destructibleBlock.phaseAssets.length,10);
- const sheets=["orbe-eletrico-fase-01-animado.png","orbe-eletrico-fase-02-animado.png","orbe-eletrico-fase-03-animado.png","orbe-eletrico-fase-04-animado.png","orbe-eletrico-fase-05-animado.png","orbe-eletrico-fase-06-animado.png","orbe-eletrico-fase-07-animado.png","orbe-eletrico-fase-08-animado.png","orbe-eletrico-fase-09-animado.png"];
+ const sheets=[
+  "orbe-eletrico-fase-01-azul-12frames.png",
+  "orbe-eletrico-fase-02-ciano-12frames.png",
+  "orbe-eletrico-fase-03-violeta-12frames.png",
+  "orbe-eletrico-fase-04-roxo-12frames.png",
+  "orbe-eletrico-fase-05-verde-12frames.png",
+  "orbe-eletrico-fase-06-amarelo-12frames.png",
+  "orbe-eletrico-fase-07-laranja-12frames.png",
+  "orbe-eletrico-fase-08-vermelho-12frames.png",
+  "orbe-eletrico-fase-09-magenta-12frames.png"
+];
  for(let i=0;i<9;i++){
-  const expected="assets/eletro/generated/"+sheets[i];
+  const expected="design-previews/electric-kingdom/destructible/"+sheets[i];
   assert.equal(world.destructibleBlock.phaseAssets[i],expected);
   assert.equal(fs.existsSync(path.join(root,expected)),true,expected);
   assert.ok(html.includes(expected));
  }
  const phase10="design-previews/electric-kingdom/destructible/orbe-eletrico-fase-10-branco-original.png";
  assert.equal(world.destructibleBlock.phaseAssets[9],phase10);
- assert.equal(fs.existsSync(path.join(root,phase10)),true);
- assert.ok(html.includes(phase10));
- assert.equal(world.destructibleBlock.frames,60);
- assert.equal(world.destructibleBlock.columns,10);
- assert.equal(world.destructibleBlock.rows,6);
+ assert.equal(fs.existsSync(path.join(root,phase10)),true);assert.ok(html.includes(phase10));
+ assert.equal(world.destructibleBlock.frames,12);assert.equal(world.destructibleBlock.columns,4);assert.equal(world.destructibleBlock.rows,3);
  assert.equal(world.destructibleBlock.frameRate,"24 quadros por segundo");
  assert.equal(world.destructibleBlock.animation.type,"animated_png_spritesheet_internal_lightning_and_prismatic_festive_lights");
- assert.match(html,/const frame=Math.floor\(gameClock\*24\)%60/);
+ assert.match(html,/const frame=Math.floor\\(gameClock\\*24\\)%12/);
  assert.match(html,/const isAnimatedSheet=stage<9/);
 });
 test("o Mundo 9 usa o elenco comum do Mundo 1 até a fase 9 e não cria inimigos comuns na fase 10",()=>{
