@@ -141,6 +141,21 @@ jobs:
             git pull --rebase origin main
             git push origin HEAD:main
           fi
+      - name: Renderizar as nove esferas SVG em spritesheets animadas de 60 quadros
+        run: |
+          set -euo pipefail
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+          node tools/render_electric_svg_sheets.js
+          test "$(find assets/eletro/generated -maxdepth 1 -type f -name 'orbe-eletrico-fase-*-animado.png' | wc -l)" -eq 9
+          for phase in {01..09}; do
+            image="assets/eletro/generated/orbe-eletrico-fase-$phase-animado.png"
+            test -s "$image"
+            dimensions="$(magick identify -format '%wx%h' "$image")"
+            test "$dimensions" = "2560x1536" || { echo "Dimensão incorreta em $image: $dimensions" >&2; exit 1; }
+            echo "$image: $dimensions, 60 quadros (10x6)."
+          done
+          echo "Nove artes SVG SMIL renderizadas com 60 quadros cada; fase 10 permanece estática."
       - name: Montar pacote externo do jogo
         run: |
           set -euo pipefail
@@ -295,22 +310,13 @@ jobs:
           p.write_text(s, encoding="utf-8")
           print("Logo PNG transparente incorporado; halo estático no contorno, sem animação sobre o interior, e efeito gangorra preservado.")
           PY
-          # Restaura exatamente as nove spritesheets PNG antigas de 12 quadros; fase 10 continua branca.
-          ELECTRIC_ORBS="design-previews/electric-kingdom/destructible"
-          for image in \
-            orbe-eletrico-fase-01-azul-12frames.png \
-            orbe-eletrico-fase-02-ciano-12frames.png \
-            orbe-eletrico-fase-03-violeta-12frames.png \
-            orbe-eletrico-fase-04-roxo-12frames.png \
-            orbe-eletrico-fase-05-verde-12frames.png \
-            orbe-eletrico-fase-06-amarelo-12frames.png \
-            orbe-eletrico-fase-07-laranja-12frames.png \
-            orbe-eletrico-fase-08-vermelho-12frames.png \
-            orbe-eletrico-fase-09-magenta-12frames.png; do
-            test -s "$ELECTRIC_ORBS/$image" || { echo "Textura elétrica antiga ausente: $ELECTRIC_ORBS/$image" >&2; exit 1; }
+          # Valida as nove spritesheets renderizadas das artes SVG animadas; fase 10 permanece branca.
+          for phase in {01..09}; do
+            test -s "assets/eletro/esfera-fase-$phase.svg" || { echo "SVG elétrico ausente: fase $phase" >&2; exit 1; }
+            test -s "assets/eletro/generated/orbe-eletrico-fase-$phase-animado.png" || { echo "Spritesheet de 60 quadros ausente: fase $phase" >&2; exit 1; }
           done
-          test -s "$ELECTRIC_ORBS/orbe-eletrico-fase-10-branco-original.png"
-          echo "Nove spritesheets antigas de 12 quadros e a textura branca da fase 10 validadas."
+          test -s "design-previews/electric-kingdom/destructible/orbe-eletrico-fase-10-branco-original.png"
+          echo "Nove spritesheets de 60 quadros e a textura branca original da fase 10 validadas."
           mkdir -p "$GAME_ASSETS/game-assets"
           cp -R game-assets/. "$GAME_ASSETS/game-assets/"
           # Recursos-fonte que não são carregados pelo HTML não precisam ser
@@ -337,24 +343,14 @@ jobs:
             test -s "$GAME_ASSETS/design-previews/electric-kingdom/phase-$phase.svg"
           done
           echo "Texturas cerâmicas pretas incluídas no APK: $(find "$GAME_ASSETS/design-previews/electric-kingdom" -maxdepth 1 -name 'phase-*.svg' | wc -l)"
-          # Copia as nove spritesheets PNG antigas (12 quadros, grade 4x3) e mantém a fase 10 branca.
+          # Inclui as nove spritesheets PNG 10x6 renderizadas e a textura branca original da fase 10.
+          mkdir -p "$GAME_ASSETS/assets/eletro/generated"
+          cp assets/eletro/generated/orbe-eletrico-fase-*-animado.png "$GAME_ASSETS/assets/eletro/generated/"
+          test "$(find "$GAME_ASSETS/assets/eletro/generated" -maxdepth 1 -type f -name 'orbe-eletrico-fase-*-animado.png' | wc -l)" -eq 9
           mkdir -p "$GAME_ASSETS/design-previews/electric-kingdom/destructible"
-          for image in \
-            orbe-eletrico-fase-01-azul-12frames.png \
-            orbe-eletrico-fase-02-ciano-12frames.png \
-            orbe-eletrico-fase-03-violeta-12frames.png \
-            orbe-eletrico-fase-04-roxo-12frames.png \
-            orbe-eletrico-fase-05-verde-12frames.png \
-            orbe-eletrico-fase-06-amarelo-12frames.png \
-            orbe-eletrico-fase-07-laranja-12frames.png \
-            orbe-eletrico-fase-08-vermelho-12frames.png \
-            orbe-eletrico-fase-09-magenta-12frames.png; do
-            cp "$ELECTRIC_ORBS/$image" "$GAME_ASSETS/design-previews/electric-kingdom/destructible/"
-            test -s "$GAME_ASSETS/design-previews/electric-kingdom/destructible/$image"
-          done
-          cp "$ELECTRIC_ORBS/orbe-eletrico-fase-10-branco-original.png" "$GAME_ASSETS/design-previews/electric-kingdom/destructible/"
-          test "$(find "$GAME_ASSETS/design-previews/electric-kingdom/destructible" -maxdepth 1 -type f -name 'orbe-eletrico-fase-*-12frames.png' | wc -l)" -eq 9
-          echo "Nove spritesheets antigas animadas e fase 10 branca original incluídas no APK."
+          cp "design-previews/electric-kingdom/destructible/orbe-eletrico-fase-10-branco-original.png" "$GAME_ASSETS/design-previews/electric-kingdom/destructible/"
+          test -s "$GAME_ASSETS/design-previews/electric-kingdom/destructible/orbe-eletrico-fase-10-branco-original.png"
+          echo "Nove spritesheets animadas de 60 quadros e fase 10 branca original incluídas no APK."
           mkdir -p "$GAME_ASSETS/botoes-mundos"
           cp -R botoes-mundos/. "$GAME_ASSETS/botoes-mundos/"
           for image in \
@@ -381,26 +377,19 @@ jobs:
           test -s game-assets/audio/coin_pickup.wav
           test -s game-assets/audio/ui_click.wav
           test -s assets-manifest.sha256
-          # Validação final: caminhos das nove texturas antigas e grade animada 4x3.
-          for image in \
-            orbe-eletrico-fase-01-azul-12frames.png \
-            orbe-eletrico-fase-02-ciano-12frames.png \
-            orbe-eletrico-fase-03-violeta-12frames.png \
-            orbe-eletrico-fase-04-roxo-12frames.png \
-            orbe-eletrico-fase-05-verde-12frames.png \
-            orbe-eletrico-fase-06-amarelo-12frames.png \
-            orbe-eletrico-fase-07-laranja-12frames.png \
-            orbe-eletrico-fase-08-vermelho-12frames.png \
-            orbe-eletrico-fase-09-magenta-12frames.png; do
-            grep -Fq "design-previews/electric-kingdom/destructible/$image" bombardeirojogo.html
-            test -s "$GAME_ASSETS/design-previews/electric-kingdom/destructible/$image"
+          # Validação final: caminhos gerados, grade 10x6 e animação de 60 quadros.
+          for phase in {01..09}; do
+            image="orbe-eletrico-fase-$phase-animado.png"
+            grep -Fq "assets/eletro/generated/$image" bombardeirojogo.html
+            test -s "$GAME_ASSETS/assets/eletro/generated/$image"
+            test "$(magick identify -format '%wx%h' "$GAME_ASSETS/assets/eletro/generated/$image")" = "2560x1536"
           done
           grep -Fq 'design-previews/electric-kingdom/destructible/orbe-eletrico-fase-10-branco-original.png' bombardeirojogo.html
           test -s "$GAME_ASSETS/design-previews/electric-kingdom/destructible/orbe-eletrico-fase-10-branco-original.png"
-          grep -Fq 'Math.floor(gameClock*24)%12' bombardeirojogo.html
-          grep -Fq 'sx=(frame%4)*256,sy=Math.floor(frame/4)*256' bombardeirojogo.html
+          grep -Fq 'Math.floor(gameClock*24)%60' bombardeirojogo.html
+          grep -Fq 'sx=(frame%10)*256,sy=Math.floor(frame/10)*256' bombardeirojogo.html
           grep -Fq 'orbLayer.drawImage(image,sx,sy,256,256' bombardeirojogo.html
-          echo "Validação final: nove texturas antigas animadas incluídas; fase 10 branca original preservada."
+          echo "Validação final: nove esferas animadas de 60 quadros incluídas; fase 10 original preservada."
           echo "Arquivos no pacote: $(wc -l < assets-manifest.sha256)"
           du -sh .
       - name: Validar sintaxe e testes isolados do jogo
