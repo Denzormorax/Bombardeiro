@@ -25,7 +25,7 @@ test("as fases 1–9 usam spritesheets PNG 10x6 de 60 quadros e a fase 10 preser
  assert.equal(world.destructibleBlock.frames,60);assert.equal(world.destructibleBlock.columns,10);assert.equal(world.destructibleBlock.rows,6);
  assert.equal(world.destructibleBlock.frameRate,"24 quadros por segundo");
  assert.equal(world.destructibleBlock.animation.type,"animated_png_spritesheet_internal_lightning_and_prismatic_festive_lights");
- assert.match(html,/const frame=Math.floor\\(gameClock\\*24\\)%60/);
+ assert.match(html,/const frame=Math.floor\(gameClock\*24\)%60/);
  assert.match(html,/const isAnimatedSheet=stage<9/);
 });
 test("o Mundo 9 usa o elenco comum do Mundo 1 até a fase 9 e não cria inimigos comuns na fase 10",()=>{
