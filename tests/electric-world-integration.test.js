@@ -77,7 +77,7 @@ test("as nove esferas renderizam 60 quadros PNG com raios, halo e contorno incor
  assert.match(html,/const isAnimatedSheet=stage<9/);
  assert.match(html,/orbLayer.drawImage\(image,sx,sy,256,256/);
  assert.match(html,/orbLayer.drawImage\(image,0,0,image.naturalWidth,image.naturalHeight/);
- assert.match(html,/Math.floor\(gameClock\*24\)%12/);
+ assert.match(html,/Math.floor\(gameClock\*24\)%60/);
  const start=html.indexOf("function drawElectricBlocks()");
  const end=html.indexOf("\nconst themeBeforeElectric",start);
  assert.ok(start>=0&&end>start);
